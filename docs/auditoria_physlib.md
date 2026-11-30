@@ -35,7 +35,7 @@ Ou seja, o núcleo do Horizon (Lema 0, Teorema 1, Petz P1–P4) **não existe** 
 
 ## 4. Verificação de axiomas
 
-Compilei os módulos relevantes e rodei `#print axioms`:
+Método: compilar os módulos relevantes e rodar `#print axioms` nos teoremas principais.
 
 **Pendente.** A compilação do Physlib ainda está em andamento. Até lá, a ausência de `sorry` nos arquivos de DPI e SSA é só uma constatação textual (`grep`), não uma verificação: um teorema pode herdar `sorryAx` de um lema importado de outro arquivo.
 
