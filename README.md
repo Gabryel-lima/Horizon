@@ -12,6 +12,8 @@ Horizon/                     biblioteca Lean (o que entra no build)
   Codes/NoGoTensorFactor.lean  Lema 0 — enunciado; prova pendente (sorry)
   Exercises/                 exercícios com roteiro; FORA do build da biblioteca
 experiments/semiclassical/   ordens de grandeza para buracos negros reais
+experiments/page_curve/      curva de Page: Haar vs. fórmula exata (+ figura)
+docs/auditoria_physlib.md    auditoria do Physlib (M0)
 tests/                       testes Python (pytest)
 ```
 
@@ -52,6 +54,7 @@ python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m pytest -q
 .venv/bin/python experiments/semiclassical/exemplars.py
+.venv/bin/python experiments/page_curve/page_curve.py     # gera page_curve.png
 ```
 
 ## Convenções
