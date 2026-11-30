@@ -35,9 +35,17 @@ Ou seja, o núcleo do Horizon (Lema 0, Teorema 1, Petz P1–P4) **não existe** 
 
 ## 4. Verificação de axiomas
 
-Método: compilar os módulos relevantes e rodar `#print axioms` nos teoremas principais.
+Método: compilar os módulos `QuantumInfo.Entropy.SSA`, `QuantumInfo.Entropy.DPI` e `QuantumInfo.Channels.CPTP` (Physlib `32583edf`, sem o cache do Physlib, só o da Mathlib; cerca de 5 min) e rodar `#print axioms`:
 
-**Pendente.** A compilação do Physlib ainda está em andamento. Até lá, a ausência de `sorry` nos arquivos de DPI e SSA é só uma constatação textual (`grep`), não uma verificação: um teorema pode herdar `sorryAx` de um lema importado de outro arquivo.
+```
+'sandwichedRenyiEntropy_DPI' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sᵥₙ_strong_subadditivity'   depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPTPMap.purify_trace'       depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+**Resultado:** nenhum depende de `sorryAx`. A DPI (inclusive α = 1, entropia relativa de Umegaki), a subaditividade forte e a dilatação unitária estão **provadas por completo**, usando só os três axiomas padrão do Lean/Mathlib. `THEOREM` (no Physlib).
+
+**Consequência para o plano:** o "P5" (teorema de Petz, direção difícil), que o plano tratava como hipótese nomeada por depender de DPI/Lieb, passa a ter a base pronta. Ainda precisa ser provado, mas a infraestrutura pesada já existe.
 
 ## 5. Decisão recomendada
 
