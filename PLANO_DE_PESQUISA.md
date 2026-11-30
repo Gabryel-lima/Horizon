@@ -119,10 +119,7 @@ Decisões fixadas (mudar exige registrar no changelog):
 
 ## 5. Fase 1: infraestrutura mínima em Lean
 
-**Antes de escrever código, auditar:**
-
-1. Mathlib: `Matrix`, `Matrix.PosSemidef`, `Matrix.kronecker`, `Matrix.trace`, conjugado transposto, cálculo funcional contínuo (CFC) para $\sqrt{\cdot}$ e $(\cdot)^{-1/2}$.
-2. Projeto *Lean-QuantumInfo* (A. Meiburg): estados (`MState`), canais CPTP, traço parcial, entropia. **Verificar** compatibilidade de versão e licença antes de adotar como dependência.
+**Auditoria feita (2026-11-30): ver [`docs/auditoria_physlib.md`](docs/auditoria_physlib.md).** O *Lean-QuantumInfo* foi incorporado ao **Physlib**, que usa as mesmas versões de Lean e Mathlib do Horizon e já tem estados, canais CPTP, traço parcial, dual, dilatação unitária, entropias, DPI e subaditividade forte. Recomendação: adotar o Physlib como dependência e construir só o que falta (Lema 0, Teorema 1, Petz).
 
 Ordem de prioridade (sem entropia no início):
 
@@ -414,13 +411,13 @@ Horizon/
 
 ## 18. Marcos executáveis, em ordem
 
-1. **M0:** projeto Lake + Mathlib fixado. Auditar *Lean-QuantumInfo* e decidir: dependência ou reimplementação.
+1. **M0:** projeto Lake + Mathlib fixado ✅. Auditoria ✅ ([`docs/auditoria_physlib.md`](docs/auditoria_physlib.md)): adotar o Physlib.
 2. **M1:** traço parcial e isometrias, sem `sorry`.
 3. **M2:** Lema 0 (no-go para fator tensorial).
 4. **M3:** Teorema 1, direção (3) ⇒ (2), depois as demais.
 5. **M4:** Petz P1, depois P4 (recuperação exata no código).
 6. **M5:** instância do código de 5 qubits em Lean e verificação numérica cruzada em Python.
-7. **M6 (numérico, em paralelo desde M1):** curva de Page de Haar vs. fórmula de Page; Hayden–Preskill com Clifford; erro de Petz vs. $|R|$.
+7. **M6 (numérico, em paralelo desde M1):** curva de Page de Haar vs. fórmula de Page ✅ (`experiments/page_curve/`); Hayden–Preskill com Clifford; erro de Petz vs. $|R|$.
 8. **M7:** mapa $f\leftrightarrow t$ para os exemplares reais (seção 13.2).
 9. **M8:** decodificação em simulador ruidoso e, se houver acesso, em hardware.
 10. **M9+:** aproximado (KSW), subálgebras, dependência de estado, complexidade.
