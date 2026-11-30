@@ -1,0 +1,61 @@
+# Horizon
+
+Formalização em Lean, com hipóteses explícitas, das condições sob as quais operadores do "interior" de um buraco negro (modelados como um subespaço de código) podem ser reconstruídos a partir da radiação externa. Inclui modelos numéricos e uma camada empírica delimitada com honestidade.
+
+- Plano de pesquisa: [`PLANO_DE_PESQUISA.md`](PLANO_DE_PESQUISA.md)
+
+## Estrutura
+
+```text
+Horizon/                     biblioteca Lean (o que entra no build)
+  Basic.lean                 teste de fumaça (Mathlib + Kronecker), sem sorry
+  Codes/NoGoTensorFactor.lean  Lema 0 — enunciado; prova pendente (sorry)
+  Exercises/                 exercícios com roteiro; FORA do build da biblioteca
+experiments/semiclassical/   ordens de grandeza para buracos negros reais
+tests/                       testes Python (pytest)
+```
+
+## Ambiente
+
+Versões fixadas: Lean `v4.36.0`, Mathlib `v4.36.0` (ver `lean-toolchain`, `lakefile.toml`, `lake-manifest.json`).
+
+### Lean
+
+```bash
+# 1. instalar elan (gerenciador de versões do Lean), uma vez
+curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+
+# 2. no diretório do projeto
+lake exe cache get     # baixa a Mathlib pré-compilada (sem isso, horas de compilação)
+lake build             # compila a biblioteca Horizon
+```
+
+Para trabalhar de verdade, use o VS Code com a extensão **Lean 4**: ela mostra o estado da prova (o "goal") a cada linha, que é onde se aprende.
+
+Verificar um arquivo isolado (por exemplo, um exercício):
+
+```bash
+lake env lean Horizon/Exercises/NoGoTensorFactor.lean
+```
+
+Auditar axiomas: um teorema completo depende só de `propext`, `Classical.choice` e `Quot.sound`. Se aparecer `sorryAx`, a prova não terminou.
+
+```lean
+import Horizon
+#print axioms Horizon.noGo_tensorFactor
+```
+
+### Python
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python -m pytest -q
+.venv/bin/python experiments/semiclassical/exemplars.py
+```
+
+## Convenções
+
+- Sem `axiom` novo. Resultados difíceis ainda não provados entram como hipóteses nomeadas.
+- `sorry` só em `Horizon/Exercises/` ou em enunciados marcados como `THEOREM-alvo`.
+- Etiquetas epistêmicas (`FACT`, `THEOREM`, `CONJECTURE`, `MODEL`, `SPECULATION`): ver seção 3 do plano.
