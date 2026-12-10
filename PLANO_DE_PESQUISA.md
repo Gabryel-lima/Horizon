@@ -417,8 +417,8 @@ Horizon/
 4. **M3:** Teorema 1, direção (3) ⇒ (2), depois as demais.
 5. **M4:** Petz P1, depois P4 (recuperação exata no código).
 6. **M5:** instância do código de 5 qubits em Lean e verificação numérica cruzada em Python.
-7. **M6 (numérico, em paralelo desde M1):** curva de Page de Haar vs. fórmula de Page ✅ (`experiments/page_curve/`); Hayden–Preskill com Clifford; erro de Petz vs. $|R|$.
-8. **M7:** mapa $f\leftrightarrow t$ para os exemplares reais (seção 13.2).
+7. **M6 (numérico, em paralelo desde M1):** curva de Page de Haar vs. fórmula de Page ✅ (`experiments/page_curve/`); Hayden–Preskill com Haar ✅ (`experiments/hayden_preskill/`; versão Clifford pendente); erro de Petz vs. $|R|$ (pendente, depende do M4).
+8. **M7:** mapa $f\leftrightarrow t$ para os exemplares reais (seção 13.2) ✅ (`experiments/semiclassical/page_time.py`). Resultado sob H1–H3 do script: $M_P/M_0=\sqrt{\eta/(1+\eta)}$ e $t_P/t_\text{evap}=1-(\eta/(1+\eta))^{3/2}$, **independentes de $M_0$**; com $\eta=4/3$ (corpo negro 3D), $t_P\approx0{,}57\,t_\text{evap}$. $\eta$ é parâmetro do `MODEL`, não resultado.
 9. **M8:** decodificação em simulador ruidoso e, se houver acesso, em hardware.
 10. **M9+:** aproximado (KSW), subálgebras, dependência de estado, complexidade.
 

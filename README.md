@@ -11,8 +11,9 @@ Horizon/                     biblioteca Lean (o que entra no build)
   Basic.lean                 teste de fumaça (Mathlib + Kronecker), sem sorry
   Codes/NoGoTensorFactor.lean  Lema 0 — enunciado; prova pendente (sorry)
   Exercises/                 exercícios com roteiro; FORA do build da biblioteca
-experiments/semiclassical/   ordens de grandeza para buracos negros reais
+experiments/semiclassical/   ordens de grandeza e tempo de Page (exemplars.py, page_time.py)
 experiments/page_curve/      curva de Page: Haar vs. fórmula exata (+ figura)
+experiments/hayden_preskill/ recuperação do diário: I(Ref : D R_early) vs. radiação coletada
 docs/auditoria_physlib.md    auditoria do Physlib (M0)
 tests/                       testes Python (pytest)
 ```
@@ -55,6 +56,8 @@ python3 -m venv .venv
 .venv/bin/python -m pytest -q
 .venv/bin/python experiments/semiclassical/exemplars.py
 .venv/bin/python experiments/page_curve/page_curve.py     # gera page_curve.png
+(cd experiments/semiclassical && ../../.venv/bin/python page_time.py)
+.venv/bin/python experiments/hayden_preskill/hayden_preskill.py --k 1 --nb 5
 ```
 
 ## Convenções
