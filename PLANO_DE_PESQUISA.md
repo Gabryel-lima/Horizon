@@ -171,10 +171,10 @@ Lemas, em ordem de dificuldade:
 
 | Lema | Enunciado | Dificuldade |
 |---|---|---|
-| P1 | $\mathcal R_{\sigma,\mathcal N}(\mathcal N(\sigma))=\sigma$ | baixa (CFC) |
-| P2 | $\mathcal R_{\sigma,\mathcal N}$ é completamente positivo | média |
-| P3 | $\mathcal R_{\sigma,\mathcal N}$ preserva traço no suporte de $\mathcal N(\sigma)$ | média |
-| P4 | Sob o Teorema 1(2), com $\sigma=1_L/d_L$: $\mathcal R\circ\mathcal N=\mathrm{id}_L$ | média |
+| P1 | $\mathcal R_{\sigma,\mathcal N}(\mathcal N(\sigma))=\sigma$ | baixa (CFC) — ✅ `petz_fixes` |
+| P2 | $\mathcal R_{\sigma,\mathcal N}$ é completamente positivo | média — ✅ forma de Kraus por construção + fórmula `petz_eq` |
+| P3 | $\mathcal R_{\sigma,\mathcal N}$ preserva traço no suporte de $\mathcal N(\sigma)$ | média — ✅ `petz_tp` |
+| P4 | Sob o Teorema 1(2), com $\sigma=1_L/d_L$: $\mathcal R\circ\mathcal N=\mathrm{id}_L$ | média — ✅ `petz_recovers_of_blind` (qualquer $\sigma=c^2\mathbb 1$) |
 | P5 | Teorema de Petz (⇐) | **alta**: depende de DPI / concavidade de Lieb |
 | P6 | Recuperação aproximada (JRSWW) | **muito alta** |
 
