@@ -241,7 +241,8 @@ Arquivo: `Horizon/Quantum/Recovery.lean` · marcos **M3/M4** · `THEOREM`.
 | (2) ⇔ Knill–Laflamme | `THEOREM` | `exists_blind_iff_knillLaflamme` (BL2, BL3) |
 | (2) ⇒ (1) | `THEOREM` | `exact_recovery_of_blind` (esta seção) |
 | (3) ⇒ (1) | `THEOREM` | `exact_recovery_of_reconstruction` |
-| (1) ⇒ (2) | `PENDENTE` | — |
+| (1) ⇒ (2) | `THEOREM` | `knillLaflamme_of_recovery`, `exists_blind_of_recovery` (seção 6.5) |
+| (1) ⇔ (2) | `THEOREM` | `recovery_iff_blind` |
 | (2) ⇒ (3) | `PENDENTE` | — |
 
 `FACT` na literatura: todas as equivalências (Knill–Laflamme 1997; Bény–Kempf–Kribs 2007; Harlow 2017).
@@ -319,9 +320,26 @@ $$F_s=\sum_pU_{ps}\,K_p\qquad(\texttt{rot}).$$
 
 > **RC11 — Teorema 1, (3) ⇒ (1)** `THEOREM` (`exact_recovery_of_reconstruction`). Composição: BL5 ($\Rightarrow$ cego) e RC10.
 
-### 6.5 O que ainda falta no Teorema 1 (`PENDENTE`)
+### 6.5 (1) ⇒ (2): recuperação exata implica complemento cego
 
-* **(1) ⇒ (2):** se $\mathcal R\circ\mathcal N=\mathrm{id}$ então o complemento é cego. Esboço: $A_{ia}=M_iK_a$ dá $\sum_{i,a}A_{ia}\rho A_{ia}^\dagger=\rho$; a unicidade da decomposição de Kraus da identidade força $A_{ia}=\alpha_{ia}\mathbb 1$; então $K_b^\dagger K_a=K_b^\dagger(\sum_iM_i^\dagger M_i)K_a=\sum_i\overline{\alpha_{ib}}\alpha_{ia}\,\mathbb 1$.
+Arquivo: `Horizon/Quantum/RecoveryConverse.lean` · `THEOREM`. **Não usa** que $V$ seja isometria.
+
+> **CV1 — Uma decomposição de Kraus da identidade é feita de múltiplos da identidade** `THEOREM` (`kraus_of_identity`)
+> *Enunciado.* Se $\sum_jA_j\rho A_j^\dagger=\rho$ para todo $\rho\in M_{|L|}$ ($L\ne\emptyset$), então $A_j=\alpha_j\mathbb 1$ para escalares $\alpha_j$.
+> *Prova.* (i) Tome $\rho=|p\rangle\langle q|$ e leia a entrada $(x,y)$: $\sum_jA_j(x,p)\overline{A_j(y,q)}=\delta_{xp}\delta_{yq}$. (ii) Com $(y,q)=(x,p)$ e $x\ne p$: $\sum_j|A_j(x,p)|^2=0$, logo $A_j(x,p)=0$ (`eq_zero_of_sum_mul_conj`). (iii) Para as diagonais, $\sum_j|A_j(x,x)-A_j(y,y)|^2=1-1-1+1=0$ (quatro usos de (i)), logo $A_j(x,x)=A_j(y,y)$: é a igualdade em Cauchy–Schwarz de dois vetores unitários com produto interno 1. (iv) Portanto $A_j=\alpha_j\mathbb 1$ com $\alpha_j=A_j(i_0,i_0)$.
+
+> **CV2 — $V^\dagger(\mathbb 1\otimes Y)V=\sum_{p,q}Y_{pq}\,K_p^\dagger K_q$** `THEOREM` (`dual_complement_eq_sum_kraus`). Entrada a entrada; é a linearidade de RC2 em $Y$.
+
+> **CV3 — (1) ⇒ (2)** `THEOREM` (`knillLaflamme_of_recovery`, `exists_blind_of_recovery`)
+> *Prova.* $A_{(i,a)}:=M_iK_a$ é uma família de Kraus da identidade (porque $\sum_iM_i\mathcal N(\rho)M_i^\dagger=\rho$ e RC1), logo $A_{(i,a)}=\alpha_{ia}\mathbb 1$ (CV1). Usando $\sum_iM_i^\dagger M_i=\mathbb 1$:
+> $$K_p^\dagger K_q=K_p^\dagger\Big(\sum_iM_i^\dagger M_i\Big)K_q=\sum_i(M_iK_p)^\dagger(M_iK_q)=\Big(\sum_i\overline{\alpha_{ip}}\alpha_{iq}\Big)\mathbb 1.$$
+> Por CV2, $V^\dagger(\mathbb 1\otimes Y)V$ é escalar para todo $Y$ (Knill–Laflamme), e BL3 dá o $\omega$ cego.
+> *Leitura.* Se existe um recuperador, o ambiente não pode ter aprendido nada: todo "erro" $K_p^\dagger K_q$ é invisível no código.
+
+> **CV4 — (1) ⇔ (2)** `THEOREM` (`recovery_iff_blind`), com $V^\dagger V=\mathbb 1$, $L\ne\emptyset$: CV3 e RC10.
+
+### 6.6 O que ainda falta no Teorema 1 (`PENDENTE`)
+
 * **(2) ⇒ (3):** construir $O_R$ a partir da estrutura $V|\psi\rangle=U_R(|\psi\rangle\otimes|\chi\rangle)$ (Harlow 2017), ou via $O_R=\mathcal R^\dagger(O_L)$ e domínio multiplicativo.
 * Mapa de **Petz** (P1–P4), hipóteses de suporte explícitas; versão **aproximada** (Kretschmann–Schlingemann–Werner, JRSWW).
 
@@ -423,8 +441,9 @@ Teorema 1(2)⇒(1)              ──►  testes: 5 qubits e códigos cegos ale
 | CH1–CH3 | ciclicidade, canal complementar, dualidade | `trace_conj_cyc`, `trace_mul_chanC`, `trace_mul_chan` | `Quantum/Channels.lean` | `THEOREM` |
 | BL1–BL4 | complemento cego ⇔ KL, $\omega$ é estado | `dual_complement_eq_of_blind`, `knillLaflamme_of_blind`, `exists_blind_of_knillLaflamme`, `exists_blind_iff_knillLaflamme`, `blind_state` | `Quantum/Channels.lean` | `THEOREM` |
 | BL5 | (3) ⇒ (2) | `blindComplement_of_reconstruction`, `blind_of_reconstruction` | `Codes/ReconstrucaoComplementoCego.lean`, `Quantum/Channels.lean` | `THEOREM` |
+| CV1–CV4 | (1) ⇒ (2), (1) ⇔ (2) | `eq_zero_of_sum_mul_conj`, `kraus_of_identity`, `dual_complement_eq_sum_kraus`, `knillLaflamme_of_recovery`, `exists_blind_of_recovery`, `recovery_iff_blind` | `Quantum/RecoveryConverse.lean` | `THEOREM` |
 | RC1–RC11 | (2) ⇒ (1) e (3) ⇒ (1) | `chan_eq_sum_kraus`, `kraus_gram`, `kraus_gram_of_blind`, `exists_spectral`, `rot_gram`, `rot_sum`, `recM_mul`, `supp_*`, `recover_support`, `exists_recovery_of_gram`, `exact_recovery_of_blind`, `exact_recovery_of_reconstruction` | `Quantum/Recovery.lean` | `THEOREM` |
-| — | (1) ⇒ (2), (2) ⇒ (3), Petz P1–P4, aproximada | — | — | `PENDENTE` |
+| — | (2) ⇒ (3), Petz P1–P4, aproximada | — | — | `PENDENTE` |
 | N1–N5 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits | — | `experiments/…` | `MODEL` / numérico |
 
 **Como verificar tudo.**
