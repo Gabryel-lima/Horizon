@@ -117,3 +117,27 @@ def test_petz_p3_trace_preserving_on_support():
     # tau tem posto min(r, l*e)=...; r=6 > l*e=4: P tem traço = posto de tau (4), não 6
     tau = rc.channel(V, r, e, np.eye(2) / 2)
     assert abs(np.trace(P).real - np.linalg.matrix_rank(tau, tol=1e-9)) < 1e-9
+
+
+def test_harlow_form_agrees_with_recovery_on_range_only():
+    """ℛ†(O) e U(O⊗1)U† coincidem sobre a imagem de 𝒩, mas NÃO como matrizes (Lean: unicidade módulo imagem)."""
+    rng = np.random.default_rng(5)
+    l, r2, e = 2, 3, 1
+    r = l * r2
+    chi = rng.normal(size=(r2, e)) + 1j * rng.normal(size=(r2, e))
+    chi /= np.linalg.norm(chi)
+    U = unitary_group.rvs(r, random_state=rng)
+    B = np.zeros((r, e, l), dtype=complex)                 # (B_a)_{(j,k),m} = δ_{jm} χ[k,a]
+    for j in range(l):
+        for k in range(r2):
+            for a in range(e):
+                B[j * r2 + k, a, j] = chi[k, a]
+    V = np.einsum("ij,jam->iam", U, B).reshape(r * e, l)
+    assert np.linalg.norm(V.conj().T @ V - np.eye(l)) < 1e-12
+    O = rng.normal(size=(l, l)) + 1j * rng.normal(size=(l, l))
+    OR = rc.reconstruct_operator(rc.petz_kraus(V, r, e), O)
+    OH = U @ np.kron(O, np.eye(r2)) @ U.conj().T
+    rho = np.array([[0.7, 0.2j], [-0.2j, 0.3]])
+    Nrho = rc.channel(V, r, e, rho)
+    assert np.linalg.norm(OR @ Nrho - OH @ Nrho) < 1e-9
+    assert np.linalg.norm(OR - OH) > 1e-3
