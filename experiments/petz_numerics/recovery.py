@@ -1,0 +1,218 @@
+"""Recuperação de informação: espelho numérico da formalização em Lean (marco M4/M5).
+
+Camada: verificação numérica cruzada (PLANO_DE_PESQUISA.md, seções 6, 7 e 14).
+
+O que este módulo faz:
+
+1. `partial_traces`, `channel`, `complementary`: o canal 𝒩(ρ)=Tr_E(VρV†) e o complementar
+   𝒩ᶜ(ρ)=Tr_R(VρV†) para `V : ℂ^l → ℂ^r ⊗ ℂ^e` (mesma convenção de índices do Lean:
+   o índice de V é (i, a) com i em R e a em E).
+2. `knill_laflamme_defect(V)`: maior desvio de V†(1⊗Y)V em relação a um múltiplo da
+   identidade, sobre uma base de operadores Y de E (0 ⇔ complemento cego).
+3. `exact_recovery_kraus(V)`: **a mesma construção do Lean** (`Horizon/Quantum/Recovery.lean`):
+   diagonaliza ωᵀ, roda os Kraus F_s = Σ_p U_ps K_p, M_s = F_s†/√λ_s e completa com
+   M'_j = |l0><j| (1-P). Devolve a família {M_i}.
+4. `petz_map`: mapa de Petz (σ = 1/l) via `N†(N(σ)^{-1/2} X N(σ)^{-1/2})`, pseudo-inversa
+   no suporte; `entanglement_fidelity` do canal composto.
+5. `five_qubit_code`: isometria do código [[5,1,3]] (estabilizadores XZZXI cíclicos).
+
+O que isto NÃO é: prova. Sucesso numérico não é prova (regra 3 do plano).
+"""
+from __future__ import annotations
+
+import itertools
+
+import numpy as np
+from scipy.stats import unitary_group
+
+# ---------------------------------------------------------------------------
+# Canais
+# ---------------------------------------------------------------------------
+
+
+def _split(V: np.ndarray, r: int, e: int) -> np.ndarray:
+    """V (r*e × l) como tensor [i, a, m]."""
+    return V.reshape(r, e, V.shape[1])
+
+
+def kraus_ops(V: np.ndarray, r: int, e: int) -> list[np.ndarray]:
+    """K_a (r × l): (K_a)_{i m} = V_{(i,a), m}."""
+    T = _split(V, r, e)
+    return [T[:, a, :] for a in range(e)]
+
+
+def channel(V: np.ndarray, r: int, e: int, rho: np.ndarray) -> np.ndarray:
+    """𝒩(ρ) = Tr_E(V ρ V†)."""
+    return sum(K @ rho @ K.conj().T for K in kraus_ops(V, r, e))
+
+
+def complementary(V: np.ndarray, r: int, e: int, rho: np.ndarray) -> np.ndarray:
+    """𝒩ᶜ(ρ) = Tr_R(V ρ V†): (𝒩ᶜ ρ)_{ab} = Tr(K_a ρ K_b†)."""
+    ks = kraus_ops(V, r, e)
+    return np.array([[np.trace(ks[a] @ rho @ ks[b].conj().T) for b in range(e)]
+                     for a in range(e)])
+
+
+def haar_isometry(l: int, r: int, e: int, rng: np.random.Generator) -> np.ndarray:
+    """Isometria de Haar ℂ^l → ℂ^{r e} (primeiras l colunas de uma unitária de Haar)."""
+    U = unitary_group.rvs(r * e, random_state=rng)
+    return U[:, :l]
+
+
+def knill_laflamme_defect(V: np.ndarray, r: int, e: int) -> float:
+    """max_Y ‖V†(1⊗Y)V − (Tr/l)·1‖ sobre as unidades matriciais Y = |a><b| de E."""
+    l = V.shape[1]
+    worst = 0.0
+    for a in range(e):
+        for b in range(e):
+            Y = np.zeros((e, e), dtype=complex)
+            Y[a, b] = 1.0
+            X = V.conj().T @ np.kron(np.eye(r), Y) @ V
+            worst = max(worst, np.linalg.norm(X - np.trace(X) / l * np.eye(l), 2))
+    return float(worst)
+
+
+# ---------------------------------------------------------------------------
+# Construção de recuperação (espelho de Recovery.lean)
+# ---------------------------------------------------------------------------
+
+
+def exact_recovery_kraus(V: np.ndarray, r: int, e: int, tol: float = 1e-9) -> list[np.ndarray]:
+    """Kraus {M_i} (l × r) com Σ M_i†M_i = 1 e Σ M_i 𝒩(ρ) M_i† = ρ, se 𝒩ᶜ é constante.
+
+    Passos idênticos aos de `Horizon/Quantum/Recovery.lean`.
+    """
+    l = V.shape[1]
+    ks = kraus_ops(V, r, e)
+    # ω_{ab} com K_p†K_q = ω_{qp}·1  ⇒  ω = 𝒩ᶜ(ρ0)/Tr ρ0; usamos ρ0 = 1/l.
+    omega = complementary(V, r, e, np.eye(l) / l)
+    lam, U = np.linalg.eigh(omega.T)           # ωᵀ = U diag(lam) U†
+    lam = np.clip(lam, 0.0, None)
+    F = [sum(U[p, s] * ks[p] for p in range(e)) for s in range(e)]
+    Ms = [(F[s].conj().T / np.sqrt(lam[s])) if lam[s] > tol else np.zeros((l, r), complex)
+          for s in range(e)]
+    P = sum(M.conj().T @ M for M in Ms)
+    Q = np.eye(r) - P
+    for j in range(r):
+        Ej = np.zeros((l, r), dtype=complex)
+        Ej[0, j] = 1.0
+        Ms.append(Ej @ Q)
+    return Ms
+
+
+def apply_kraus(Ms: list[np.ndarray], X: np.ndarray) -> np.ndarray:
+    return sum(M @ X @ M.conj().T for M in Ms)
+
+
+def recovery_residuals(V: np.ndarray, r: int, e: int, Ms: list[np.ndarray],
+                       rng: np.random.Generator, n: int = 5) -> tuple[float, float]:
+    """(erro de trace-preserving, erro máximo de recuperação em n estados aleatórios)."""
+    l = V.shape[1]
+    tp = np.linalg.norm(sum(M.conj().T @ M for M in Ms) - np.eye(r), 2)
+    worst = 0.0
+    for _ in range(n):
+        A = rng.normal(size=(l, l)) + 1j * rng.normal(size=(l, l))
+        rho = A @ A.conj().T
+        rho /= np.trace(rho)
+        worst = max(worst, np.linalg.norm(apply_kraus(Ms, channel(V, r, e, rho)) - rho, 2))
+    return float(tp), worst
+
+
+# ---------------------------------------------------------------------------
+# Mapa de Petz (σ = 1/l) e fidelidade de emaranhamento
+# ---------------------------------------------------------------------------
+
+
+def _pinv_sqrt(A: np.ndarray, tol: float = 1e-10) -> np.ndarray:
+    w, U = np.linalg.eigh(A)
+    d = np.where(w > tol, 1.0 / np.sqrt(np.clip(w, tol, None)), 0.0)
+    return (U * d) @ U.conj().T
+
+
+def petz_kraus(V: np.ndarray, r: int, e: int) -> list[np.ndarray]:
+    """Kraus do mapa de Petz com σ = 1/l: ℛ(X) = σ^{1/2} 𝒩†(𝒩(σ)^{-1/2} X 𝒩(σ)^{-1/2}) σ^{1/2}.
+
+    Como 𝒩†(A) = Σ_a K_a† A K_a, os Kraus são M_a = σ^{1/2} K_a† 𝒩(σ)^{-1/2}.
+    """
+    l = V.shape[1]
+    sig = np.eye(l) / l
+    Nsig = channel(V, r, e, sig)
+    S = _pinv_sqrt(Nsig)
+    return [np.sqrt(1.0 / l) * K.conj().T @ S for K in kraus_ops(V, r, e)]
+
+
+def entanglement_fidelity(V: np.ndarray, r: int, e: int, Ms: list[np.ndarray]) -> float:
+    """F_e(ℛ∘𝒩) com entrada maximamente emaranhada: <Φ|(ℛ∘𝒩⊗id)(Φ)|Φ> = Σ|Tr(M_i K_a)|²/l²."""
+    l = V.shape[1]
+    ks = kraus_ops(V, r, e)
+    return float(sum(abs(np.trace(M @ K)) ** 2 for M in Ms for K in ks) / l**2)
+
+
+# ---------------------------------------------------------------------------
+# Código de 5 qubits
+# ---------------------------------------------------------------------------
+
+_PAULI = {
+    "I": np.eye(2, dtype=complex),
+    "X": np.array([[0, 1], [1, 0]], dtype=complex),
+    "Y": np.array([[0, -1j], [1j, 0]], dtype=complex),
+    "Z": np.array([[1, 0], [0, -1]], dtype=complex),
+}
+
+
+def pauli_string(s: str) -> np.ndarray:
+    out = np.array([[1.0 + 0j]])
+    for ch in s:
+        out = np.kron(out, _PAULI[ch])
+    return out
+
+
+def five_qubit_code() -> np.ndarray:
+    """V : ℂ² → (ℂ²)^{⊗5}, colunas |0_L>, |1_L>. Estabilizadores XZZXI e deslocamentos cíclicos."""
+    stabs = ["XZZXI", "IXZZX", "XIXZZ", "ZXIXZ"]
+    proj = np.eye(32, dtype=complex)
+    for s in stabs:
+        proj = proj @ (np.eye(32) + pauli_string(s)) / 2
+    zero = np.zeros(32, dtype=complex)
+    zero[0] = 1.0
+    c0 = proj @ zero
+    c0 /= np.linalg.norm(c0)
+    c1 = pauli_string("XXXXX") @ c0          # X lógico
+    return np.stack([c0, c1], axis=1)
+
+
+def split_qubits(V: np.ndarray, n: int, env: tuple[int, ...]) -> tuple[np.ndarray, int, int]:
+    """Reordena as linhas de V (n qubits) para (R ⊗ E) com E = qubits em `env`."""
+    rest = [q for q in range(n) if q not in env]
+    T = V.reshape([2] * n + [V.shape[1]])
+    T = np.transpose(T, rest + list(env) + [n])
+    return T.reshape(2 ** len(rest) * 2 ** len(env), V.shape[1]), 2 ** len(rest), 2 ** len(env)
+
+
+def five_qubit_blindness() -> dict[tuple[int, ...], float]:
+    """Defeito de Knill–Laflamme para todo subconjunto E de 1..3 qubits."""
+    V = five_qubit_code()
+    out = {}
+    for k in (1, 2, 3):
+        for env in itertools.combinations(range(5), k):
+            Vr, r, e = split_qubits(V, 5, env)
+            out[env] = knill_laflamme_defect(Vr, r, e)
+    return out
+
+
+if __name__ == "__main__":
+    rng = np.random.default_rng(0)
+    print("== código [[5,1,3]]: defeito de Knill–Laflamme por tamanho de E ==")
+    d = five_qubit_blindness()
+    for k in (1, 2, 3):
+        vals = [v for env, v in d.items() if len(env) == k]
+        print(f"  |E|={k}: max defeito = {max(vals):.3e}, min = {min(vals):.3e}")
+    print("\n== Haar: l=2, |E| fixo, variando |R| (recuperação de Petz) ==")
+    l, e = 2, 4
+    for r in (1, 2, 4, 8, 16, 32):
+        Fs, KL = [], []
+        for _ in range(8):
+            V = haar_isometry(l, r, e, rng)
+            Fs.append(entanglement_fidelity(V, r, e, petz_kraus(V, r, e)))
+            KL.append(knill_laflamme_defect(V, r, e))
+        print(f"  dim R={r:3d}: F_e(Petz∘N) = {np.mean(Fs):.4f},  KL-defeito = {np.mean(KL):.3e}")

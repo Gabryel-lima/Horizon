@@ -1,0 +1,436 @@
+# Horizon — guia da matemática (para estudar)
+
+**Para quê serve este documento.** Ele explica, por extenso, toda a matemática que já está formalizada em Lean ou calculada em Python no Horizon. Para cada resultado: o enunciado em matemática, o enunciado em Lean (nome do teorema e arquivo), a prova passo a passo, e a leitura física. Pode ser lido de cima para baixo ou consultado pelo índice (seção 9).
+
+**Regra de manutenção (vale para todo trabalho futuro).** Todo lema, definição ou experimento novo entra neste documento **na mesma mudança** em que entra no código, usando o modelo da seção 0.3. Se o código e este texto discordarem, o texto está errado e deve ser corrigido.
+
+> **Honestidade epistêmica.** Tudo o que está aqui já é conhecido na literatura (ver a tabela da seção 3 do `PLANO_DE_PESQUISA.md`). A contribuição do projeto é a **formalização verificada** e a organização com hipóteses explícitas, não um resultado novo de física. Nada aqui prova que a radiação de Hawking de um buraco negro real permite reconstruir o interior: as seções 1–6 são matemática (relativa às hipóteses), a seção 7 é modelo numérico, e a ponte com a natureza é `MODEL`.
+
+---
+
+## 0. Como ler
+
+### 0.1 Etiquetas epistêmicas
+
+| Etiqueta | Significa |
+|---|---|
+| `THEOREM` | Demonstrado neste repositório em Lean. `#print axioms` mostra só `propext`, `Classical.choice`, `Quot.sound`. |
+| `FACT` | Resultado estabelecido na literatura, com referência; pode ou não estar formalizado aqui. |
+| `MODEL` | Simplificação física assumida (não é teorema nem dado). |
+| `CONJECTURE` | Enunciado preciso, ainda não demonstrado. |
+| `SPECULATION` | Sem enunciado preciso. |
+| `PENDENTE` | Faz parte do plano e **ainda não** foi feito. |
+
+### 0.2 Convenções de tipos (a "legenda" do Lean)
+
+Em Lean, um sistema quântico de dimensão finita é um **tipo finito** (`Fintype`) cujos elementos indexam uma base. Uma matriz é uma função de pares de índices.
+
+| Em Lean | Em matemática | Leitura |
+|---|---|---|
+| `l`, `r`, `e` | conjuntos de índices (bases) de $\mathcal H_L,\ \mathcal H_R,\ \mathcal H_E$ | $L$ = lógico ("interior"), $R$ = radiação acessível, $E$ = ambiente (o resto) |
+| `Matrix l l ℂ` | $M_{|L|}(\mathbb C)$, operadores em $\mathcal H_L$ | matriz quadrada indexada por `l` |
+| `Matrix (r × e) l ℂ` | matriz $(|R||E|)\times|L|$ | operador $\mathcal H_L\to\mathcal H_R\otimes\mathcal H_E$ |
+| `A ⊗ₖ B` | $A\otimes B$ (Kronecker) | $(A\otimes B)_{(i,a),(j,b)} = A_{ij}B_{ab}$ |
+| `Aᴴ` | $A^\dagger$ (adjunta = transposta conjugada) | $(A^\dagger)_{ij}=\overline{A_{ji}}$ |
+| `Aᵀ` | $A^{T}$ (transposta, sem conjugar) | |
+| `1` | identidade $\mathbb 1$ | |
+| `A.trace` | $\operatorname{Tr}A=\sum_i A_{ii}$ | |
+| `c • A` | $cA$ (escalar vezes matriz) | |
+| `Matrix.single i j c` | $c\,|i\rangle\langle j|$ | matriz com uma única entrada $c$ na posição $(i,j)$ |
+| `Matrix.diagonal d` | $\operatorname{diag}(d)$ | |
+| `A.PosSemidef` | $A\succeq0$ | hermitiana com $x^\dagger Ax\ge0$ |
+| `e ⊕ r` | união disjunta dos índices | tipo soma, usado para juntar duas famílias de operadores |
+
+### 0.3 Modelo de entrada para cada resultado
+
+> **ID — Nome** `ETIQUETA`
+> *Enunciado.* (matemática)
+> *Em Lean.* `nome_do_teorema` em `arquivo.lean`
+> *Prova.* (passos numerados)
+> *Leitura.* (o que isso diz fisicamente / por que importa)
+
+### 0.4 Legenda dos símbolos centrais
+
+| Símbolo | Significado |
+|---|---|
+| $\mathcal H_L,\mathcal H_R,\mathcal H_E$ | espaços de Hilbert de dimensão finita (código/lógico, radiação, ambiente) |
+| $V:\mathcal H_L\to\mathcal H_R\otimes\mathcal H_E$ | isometria, $V^\dagger V=\mathbb 1_L$; é "a evaporação" no modelo de código |
+| $\mathcal N(\rho)=\operatorname{Tr}_E(V\rho V^\dagger)$ | canal **acessível**: o que $R$ vê de $\rho$ |
+| $\mathcal N^c(\rho)=\operatorname{Tr}_R(V\rho V^\dagger)$ | canal **complementar**: o que $E$ vê |
+| $\mathcal N^\dagger(A)=V^\dagger(A\otimes\mathbb 1)V$ | adjunto de Heisenberg de $\mathcal N$ (evolui observáveis, não estados) |
+| $K_a$ | operadores de Kraus de $\mathcal N$: $(K_a)_{im}=V_{(i,a),m}$ |
+| $\omega$ | estado do ambiente "cego" (quando existe): $\mathcal N^c(\rho)=\operatorname{Tr}(\rho)\,\omega$ |
+| $\mathcal R(X)=\sum_i M_iXM_i^\dagger$ | canal de recuperação |
+
+---
+
+## 1. Por que modelar o "interior" como um código
+
+`MODEL` (decisão da Fase 0, `PLANO_DE_PESQUISA.md` seção 4).
+
+Se o interior fosse um **fator tensorial** físico, $\mathcal H_B=\mathcal H_R\otimes\mathcal H_I$, nenhum operador não trivial de $I$ poderia ser escrito com operadores de $R$ (Lema 0, seção 5). O que se faz, então, é tratar o "interior" como **graus de liberdade lógicos** $\mathcal H_L$ **codificados** em $\mathcal H_R\otimes\mathcal H_E$ por uma isometria $V$ (como num código quântico corretor de erros). A pergunta passa a ser:
+
+> Para quais $V$ existe, para todo operador lógico $O_L$, um operador $O_R$ **só em $R$** com $O_RV=VO_L$ (e $O_R^\dagger V=VO_L^\dagger$)?
+
+A resposta (Teorema 1, seção 6) é: **exatamente quando $E$ não consegue ver nada de $L$** (complemento cego), e nesse caso existe um canal que recupera o estado lógico a partir de $R$.
+
+---
+
+## 2. Fundamentos de álgebra linear usados
+
+**F1 — Adjunto e produto.** $(AB)^\dagger=B^\dagger A^\dagger$, $(A\otimes B)^\dagger=A^\dagger\otimes B^\dagger$, $(cA)^\dagger=\bar c A^\dagger$.
+
+**F2 — Misto do produto de Kronecker.** $(A\otimes B)(C\otimes D)=AC\otimes BD$. Em particular $(A\otimes\mathbb 1)$ e $(\mathbb 1\otimes B)$ comutam. Em Lean: `Matrix.mul_kronecker_mul`.
+
+**F3 — Ciclicidade do traço.** $\operatorname{Tr}(AB)=\operatorname{Tr}(BA)$ (quando os dois produtos fazem sentido, mesmo com $A,B$ retangulares). Em Lean: `Matrix.trace_mul_comm`.
+
+**F4 — Comutar com tudo ⇒ escalar.** Se $X\in M_n(\mathbb C)$ comuta com toda matriz $O$, então $X=c\,\mathbb 1$. *Prova:* comutar com a matriz-unidade $|i\rangle\langle j|$ força $X_{ii}=X_{jj}$ e $X_{ij}=0$ para $i\ne j$. Em Lean: `Matrix.mem_range_scalar_of_commute_single`.
+
+**F5 — Um operador é determinado pelos seus "testes".** Se $\operatorname{Tr}(\rho M)=\operatorname{Tr}(\rho N)$ para todo $\rho$, então $M=N$. *Prova:* tome $\rho=|j\rangle\langle i|$; então $\operatorname{Tr}(\rho M)=M_{ij}$. Em Lean: `eq_of_trace_mul_eq`.
+
+**F6 — Isometria.** $V^\dagger V=\mathbb 1_L$ (preserva produto interno). **Não** implica $VV^\dagger=\mathbb 1$: $VV^\dagger$ é só o projetor sobre a imagem de $V$.
+
+**F7 — Teorema espectral.** Toda matriz hermitiana semidefinida positiva $A$ se escreve $A=U\operatorname{diag}(\lambda)U^\dagger$ com $U$ unitária ($UU^\dagger=U^\dagger U=\mathbb 1$) e $\lambda_s\ge0$ reais. `FACT` do Mathlib (`IsHermitian.spectral_theorem`).
+
+---
+
+## 3. Traço parcial
+
+Arquivo: `Horizon/Quantum/PartialTrace.lean` · marco **M1** · `THEOREM`.
+
+**Definição (traço sobre $E$).** Para $X\in M_{|R||E|}$,
+$$(\operatorname{Tr}_EX)_{ij}=\sum_{a}X_{(i,a),(j,a)}\qquad(\texttt{traceE}).$$
+
+**Definição (traço sobre $R$).**
+$$(\operatorname{Tr}_RX)_{ab}=\sum_{i}X_{(i,a),(i,b)}\qquad(\texttt{traceR}).$$
+
+*Leitura:* "esquecer" um dos subsistemas somando sobre os seus índices. $\operatorname{Tr}_E$ é o que fazemos para descrever só $R$; $\operatorname{Tr}_R$ descreve só $E$.
+
+> **PT1 — Linearidade** `THEOREM`
+> *Enunciado.* $\operatorname{Tr}_{E}(X+Y)=\operatorname{Tr}_EX+\operatorname{Tr}_EY$ e $\operatorname{Tr}_E(cX)=c\operatorname{Tr}_EX$; idem para $\operatorname{Tr}_R$.
+> *Em Lean.* `traceE_add`, `traceE_smul`, `traceR_add`, `traceR_smul`.
+> *Prova.* Entrada a entrada; a soma é linear.
+
+> **PT2 — O traço parcial preserva o traço total** `THEOREM`
+> *Enunciado.* $\operatorname{Tr}(\operatorname{Tr}_RX)=\operatorname{Tr}(\operatorname{Tr}_EX)=\operatorname{Tr}X$.
+> *Em Lean.* `trace_traceR`, `trace_traceE`.
+> *Prova.* $\operatorname{Tr}X=\sum_{i,a}X_{(i,a),(i,a)}$ e as duas somas são esta, em ordens diferentes.
+> *Leitura.* Normalização: se $\rho$ tem traço 1, o estado reduzido também.
+
+> **PT3 — Identidade central: traço parcial por "testes"** `THEOREM`
+> *Enunciado.* Para $Y\in M_{|E|}$:
+> $$\operatorname{Tr}\big(Y\,\operatorname{Tr}_RX\big)=\operatorname{Tr}\big((\mathbb 1_R\otimes Y)\,X\big).$$
+> *Em Lean.* `trace_mul_traceR` (e a versão espelhada `trace_mul_traceE`: $\operatorname{Tr}(A\operatorname{Tr}_EX)=\operatorname{Tr}((A\otimes\mathbb 1)X)$).
+> *Prova.* Desenvolver os dois lados em somas triplas sobre $(i,a,b)$:
+> $\operatorname{Tr}(Y\operatorname{Tr}_RX)=\sum_{a,b}Y_{ab}\sum_iX_{(i,b),(i,a)}$ e
+> $\operatorname{Tr}((\mathbb 1\otimes Y)X)=\sum_{i,a,b}(\mathbb 1\otimes Y)_{(i,a),(j,b)}X_{(j,b),(i,a)}$, onde $(\mathbb 1\otimes Y)_{(i,a),(j,b)}=\delta_{ij}Y_{ab}$ colapsa a soma em $j$. São a mesma soma com a ordem permutada (`sum3_perm`).
+> *Leitura.* Esta é a definição **operacional** do traço parcial: $\operatorname{Tr}_RX$ é o único operador em $E$ que reproduz todas as médias $\langle\mathbb 1\otimes Y\rangle$. É por ela que o canal complementar se liga à condição de Knill–Laflamme (seção 4).
+
+> **PT4 — Traço parcial de um produto** `THEOREM`
+> *Enunciado.* $\operatorname{Tr}_R(A\otimes B)=\operatorname{Tr}(A)\,B$ e $\operatorname{Tr}_E(A\otimes B)=\operatorname{Tr}(B)\,A$.
+> *Em Lean.* `traceR_kronecker`, `traceE_kronecker`.
+> *Prova.* $\sum_iA_{ii}B_{ab}$ e $\sum_aA_{ij}B_{aa}$.
+
+> **PT5 — Positividade** `THEOREM`
+> *Enunciado.* Se $X\succeq0$ então $\operatorname{Tr}_RX\succeq0$.
+> *Em Lean.* `posSemidef_traceR`, via `traceR_eq_sum_slices`.
+> *Prova.* Seja $B_i:\mathcal H_E\to\mathcal H_R\otimes\mathcal H_E$, $|b\rangle\mapsto|i\rangle|b\rangle$ (`sliceR i`). Então $\operatorname{Tr}_RX=\sum_iB_i^\dagger XB_i$: a entrada $(a,b)$ de $B_i^\dagger XB_i$ é $X_{(i,a),(i,b)}$. Cada termo $B_i^\dagger XB_i$ é $\succeq0$ (conjugação preserva positividade) e soma de $\succeq0$ é $\succeq0$.
+> *Leitura.* Estado reduzido de um estado é um estado (precisa de $\succeq0$ e traço 1: PT2 + PT5).
+
+> **PT6 — Determinação** `THEOREM`
+> *Enunciado.* Se $\operatorname{Tr}(YM)=\operatorname{Tr}(YN)$ para todo $Y$, então $M=N$. (É F5.)
+> *Em Lean.* `eq_of_trace_mul_eq`.
+
+---
+
+## 4. Canais, canal complementar e "complemento cego"
+
+Arquivo: `Horizon/Quantum/Channels.lean` · marcos **M1/M3** · `THEOREM`.
+
+### 4.1 Definições
+
+Seja $V:\mathbb C^{|L|}\to\mathbb C^{|R|}\otimes\mathbb C^{|E|}$ (em Lean, `V : Matrix (r × e) l ℂ`).
+
+| Objeto | Fórmula | Lean |
+|---|---|---|
+| canal acessível | $\mathcal N(\rho)=\operatorname{Tr}_E(V\rho V^\dagger)$ | `chan V ρ` |
+| canal complementar | $\mathcal N^c(\rho)=\operatorname{Tr}_R(V\rho V^\dagger)$ | `chanC V ρ` |
+| adjunto de Heisenberg | $\mathcal N^\dagger(A)=V^\dagger(A\otimes\mathbb 1_E)V$ | `dual V A` |
+| complemento cego | $\mathcal N^c(\rho)=\operatorname{Tr}(\rho)\,\omega$ para todo $\rho$ | `IsBlind V ω` |
+| Knill–Laflamme (apagar $E$) | $\forall Y:\ V^\dagger(\mathbb 1_R\otimes Y)V=c(Y)\,\mathbb 1_L$ | `KnillLaflamme V` |
+
+*Leitura de `IsBlind`:* o ambiente $E$ recebe **o mesmo estado $\omega$** não importa qual estado lógico foi codificado, isto é, **$E$ não aprende nada sobre $L$**. (O fator $\operatorname{Tr}\rho$ só mantém a linearidade.)
+
+*Leitura de `KnillLaflamme`:* para qualquer observável $Y$ medido em $E$, o operador induzido no código, $V^\dagger(\mathbb 1\otimes Y)V$, é um **número** (múltiplo da identidade): a média de $Y$ não depende do estado lógico. É a condição clássica de Knill–Laflamme (1997), aqui na forma "$E$ é o conjunto de erros apagáveis".
+
+### 4.2 Lemas
+
+> **CH1 — Ciclicidade conjugada** `THEOREM`
+> *Enunciado.* $\operatorname{Tr}\big(G\,V\rho V^\dagger\big)=\operatorname{Tr}\big(\rho\,V^\dagger GV\big)$.
+> *Em Lean.* `trace_conj_cyc`.
+> *Prova.* Ciclicidade do traço (F3) duas vezes: $\operatorname{Tr}(G\,V\rho V^\dagger)=\operatorname{Tr}(V\rho V^\dagger G)=\operatorname{Tr}(\rho V^\dagger GV)$.
+
+> **CH2 — Canal complementar visto por observáveis de $E$** `THEOREM`
+> *Enunciado.* $\operatorname{Tr}\big(Y\,\mathcal N^c(\rho)\big)=\operatorname{Tr}\big(\rho\,V^\dagger(\mathbb 1\otimes Y)V\big)$.
+> *Em Lean.* `trace_mul_chanC`.
+> *Prova.* PT3 com $X=V\rho V^\dagger$, depois CH1 com $G=\mathbb 1\otimes Y$.
+> *Leitura.* Medir $Y$ no ambiente equivale a medir o observável $V^\dagger(\mathbb 1\otimes Y)V$ no código. **É a ponte entre o ambiente e a condição de Knill–Laflamme.**
+
+> **CH3 — Dualidade de Heisenberg** `THEOREM`
+> *Enunciado.* $\operatorname{Tr}\big(A\,\mathcal N(\rho)\big)=\operatorname{Tr}\big(\rho\,\mathcal N^\dagger(A)\big)$.
+> *Em Lean.* `trace_mul_chan`. *Prova.* PT3 (versão $E$) + CH1.
+
+> **BL1 — Valor exato do operador de Knill–Laflamme** `THEOREM`
+> *Enunciado.* Se $\omega$ é cego, então $V^\dagger(\mathbb 1\otimes Y)V=\operatorname{Tr}(Y\omega)\,\mathbb 1_L$.
+> *Em Lean.* `dual_complement_eq_of_blind`.
+> *Prova.* Para todo $\rho$: por CH2, $\operatorname{Tr}(\rho\,V^\dagger(\mathbb 1\otimes Y)V)=\operatorname{Tr}(Y\mathcal N^c(\rho))=\operatorname{Tr}(Y\operatorname{Tr}(\rho)\omega)=\operatorname{Tr}(\rho)\operatorname{Tr}(Y\omega)=\operatorname{Tr}\big(\rho\cdot\operatorname{Tr}(Y\omega)\mathbb 1\big)$. Os dois operadores têm os mesmos "testes", logo são iguais (F5).
+
+> **BL2 — Cego ⇒ Knill–Laflamme** `THEOREM`
+> *Em Lean.* `knillLaflamme_of_blind`. *Prova.* BL1 com $c(Y)=\operatorname{Tr}(Y\omega)$.
+
+> **BL3 — Knill–Laflamme ⇒ cego** `THEOREM`
+> *Enunciado.* Se $V^\dagger(\mathbb 1\otimes Y)V=c(Y)\mathbb 1$ para todo $Y$, existe $\omega$ com $\mathcal N^c(\rho)=\operatorname{Tr}(\rho)\omega$.
+> *Em Lean.* `exists_blind_of_knillLaflamme`.
+> *Prova.* (a) Se $L\neq\emptyset$, fixe $i_0$ e defina $\omega:=\mathcal N^c(|i_0\rangle\langle i_0|)$. (b) Para todo $Y$: $\operatorname{Tr}(Y\mathcal N^c(\rho))=\operatorname{Tr}(\rho\,c(Y)\mathbb 1)=c(Y)\operatorname{Tr}\rho$ (CH2 + hipótese), e, para $\rho=|i_0\rangle\langle i_0|$, $\operatorname{Tr}(Y\omega)=c(Y)$. Logo $\operatorname{Tr}(Y\mathcal N^c(\rho))=\operatorname{Tr}(\rho)\operatorname{Tr}(Y\omega)$ para todo $Y$, e F5 dá $\mathcal N^c(\rho)=\operatorname{Tr}(\rho)\,\omega$. (c) Se $L=\emptyset$ tudo é a matriz vazia e $\omega=0$ serve.
+> **Teorema (forma de canais).** `exists_blind_iff_knillLaflamme`: $(\exists\omega\ \text{cego})\iff\text{Knill–Laflamme}$.
+
+> **BL4 — O $\omega$ cego é um estado** `THEOREM`
+> *Enunciado.* Se $V^\dagger V=\mathbb 1$, $L\neq\emptyset$ e $\omega$ é cego, então $\omega\succeq0$ e $\operatorname{Tr}\omega=1$.
+> *Em Lean.* `blind_state`.
+> *Prova.* $\omega=\mathcal N^c(|i_0\rangle\langle i_0|)=\operatorname{Tr}_R(V|i_0\rangle\langle i_0|V^\dagger)$. O argumento de $\operatorname{Tr}_R$ é $\succeq0$ (conjugação de $|i_0\rangle\langle i_0|\succeq0$), logo $\omega\succeq0$ por PT5. O traço: PT2 dá $\operatorname{Tr}\omega=\operatorname{Tr}(V|i_0\rangle\langle i_0|V^\dagger)=\operatorname{Tr}(|i_0\rangle\langle i_0|V^\dagger V)=\operatorname{Tr}(|i_0\rangle\langle i_0|)=1$. **Aqui entra a isometria** ($V^\dagger V=\mathbb 1$).
+
+> **BL5 — Teorema 1, (3) ⇒ (2) (forma de Knill–Laflamme)** `THEOREM`
+> *Enunciado.* Se para todo $O_L$ existe $O_R\in M_{|R|}$ com $(O_R\otimes\mathbb 1)V=VO_L$ **e** $(O_R^\dagger\otimes\mathbb 1)V=VO_L^\dagger$, então $V^\dagger(\mathbb 1\otimes Y)V=c(Y)\mathbb 1$ para todo $Y$.
+> *Em Lean.* `blindComplement_of_reconstruction` (`Horizon/Codes/ReconstrucaoComplementoCego.lean`); em forma de canais, `blind_of_reconstruction`.
+> *Prova.* Seja $X:=V^\dagger(\mathbb 1\otimes Y)V$.
+> 1. Da segunda hipótese, tomando a adjunta: $V^\dagger(O_R\otimes\mathbb 1)=O_LV^\dagger$.
+> 2. $(\mathbb 1\otimes Y)$ comuta com $(O_R\otimes\mathbb 1)$ (F2).
+> 3. $XO_L=V^\dagger(\mathbb 1\otimes Y)VO_L=V^\dagger(\mathbb 1\otimes Y)(O_R\otimes\mathbb 1)V=V^\dagger(O_R\otimes\mathbb 1)(\mathbb 1\otimes Y)V=O_LV^\dagger(\mathbb 1\otimes Y)V=O_LX$.
+> 4. Como $O_L$ é arbitrário, $X$ comuta com tudo, logo é escalar (F4).
+> *Por que a segunda condição é indispensável.* Sem $(O_R^\dagger\otimes\mathbb 1)V=VO_L^\dagger$ o enunciado é **falso** (contraexemplo com $\dim L=2$, $R=\mathbb C^4$, $E=\mathbb C^2$, suportes ortogonais em $R$ mas estado de $E$ dependente do input; ver comentário no arquivo). A isometria **não** é usada nesta direção.
+> *Leitura.* Se o "interior" é reconstruível em $R$ (como operadores), então o ambiente é cego.
+
+---
+
+## 5. Lema 0 — não se reconstrói um fator que não se acessa
+
+Arquivo: `Horizon/Codes/KroneckerIdentidade.lean` · marco **M2** · `THEOREM`.
+
+> **L0 — Lema 0** `THEOREM`
+> *Enunciado.* Se $\mathcal H_R,\mathcal H_I\ne0$ e $A\otimes\mathbb 1_I=\mathbb 1_R\otimes B$, então existe $c$ com $A=c\,\mathbb 1_R$ e $B=c\,\mathbb 1_I$.
+> *Em Lean.* `kron_one_eq_one_kron`.
+> *Prova.* Entrada a entrada: $A_{ij}\delta_{kl}=\delta_{ij}B_{kl}$. (i) $i\ne j$, $k=l$ dá $A_{ij}=0$ (precisa de $I\ne\emptyset$). (ii) $k\ne l$, $i=j$ dá $B_{kl}=0$ (precisa de $R\neq\emptyset$). (iii) $i=j$, $k=l$ dá $A_{ii}=B_{kk}$ para todos $i,k$: todas as diagonais coincidem em $c$.
+> *Hipóteses `Nonempty`.* Sem elas o enunciado é falso (se $R=\emptyset$ os dois lados são a matriz vazia e $B$ é arbitrário): o Lean obriga a explicitar.
+> *Leitura.* Se o interior fosse um fator tensorial independente, nenhum operador não trivial dele coincidiria com um operador de $R$. Por isso o modelo é de **código**, não de fator (seção 1).
+
+---
+
+## 6. Teorema 1 e a recuperação exata
+
+Arquivo: `Horizon/Quantum/Recovery.lean` · marcos **M3/M4** · `THEOREM`.
+
+**Teorema 1 (complementaridade).** Seja $V:\mathcal H_L\to\mathcal H_R\otimes\mathcal H_E$ isometria, $L\ne\emptyset$. As condições:
+
+1. **(Recuperação)** existe canal $\mathcal R$ em $R$ com $\mathcal R\circ\mathcal N=\mathrm{id}_L$;
+2. **(Complemento cego)** existe estado $\omega$ com $\mathcal N^c(\rho)=\operatorname{Tr}(\rho)\,\omega$;
+3. **(Reconstrução de operadores)** para todo $O_L$ existe $O_R$ com $O_RV=VO_L$ e $O_R^\dagger V=VO_L^\dagger$.
+
+| Direção | Estado | Teorema Lean |
+|---|---|---|
+| (3) ⇒ (2) | `THEOREM` | `blind_of_reconstruction` (seção 4, BL5) |
+| (2) ⇔ Knill–Laflamme | `THEOREM` | `exists_blind_iff_knillLaflamme` (BL2, BL3) |
+| (2) ⇒ (1) | `THEOREM` | `exact_recovery_of_blind` (esta seção) |
+| (3) ⇒ (1) | `THEOREM` | `exact_recovery_of_reconstruction` |
+| (1) ⇒ (2) | `PENDENTE` | — |
+| (2) ⇒ (3) | `PENDENTE` | — |
+
+`FACT` na literatura: todas as equivalências (Knill–Laflamme 1997; Bény–Kempf–Kribs 2007; Harlow 2017).
+
+### 6.1 O que significa "existe canal de recuperação" em Lean
+
+Um canal CPTP de $R$ para $L$ na forma de Kraus é $\mathcal R(X)=\sum_iM_iXM_i^\dagger$ com $M_i\in M_{|L|\times|R|}$ e **preservação de traço** $\sum_iM_i^\dagger M_i=\mathbb 1_R$. O enunciado formalizado é
+
+$$\exists\,M:E\sqcup R\to M_{|L|\times|R|}(\mathbb C):\quad \sum_iM_i^\dagger M_i=\mathbb 1_R\ \ \wedge\ \ \forall\rho,\ \sum_iM_i\,\mathcal N(\rho)\,M_i^\dagger=\rho.$$
+
+O tipo de índices é `e ⊕ r` (a construção usa $|E|+|R|$ operadores de Kraus). Completamente positivo é automático na forma de Kraus. A hipótese $L\ne\emptyset$ é necessária: sem ela não há canal trace-preserving de $R\ne0$ para um espaço nulo.
+
+### 6.2 Passo A — operadores de Kraus e relações de Gram
+
+> **RC1 — $\mathcal N$ na forma de Kraus** `THEOREM`
+> *Enunciado.* $\mathcal N(\rho)=\sum_aK_a\rho K_a^\dagger$ com $(K_a)_{im}=V_{(i,a),m}$.
+> *Em Lean.* `kraus`, `chan_eq_sum_kraus`. *Prova.* $(V\rho V^\dagger)_{(i,a),(j,a)}=\sum_{m,n}V_{(i,a),m}\rho_{mn}\overline{V_{(j,a),n}}$ e soma em $a$.
+
+> **RC2 — Gram dos operadores de Kraus** `THEOREM`
+> *Enunciado.* $K_p^\dagger K_q=V^\dagger\big(\mathbb 1\otimes|p\rangle\langle q|\big)V$.
+> *Em Lean.* `kraus_gram`. *Prova.* Entrada $(m,n)$: ambos os lados valem $\sum_i\overline{V_{(i,p),m}}V_{(i,q),n}$.
+> **Corolário RC2′** (`kraus_gram_of_blind`). Se $\omega$ é cego: $K_p^\dagger K_q=\omega_{qp}\,\mathbb 1_L$. *Prova:* RC2 + BL1 com $Y=|p\rangle\langle q|$, e $\operatorname{Tr}(|p\rangle\langle q|\omega)=\omega_{qp}$.
+> *Leitura.* É a condição de Knill–Laflamme **nos operadores de erro $K_a$**: o "produto" de dois erros, visto no código, é um número.
+
+### 6.3 Passo B — girar a família de Kraus para diagonalizar $\omega$
+
+Os $K_a$ não são ortogonais entre si ($\omega$ geral não é diagonal). Uma **mudança unitária de base no ambiente** $E$ não altera $\mathcal N$ e pode diagonalizar a matriz de Gram.
+
+> **RC3 — Teorema espectral em forma de uso** `THEOREM` (`exists_spectral`).
+> $A\succeq0\Rightarrow\exists U,\lambda:\ UU^\dagger=U^\dagger U=\mathbb 1,\ \lambda_s\ge0,\ A=U\operatorname{diag}(\lambda)U^\dagger$.
+
+Aplica-se a $\omega^T$ (que é $\succeq0$ porque $\omega$ é). Define-se a família rodada
+$$F_s=\sum_pU_{ps}\,K_p\qquad(\texttt{rot}).$$
+
+> **RC4 — Gram da família rodada** `THEOREM` (`rot_gram`).
+> $F_s^\dagger F_t=(U^\dagger\omega^TU)_{st}\,\mathbb 1_L$. Com $\omega^T=U\operatorname{diag}(\lambda)U^\dagger$ e $U^\dagger U=\mathbb 1$, $U^\dagger\omega^TU=\operatorname{diag}(\lambda)$, logo
+> $$F_s^\dagger F_t=\delta_{st}\,\lambda_s\,\mathbb 1_L.$$
+> *Prova.* $F_s^\dagger F_t=\sum_{p,q}\overline{U_{ps}}U_{qt}\,K_p^\dagger K_q=\sum_{p,q}\overline{U_{ps}}\,\omega_{qp}\,U_{qt}\,\mathbb 1=(U^\dagger\omega^TU)_{st}\mathbb 1$ (RC2′).
+
+> **RC5 — A rotação não muda o canal** `THEOREM` (`rot_sum`).
+> $\sum_sF_s\rho F_s^\dagger=\sum_pK_p\rho K_p^\dagger=\mathcal N(\rho)$.
+> *Prova.* Expandir; o coeficiente de $K_p\rho K_q^\dagger$ é $\sum_sU_{ps}\overline{U_{qs}}=(UU^\dagger)_{pq}=\delta_{pq}$.
+
+> **RC5′ — soma dos autovalores** (dentro de `exact_recovery_of_blind`). $\sum_s\lambda_s=\operatorname{Tr}\omega^T=\operatorname{Tr}\omega=1$ (BL4, e $\operatorname{Tr}(U\Lambda U^\dagger)=\operatorname{Tr}(\Lambda U^\dagger U)=\operatorname{Tr}\Lambda$).
+
+*Leitura:* depois de girar, $\mathcal N(\rho)=\sum_s\lambda_s\,W_s\rho W_s^\dagger$ com $W_s=F_s/\sqrt{\lambda_s}$ **isometrias com imagens mutuamente ortogonais** ($W_s^\dagger W_t=\delta_{st}\mathbb 1_L$). Cada $W_s$ copia $L$ em uma "fatia" ortogonal de $R$, e uma probabilidade $\lambda_s$ escolhe a fatia: é exatamente a estrutura de um código corretor de erros.
+
+### 6.4 Passo C — recuperar
+
+> **RC6 — Coeficientes e operadores de recuperação** `THEOREM`
+> $c_s=1/\sqrt{\lambda_s}$ se $\lambda_s>0$ e $c_s=0$ caso contrário (`coef`), $M_s=c_s\,F_s^\dagger$ (`recM`).
+> * `coef_mul_lam`: $c_s\lambda_s=\sqrt{\lambda_s}$ (se $\lambda_s>0$: $\lambda_s=\sqrt{\lambda_s}^2$; senão ambos 0).
+> * `recM_mul`: $M_sF_t=\delta_{st}\sqrt{\lambda_s}\,\mathbb 1_L$. *Prova:* RC4 e `coef_mul_lam`.
+> * `F_eq_zero_of_lam_zero`: $\lambda_s=0\Rightarrow F_s=0$. *Prova:* $F_s^\dagger F_s=0\Rightarrow F_s=0$ (se $A^\dagger A=0$ então $\sum|A_{ij}|^2=0$).
+
+> **RC7 — A recuperação no suporte** `THEOREM` (`recover_support`).
+> $$\sum_sM_s\,\mathcal N(\rho)\,M_s^\dagger=\rho.$$
+> *Prova.* $M_s\mathcal N(\rho)M_s^\dagger=\sum_t(M_sF_t)\rho(M_sF_t)^\dagger$ e, por `recM_mul`, só sobra $t=s$: $\sqrt{\lambda_s}\cdot\sqrt{\lambda_s}\,\rho=\lambda_s\rho$. Somando em $s$: $(\sum_s\lambda_s)\rho=\rho$ (RC5′).
+
+**O problema que sobra: preservação de traço.** $P:=\sum_sM_s^\dagger M_s$ não é $\mathbb 1_R$; é o **projetor sobre a união das imagens** dos $F_s$ (o "suporte" do código dentro de $R$). Falta o complemento.
+
+> **RC8 — $P$ é projetor e fixa as imagens dos $F_t$** `THEOREM`
+> `supp_mul_F`: $PF_t=F_t$. *Prova:* $PF_t=\sum_sM_s^\dagger(M_sF_t)=M_t^\dagger\sqrt{\lambda_t}=\overline{c_t}\sqrt{\lambda_t}\,F_t=F_t$ se $\lambda_t>0$; se $\lambda_t=0$, $F_t=0$.
+> `supp_herm`: $P^\dagger=P$. `supp_idem`: $P^2=P$ (porque $PM_s^\dagger=M_s^\dagger$, consequência de `supp_mul_F`).
+
+> **RC9 — Completar com o complemento do suporte** `THEOREM` (`exists_recovery_of_gram`).
+> Seja $Q=\mathbb 1-P$ (também projetor, e $QF_t=0$). Fixe $l_0\in L$ e defina $M'_j=|l_0\rangle\langle j|\,Q$ para $j\in R$. A família $\{M_s\}_{s\in E}\cup\{M'_j\}_{j\in R}$ satisfaz:
+> * **Trace-preserving:** $\sum_jM'^\dagger_jM'_j=Q\big(\sum_j|j\rangle\langle j|\big)Q=Q^2=Q$ e $P+Q=\mathbb 1$.
+> * **Recupera:** $M'_j\mathcal N(\rho)M'^\dagger_j=|l_0\rangle\langle j|\,Q\mathcal N(\rho)Q\,|j\rangle\langle l_0|=0$, pois $Q\mathcal N(\rho)=\sum_a(QF_a)\rho F_a^\dagger=0$. Os termos extras não atrapalham e RC7 dá $\rho$.
+> *Leitura.* O termo $M'$ trata a parte de $R$ que **não** é imagem de $\mathcal N$: ali o recuperador devolve um estado qualquer ($|l_0\rangle\langle l_0|$), só para ser um canal bem definido.
+
+> **RC10 — Teorema 1, (2) ⇒ (1)** `THEOREM` (`exact_recovery_of_blind`).
+> *Hipóteses:* $V^\dagger V=\mathbb 1$, $L\ne\emptyset$, $\omega$ cego. *Conclusão:* o canal de recuperação da seção 6.1.
+> *Prova.* BL4 ($\omega$ é estado) + RC3 + RC4 + RC5 + RC9.
+
+> **RC11 — Teorema 1, (3) ⇒ (1)** `THEOREM` (`exact_recovery_of_reconstruction`). Composição: BL5 ($\Rightarrow$ cego) e RC10.
+
+### 6.5 O que ainda falta no Teorema 1 (`PENDENTE`)
+
+* **(1) ⇒ (2):** se $\mathcal R\circ\mathcal N=\mathrm{id}$ então o complemento é cego. Esboço: $A_{ia}=M_iK_a$ dá $\sum_{i,a}A_{ia}\rho A_{ia}^\dagger=\rho$; a unicidade da decomposição de Kraus da identidade força $A_{ia}=\alpha_{ia}\mathbb 1$; então $K_b^\dagger K_a=K_b^\dagger(\sum_iM_i^\dagger M_i)K_a=\sum_i\overline{\alpha_{ib}}\alpha_{ia}\,\mathbb 1$.
+* **(2) ⇒ (3):** construir $O_R$ a partir da estrutura $V|\psi\rangle=U_R(|\psi\rangle\otimes|\chi\rangle)$ (Harlow 2017), ou via $O_R=\mathcal R^\dagger(O_L)$ e domínio multiplicativo.
+* Mapa de **Petz** (P1–P4), hipóteses de suporte explícitas; versão **aproximada** (Kretschmann–Schlingemann–Werner, JRSWW).
+
+---
+
+## 7. Modelos numéricos e semiclássicos (Python)
+
+Tudo aqui é `MODEL` ou verificação numérica. **Sucesso numérico não é prova.**
+
+### 7.1 Curva de Page (`experiments/page_curve/page_curve.py`)
+
+`MODEL`. Estado puro de Haar em $n$ qubits; após $t$ passos, $R=$ primeiros $t$ qubits, $B=$ o resto; $S(R_{\le t})$ é a entropia de emaranhamento (via SVD/decomposição de Schmidt: $S=-\sum p\log p$ com $p=\sigma^2$).
+
+`FACT` (Page 1993; Foong–Kanno; Sánchez-Ruiz; Sen). Para $d_A\le d_B$:
+$$\langle S_A\rangle=\sum_{k=d_B+1}^{d_Ad_B}\frac1k-\frac{d_A-1}{2d_B}\quad[\text{nats}].$$
+Pela pureza global $S(A)=S(B)$, o caso $d_A>d_B$ é simétrico. **Leitura:** a entropia da radiação sobe até o **tempo de Page** ($d_R\approx d_B$) e depois desce; o gráfico é `page_curve.png`. O que **não** mostra: que um buraco negro real evolui assim.
+
+### 7.2 Hayden–Preskill (`experiments/hayden_preskill/hayden_preskill.py`)
+
+`MODEL` (Haar). Diário de $k$ qubits (emaranhado com $\mathrm{Ref}$) cai no buraco negro $B$ ($n_B$ qubits, emaranhado com radiação antiga $R_e$); uma unitária de Haar age; $D$ = $d$ qubits de radiação nova. Critério de recuperação: informação mútua
+$$I(\mathrm{Ref}:D\,R_e)=k+S(DR_e)-S(Z),\qquad I=2k\iff\text{decodificável}.$$
+(O máximo é $2k$, não $k$, porque $\mathrm{Ref}$ e o diário são emaranhados.) Controle: $I(\mathrm{Ref}:D)$ sem radiação antiga. `FACT` (Hayden–Preskill 2007): após o tempo de Page bastam pouco mais que $k$ qubits de radiação.
+
+### 7.3 Semiclássico: escalas de Hawking (`experiments/semiclassical/exemplars.py`)
+
+`MODEL` (Schwarzschild, corpo negro geométrico, um canal sem massa, sem fatores de corpo cinza):
+$$T_H=\frac{\hbar c^3}{8\pi GMk_B},\qquad \frac{S_{BH}}{k_B}=\frac{4\pi GM^2}{\hbar c}=\frac{A}{4\ell_P^2},\qquad L=\sigma AT_H^4,\qquad t_{\rm evap}\sim\frac{5120\pi G^2M^3}{\hbar c^4}.$$
+Para todos os buracos negros astrofísicos conhecidos, $T_H\ll T_{\rm CMB}$ e a luminosidade é minúscula: **nenhuma detecção de radiação de Hawking astrofísica existe**. Mais importante: reconstruir o interior pede o **estado quântico conjunto** da radiação ($\sim10^{77}$ bits para $1\,M_\odot$), não um espectro.
+
+### 7.4 Tempo de Page para exemplares (`experiments/semiclassical/page_time.py`)
+
+`MODEL`, com três hipóteses explícitas:
+* **H1** evaporação lenta $\dot M=-\kappa/M^2\Rightarrow M(t)=M_0(1-t/t_{\rm evap})^{1/3}$;
+* **H2** a radiação carrega entropia $\Delta S_{\rm rad}=\eta\,\Delta S_{BH}$ ($\eta=4/3$ para corpo negro 3D; **parâmetro**, não resultado);
+* **H3** tempo de Page: $S_{\rm rad}(t)=S_{BH}(t)$.
+
+*Derivação.* $S_{\rm rad}=\eta(S_0-S)$ e $S_{\rm rad}=S$ dão $S_P/S_0=\eta/(1+\eta)$. Como $S\propto M^2$:
+$$\frac{M_P}{M_0}=\sqrt{\frac{\eta}{1+\eta}},\qquad \tau_P=\frac{t_P}{t_{\rm evap}}=1-\Big(\frac{\eta}{1+\eta}\Big)^{3/2}\ (\text{pois }M^3=M_0^3(1-\tau)).$$
+Para $\eta=4/3$: $\tau_P=1-(4/7)^{3/2}\approx0{,}57$. **Independe de $M_0$**: a curva em função da fração evaporada é universal dentro de H1–H3; só a conversão para anos depende do objeto. É uma previsão **condicional** (a evaporação ser unitária e embaralhadora), não uma observação.
+
+### 7.5 Recuperação: espelho numérico da seção 6 (`experiments/petz_numerics/recovery.py`)
+
+Cada função Python tem contrapartida direta no Lean:
+
+| Python | Lean | O que confere |
+|---|---|---|
+| `kraus_ops`, `channel` | `kraus`, `chan` (RC1) | $\mathcal N(\rho)=\sum K_a\rho K_a^\dagger$ |
+| `complementary` | `chanC` | $(\mathcal N^c\rho)_{ab}=\operatorname{Tr}(K_a\rho K_b^\dagger)$ |
+| `knill_laflamme_defect` | `KnillLaflamme` | $\max_Y\lVert V^\dagger(\mathbb 1\otimes Y)V-\tfrac{\operatorname{Tr}}{|L|}\mathbb 1\rVert$ (0 ⇔ cego) |
+| `exact_recovery_kraus` | RC3–RC9 | **a mesma construção**: $\omega^T=U\Lambda U^\dagger$, $F_s$, $M_s=F_s^\dagger/\sqrt{\lambda_s}$, $M'_j=|l_0\rangle\langle j|(\mathbb 1-P)$ |
+| `recovery_residuals` | RC9, RC10 | resíduo de $\sum M^\dagger M-\mathbb 1$ e de $\mathcal R\mathcal N(\rho)-\rho$ |
+
+*Código de 5 qubits* `[[5,1,3]]` (`five_qubit_code`): estabilizadores $XZZXI$ e deslocamentos cíclicos; $|0_L\rangle\propto\prod_i\frac{\mathbb 1+S_i}{2}|00000\rangle$, $|1_L\rangle=\bar X|0_L\rangle$ com $\bar X=XXXXX$. Resultado numérico (verificado nos testes): **todo** conjunto $E$ de $\le2$ qubits é cego (defeito $\sim10^{-16}$); com 3 qubits não ($0{,}125$). Consistente com distância 3 (corrige apagamento de 2 qubits).
+
+*Mapa de Petz* (`petz_kraus`), com $\sigma=\mathbb 1/|L|$:
+$$\mathcal R_{\sigma,\mathcal N}(X)=\sigma^{1/2}\,\mathcal N^\dagger\!\big(\mathcal N(\sigma)^{-1/2}X\,\mathcal N(\sigma)^{-1/2}\big)\sigma^{1/2},$$
+com pseudo-inversa no suporte. Como $\mathcal N^\dagger(A)=\sum_aK_a^\dagger AK_a$, os Kraus são $M_a=\sigma^{1/2}K_a^\dagger\mathcal N(\sigma)^{-1/2}$.
+
+*Fidelidade de emaranhamento* (`entanglement_fidelity`): para um canal com Kraus $\{A_k\}$ e entrada máxima emaranhada, $F_e=\sum_k|\operatorname{Tr}A_k|^2/|L|^2$; aqui $A=M_iK_a$.
+
+*Resultado qualitativo (Haar, $|L|=2$, $|E|=4$).* A fidelidade do Petz cresce com $\dim R$: ≈0,25 ($\dim R=1$), 0,82 (8), 0,96 (32); o defeito de Knill–Laflamme cai na mesma direção. No modelo de Haar o complemento só é **aproximadamente** cego (erro $\sim\sqrt{|L||E|/|R|}$). Isso é um comportamento numérico, **não** teorema.
+
+### 7.6 Figuras (reprodutíveis: `make figures`)
+
+![Figura 1](figuras/fig1_petz_vs_R.png)
+
+**Figura 1.** Mapa de Petz com $\sigma=\mathbb 1/|L|$ sobre isometrias de Haar $V:\mathbb C^2\to\mathbb C^{|R|}\otimes\mathbb C^{|E|}$. (a) Infidelidade de emaranhamento $1-F_e$; (b) defeito de Knill–Laflamme. Pontos: média de $N=20$ realizações (semente 2026); barras: desvio-padrão amostral. A linha pontilhada $\propto1/|R|$ é **guia visual**, não ajuste. Leitura: com $|E|$ fixo, a recuperação melhora com $|R|$ e piora com $|E|$, como esperado de um complemento que só é *aproximadamente* cego (`MODEL`, comportamento numérico; o expoente não foi derivado aqui).
+
+![Figura 2](figuras/fig2_five_qubit.png)
+
+**Figura 2.** Código $[[5,1,3]]$, todos os subconjuntos $E$ de cada tamanho. (a) Defeito de KL máximo: zero numérico para $|E|\le2$, $>0$ para $|E|\ge3$. (b) $F_e$ do Petz (mín. em barra, máx. em ponto; coincidem): $F_e=1$ onde o complemento é cego (consistente com RC10), $F_e=1/4$ caso contrário.
+
+![Figura 3](figuras/fig3_page_time.png)
+
+**Figura 3.** Tempo de Page sob H1–H3 em função do parâmetro $\eta$ (seção 7.4). Curvas analíticas, não simulação. O ponto marca $\eta=4/3$, $t_P/t_{\rm evap}\approx0{,}57$.
+
+---
+
+## 8. Ligação entre as camadas
+
+```text
+Lean  (prova)                      Python  (modelo/numérica)
+-----------------------------      --------------------------------------
+PT*, CH*, BL*  (seções 3-4)   ──►  channel / complementary / defect
+RC1–RC11      (seção 6)       ──►  exact_recovery_kraus  (mesma construção)
+Teorema 1(2)⇒(1)              ──►  testes: 5 qubits e códigos cegos aleatórios
+(a fazer) Petz P4             ──►  petz_kraus: F_e = 1 em código cego (testado)
+                                   Haar: F_e < 1, cresce com dim R (modelo)
+```
+
+---
+
+## 9. Índice de resultados
+
+| ID | Resultado | Lean | Arquivo | Etiqueta |
+|---|---|---|---|---|
+| L0 | Lema 0 (fator tensorial) | `kron_one_eq_one_kron` | `Codes/KroneckerIdentidade.lean` | `THEOREM` |
+| PT1–PT6 | traço parcial | `traceE_*`, `traceR_*`, `trace_traceR/E`, `trace_mul_traceR/E`, `*_kronecker`, `posSemidef_traceR` | `Quantum/PartialTrace.lean` | `THEOREM` |
+| CH1–CH3 | ciclicidade, canal complementar, dualidade | `trace_conj_cyc`, `trace_mul_chanC`, `trace_mul_chan` | `Quantum/Channels.lean` | `THEOREM` |
+| BL1–BL4 | complemento cego ⇔ KL, $\omega$ é estado | `dual_complement_eq_of_blind`, `knillLaflamme_of_blind`, `exists_blind_of_knillLaflamme`, `exists_blind_iff_knillLaflamme`, `blind_state` | `Quantum/Channels.lean` | `THEOREM` |
+| BL5 | (3) ⇒ (2) | `blindComplement_of_reconstruction`, `blind_of_reconstruction` | `Codes/ReconstrucaoComplementoCego.lean`, `Quantum/Channels.lean` | `THEOREM` |
+| RC1–RC11 | (2) ⇒ (1) e (3) ⇒ (1) | `chan_eq_sum_kraus`, `kraus_gram`, `kraus_gram_of_blind`, `exists_spectral`, `rot_gram`, `rot_sum`, `recM_mul`, `supp_*`, `recover_support`, `exists_recovery_of_gram`, `exact_recovery_of_blind`, `exact_recovery_of_reconstruction` | `Quantum/Recovery.lean` | `THEOREM` |
+| — | (1) ⇒ (2), (2) ⇒ (3), Petz P1–P4, aproximada | — | — | `PENDENTE` |
+| N1–N5 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits | — | `experiments/…` | `MODEL` / numérico |
+
+**Como verificar tudo.**
+
+```bash
+make check FILE=Horizon/Quantum/Recovery.lean   # imprime #print axioms (só os 3 padrão)
+lake build                                      # biblioteca inteira
+.venv/bin/python -m pytest -q                   # testes numéricos (inclui o espelho da seção 7.5)
+```

@@ -25,7 +25,8 @@ Setup: `V : ℂ^l → ℂ^r ⊗ ℂ^e` (matriz `(r × e) × l`), `R` é o sistem
   `V† (1 ⊗ Y) V = c(Y) • 1`. Com `V` isometria, isto é equivalente à
   versão com canais (`N^c(ρ) = Tr(ρ) ω_E`), pela identidade
   `Tr(Y N^c(ρ)) = Tr(ρ V†(1 ⊗ Y)V)` (com `Y = 1` obtém-se `V†V = c • 1`, e a
-  isometria fixa `c = 1`, logo `Tr ω_E = 1`). Essa equivalência ainda não está formalizada.
+  isometria fixa `c = 1`, logo `Tr ω_E = 1`). Essa equivalência está formalizada em `Horizon/Quantum/Channels.lean`
+  (`exists_blind_iff_knillLaflamme`, `blind_state`).
 
 Ideia da prova: `X := V†(1 ⊗ Y)V` comuta com todo `O`, pois
 `X O = V†(1⊗Y)(R⊗1)V = V†(R⊗1)(1⊗Y)V = O V†(1⊗Y)V = O X`. Quem comuta com

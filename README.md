@@ -14,7 +14,11 @@ Horizon/                     biblioteca Lean (o que entra no build)
 experiments/semiclassical/   ordens de grandeza e tempo de Page (exemplars.py, page_time.py)
 experiments/page_curve/      curva de Page: Haar vs. fórmula exata (+ figura)
 experiments/hayden_preskill/ recuperação do diário: I(Ref : D R_early) vs. radiação coletada
+docs/MATEMATICA.md           guia completo da matemática (para estudar)
+docs/figuras/                figuras do relatório (make figures)
 docs/auditoria_physlib.md    auditoria do Physlib (M0)
+Horizon/Quantum/             traço parcial, canais, recuperação exata (sem sorry)
+experiments/petz_numerics/   espelho numérico da construção de recuperação; código [[5,1,3]]
 tests/                       testes Python (pytest)
 ```
 

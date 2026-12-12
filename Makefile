@@ -158,6 +158,10 @@ test: $(VPY) ## Roda os testes Python (pytest)
 page-curve: $(VPY) ## Gera experiments/page_curve/page_curve.png
 	$(VPY) experiments/page_curve/page_curve.py
 
+.PHONY: figures
+figures: $(VPY) ## Gera as figuras de docs/figuras/
+	$(VPY) experiments/figures/make_figures.py
+
 .PHONY: exemplars
 exemplars: $(VPY) ## Roda os exemplares semiclássicos
 	$(VPY) experiments/semiclassical/exemplars.py

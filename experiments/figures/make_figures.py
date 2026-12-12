@@ -1,0 +1,98 @@
+"""Figuras do relatório (docs/MATEMATICA.md, seção 7). Sementes fixas; saída em docs/figuras/.
+
+Convenções: eixos rotulados com símbolo e unidade; barras de erro = desvio-padrão amostral
+(ddof=1) sobre N realizações; guias visuais são marcadas como tal (não são ajustes).
+"""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "experiments" / "petz_numerics"))
+import recovery as rc  # noqa: E402
+
+OUT = ROOT / "docs" / "figuras"
+OUT.mkdir(parents=True, exist_ok=True)
+plt.rcParams.update({"mathtext.fontset": "cm", "font.family": "serif", "font.size": 10, "axes.grid": True,
+                     "grid.alpha": 0.3, "figure.dpi": 150, "savefig.bbox": "tight"})
+C = ["#0072B2", "#D55E00", "#009E73", "#CC79A7"]   # paleta Okabe–Ito (daltônicos)
+N = 20
+
+
+def fig_petz() -> None:
+    rng = np.random.default_rng(2026)
+    l, rs = 2, [1, 2, 4, 8, 16, 32, 64]
+    fig, ax = plt.subplots(1, 2, figsize=(10.5, 3.8))
+    for c, e in zip(C, (2, 4, 8)):
+        inf_m, inf_s, kl_m, kl_s = [], [], [], []
+        for r in rs:
+            inf, kl = [], []
+            for _ in range(N):
+                V = rc.haar_isometry(l, r, e, rng)
+                inf.append(1 - rc.entanglement_fidelity(V, r, e, rc.petz_kraus(V, r, e)))
+                kl.append(rc.knill_laflamme_defect(V, r, e))
+            inf_m.append(np.mean(inf)); inf_s.append(np.std(inf, ddof=1))
+            kl_m.append(np.mean(kl)); kl_s.append(np.std(kl, ddof=1))
+        ax[0].errorbar(rs, inf_m, inf_s, fmt="o-", color=c, capsize=2, label=f"$|E|={e}$")
+        ax[1].errorbar(rs, kl_m, kl_s, fmt="s-", color=c, capsize=2, label=f"$|E|={e}$")
+    g = np.array(rs, float)
+    ax[0].plot(g, 1.5 / g, "k:", label=r"guia $\propto 1/|R|$")
+    for a, yl in zip(ax, (r"$1-F_e(R_{\rm Petz}\circ N)$",
+                          "defeito de Knill–Laflamme (norma op.)")):
+        a.set_xscale("log", base=2); a.set_yscale("log")
+        a.set_xlabel(r"dimensão da radiação acessível $|R|$"); a.set_ylabel(yl); a.legend()
+    ax[0].set_title("(a) Infidelidade de Petz")
+    ax[1].set_title(f"(b) Distância do complemento a cego  [$|L|=2$, N={N}]")
+    fig.savefig(OUT / "fig1_petz_vs_R.png"); plt.close(fig)
+
+
+def fig_five_qubit() -> None:
+    V = rc.five_qubit_code()
+    import itertools
+    ks, mn, mx, fe = [], [], [], []
+    for k in range(0, 5):
+        vals, fids = [], []
+        for env in itertools.combinations(range(5), k):
+            if k == 0:
+                Vr, r, e = V, 32, 1
+            else:
+                Vr, r, e = rc.split_qubits(V, 5, env)
+            vals.append(rc.knill_laflamme_defect(Vr, r, e))
+            fids.append(rc.entanglement_fidelity(Vr, r, e, rc.petz_kraus(Vr, r, e)))
+        ks.append(k); mn.append(min(vals)); mx.append(max(vals)); fe.append((min(fids), max(fids)))
+    fig, ax = plt.subplots(1, 2, figsize=(9, 3.4))
+    ax[0].bar(ks, np.maximum(mx, 1e-17), color=C[0])
+    ax[0].set_yscale("log"); ax[0].set_ylim(1e-17, 1)
+    ax[0].set_xlabel(r"qubits no ambiente $|E|$ (de 5)"); ax[0].set_ylabel("defeito de KL (máx. sobre subconjuntos)")
+    ax[0].set_title(r"(a) Código $[[5,1,3]]$: cego se $|E|\leq 2$")
+    ax[0].text(1, 1e-15, "defeito $<10^{-15}$\n(zero numérico)", ha="center", fontsize=8)
+    ax[1].bar(ks, [f[0] for f in fe], color=C[2], label=r"mín.")
+    ax[1].plot(ks, [f[1] for f in fe], "ko", label=r"máx.")
+    ax[1].set_xlabel(r"qubits no ambiente $|E|$"); ax[1].set_ylabel(r"$F_e(R_{\rm Petz}\circ N)$")
+    ax[1].set_title("(b) Fidelidade de emaranhamento (Petz)"); ax[1].legend()
+    fig.savefig(OUT / "fig2_five_qubit.png"); plt.close(fig)
+
+
+def fig_page_time() -> None:
+    eta = np.linspace(0.2, 4, 300)
+    q = eta / (1 + eta)
+    fig, ax = plt.subplots(figsize=(5.2, 3.6))
+    ax.plot(eta, np.sqrt(q), color=C[0], label=r"$M_P/M_0=\sqrt{\eta/(1+\eta)}$")
+    ax.plot(eta, 1 - q**1.5, color=C[1], label=r"$t_P/t_{\rm evap}=1-(\eta/(1+\eta))^{3/2}$")
+    e0 = 4 / 3
+    ax.axvline(e0, color="k", ls=":"); ax.annotate(r"$\eta=4/3$ (corpo negro 3D)", (e0 + 0.05, 0.12))
+    ax.plot([e0], [1 - (e0 / (1 + e0)) ** 1.5], "o", color=C[1])
+    ax.set_xlabel(r"entropia emitida por entropia perdida, $\eta$ (parâmetro do MODELO)")
+    ax.set_ylabel("fração (adimensional)"); ax.set_title("Tempo de Page sob H1–H3 (independe de $M_0$)")
+    ax.legend(); fig.savefig(OUT / "fig3_page_time.png"); plt.close(fig)
+
+
+if __name__ == "__main__":
+    fig_petz(); fig_five_qubit(); fig_page_time()
+    print("figuras em", OUT)
