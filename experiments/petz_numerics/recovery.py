@@ -100,6 +100,21 @@ def exact_recovery_kraus(V: np.ndarray, r: int, e: int, tol: float = 1e-9) -> li
     return Ms
 
 
+def harlow_structure(V: np.ndarray, r: int, e: int, tol: float = 1e-9):
+    """Dados de `HarlowData` (HarlowStructure.lean): W_s, χ_{ps}, ν_s com K_p = Σ_s χ_{ps} W_s,
+    W_s†W_t = δ_{st} ν_s 1, ν_s ∈ {0,1}.  W_s = F_s/√λ_s (λ_s>0), χ_{ps} = conj(U_{ps})√λ_s."""
+    l = V.shape[1]
+    ks = kraus_ops(V, r, e)
+    omega = complementary(V, r, e, np.eye(l) / l)
+    lam, U = np.linalg.eigh(omega.T)
+    lam = np.clip(lam, 0.0, None)
+    F = [sum(U[p, s] * ks[p] for p in range(e)) for s in range(e)]
+    nu = np.array([1.0 if lam[s] > tol else 0.0 for s in range(e)])
+    W = [F[s] / np.sqrt(lam[s]) if nu[s] else np.zeros((r, l), complex) for s in range(e)]
+    chi = np.array([[np.conj(U[p, s]) * np.sqrt(lam[s]) for s in range(e)] for p in range(e)])
+    return W, chi, nu
+
+
 def apply_kraus(Ms: list[np.ndarray], X: np.ndarray) -> np.ndarray:
     return sum(M @ X @ M.conj().T for M in Ms)
 
