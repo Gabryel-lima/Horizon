@@ -64,3 +64,26 @@ def test_petz_fidelity_grows_with_accessible_system():
         f.append(np.mean([rc.entanglement_fidelity(V, r, 4, rc.petz_kraus(V, r, 4))
                           for V in (rc.haar_isometry(2, r, 4, rng) for _ in range(6))]))
     assert f[0] < f[1] < f[2]
+
+
+def test_operator_reconstruction_on_five_qubit_code():
+    """(2)⇒(3) numérico: O_R = ℛ†(O_L) reconstrói qualquer O_L (inclusive não hermitiano)."""
+    rng = np.random.default_rng(11)
+    V = rc.five_qubit_code()
+    Vr, r, e = rc.split_qubits(V, 5, (0, 3))
+    Ms = rc.exact_recovery_kraus(Vr, r, e)
+    for _ in range(5):
+        O = rng.normal(size=(2, 2)) + 1j * rng.normal(size=(2, 2))
+        a, b = rc.reconstruction_residuals(Vr, r, e, Ms, O)
+        assert a < 1e-9 and b < 1e-9
+
+
+def test_operator_reconstruction_fails_when_not_blind():
+    """Contraprova: com 3 qubits no ambiente o complemento não é cego e a reconstrução falha."""
+    rng = np.random.default_rng(12)
+    V = rc.five_qubit_code()
+    Vr, r, e = rc.split_qubits(V, 5, (0, 1, 2))
+    Ms = rc.petz_kraus(Vr, r, e)                    # melhor recuperador disponível
+    O = np.array([[0, 1], [1, 0]], dtype=complex)
+    a, b = rc.reconstruction_residuals(Vr, r, e, Ms, O)
+    assert max(a, b) > 1e-3
