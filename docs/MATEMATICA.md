@@ -357,7 +357,7 @@ Arquivo: `Horizon/Quantum/Reconstruction.lean` · `THEOREM`.
 > **RO3 — Teorema 1, (2) ⇒ (3)** `THEOREM` (`reconstruction_of_blind`)
 > *Enunciado.* Se $V^\dagger V=\mathbb 1$, $L\ne\emptyset$ e $\omega$ é cego, então para todo $O_L$ existe $O_R\in M_{|R|}$ com $(O_R\otimes\mathbb 1)V=VO_L$ **e** $(O_R^\dagger\otimes\mathbb 1)V=VO_L^\dagger$.
 > *Prova.* Seja $\{M_i\}$ o recuperador de RC10 e $O_R:=\sum_iM_i^\dagger O_LM_i=\mathcal R^\dagger(O_L)$ (adjunto de Heisenberg do recuperador). A primeira condição é RO1 + RO2. Para a segunda: $O_R^\dagger=\sum_iM_i^\dagger O_L^\dagger M_i$, que é o mesmo operador construído a partir de $O_L^\dagger$; vale RO2 com $O_L^\dagger$.
-> *Leitura.* O operador do interior reconstruído em $R$ é o recuperador "puxado para trás": $O_R=\mathcal R^\dagger(O_L)$. Isto mostra que a construção $O_R=\mathcal R^\dagger(O_L)$ funciona no código. **Não** foi provado que ela coincide com $U_R(O_L\otimes\mathbb 1)U_R^\dagger$ (item 1 da seção 9 do plano): essa comparação segue pendente (seção 6.7 e 6.9).
+> *Leitura.* O operador do interior reconstruído em $R$ é o recuperador "puxado para trás": $O_R=\mathcal R^\dagger(O_L)$. Isto mostra que a construção $O_R=\mathcal R^\dagger(O_L)$ funciona no código. A coincidência com $U_R(O_L\otimes\mathbb 1)U_R^\dagger$ **não** vale como matrizes, só sobre a imagem de $\mathcal N$ (seção 6.9).
 
 > **RO4 — Teorema 1 completo** `THEOREM` (`reconstruction_iff_blind`, com `recovery_iff_blind`): (1) ⇔ (2) ⇔ (3), para $V^\dagger V=\mathbb 1$ e $L\ne\emptyset$.
 
@@ -404,7 +404,7 @@ Arquivo: `Horizon/Quantum/Reconstruction.lean` · `THEOREM`.
 | UN1 | $(R\otimes\mathbb 1)V=VO=(R'\otimes\mathbb 1)V\Rightarrow(R-R')K_a=0\ \forall a$ | `reconstruction_sub_mul_kraus` | `THEOREM` |
 | UN2 | nas mesmas hipóteses, $R\,\mathcal N(\rho)=R'\,\mathcal N(\rho)$ para todo $\rho$ | `reconstruction_agree_on_range` | `THEOREM` |
 | HA1 | se $K_a=U B_a$, $U^\dagger U=\mathbb 1$, $(B_a)_{i,m}=\delta_{i_1,m}\chi(i_2,a)$ ($r\simeq l\times r_2$), então $U(O\otimes\mathbb 1_{r_2})U^\dagger$ é uma reconstrução | `harlowOp_reconstruction` | `THEOREM` |
-| HA2 | com complemento cego, $\mathcal R^\dagger(O_L)\,\mathcal N(\rho)=U(O_L\otimes\mathbb 1)U^\dagger\,\mathcal N(\rho)$ | `harlow_agrees_with_recovery` | `THEOREM` |
+| HA2 | para **qualquer** recuperador exato $\{M_i\}$ ($\sum M^\dagger M=\mathbb 1$, $\sum M\mathcal N(\rho)M^\dagger=\rho$) e $K_a=UB_a$: $(\sum M_i^\dagger O_LM_i)\,\mathcal N(\rho)=U(O_L\otimes\mathbb 1)U^\dagger\,\mathcal N(\rho)$ (sem `IsBlind`: ele decorre de $K_a=UB_a$ + isometria) | `harlow_agrees_with_recovery` | `THEOREM` |
 
 **Prova de UN1/UN2.** Pela reformulação de Kraus (RO1), cada hipótese equivale a $RK_a=K_aO$; subtraindo, $(R-R')K_a=0$. Como $\mathcal N(\rho)=\sum_aK_a\rho K_a^\dagger$, $(R-R')\mathcal N(\rho)=\sum_a[(R-R')K_a]\rho K_a^\dagger=0$.
 
@@ -412,7 +412,9 @@ Arquivo: `Horizon/Quantum/Reconstruction.lean` · `THEOREM`.
 
 **Leitura física.** Duas descrições do "mesmo" operador do interior (a de Harlow, via estrutura tensorial, e a do recuperador, via Kraus) **concordam em todo estado que o exterior realmente vê**, isto é, na imagem de $\mathcal N$; discordam em partes do espaço de $R$ que nenhum estado do código ocupa — e isso é esperado, não um defeito: aí a condição não impõe nada. O espelho numérico (`test_harlow_form_agrees_with_recovery_on_range_only`) mostra as duas coisas: igualdade em $\mathcal N(\rho)$ e $\lVert O_R-O_H\rVert>0$ como matrizes.
 
-**Não provado:** o *teorema de estrutura* de Harlow (todo código com complemento cego tem a forma $K_a=UB_a$); aqui a forma entra como **hipótese**. Também não provado: a igualdade das normas/operadores dentro do suporte para a condição com adjunto $R^\dagger$ (só usei $(R\otimes1)V=VO$).
+**Não provado:** o *teorema de estrutura* de Harlow (todo código com complemento cego tem a forma $K_a=UB_a$); aqui a forma entra como **hipótese**. Não formalizado (imediato): que $U(O\otimes\mathbb 1)U^\dagger$ também satisfaz a condição com adjunto, pois $(U(O\otimes\mathbb 1)U^\dagger)^\dagger=U(O^\dagger\otimes\mathbb 1)U^\dagger$; basta HA1 com $O^\dagger$ (e UN2 para a unicidade).
+
+**Nota numérica.** O teste usa o $\mathcal R^\dagger$ do Petz, que vale $0$ fora da imagem; o recuperador de `exact_recovery_of_blind` vale $\langle l_0|O_L|l_0\rangle$ ali. Ambos coincidem com Harlow na imagem — é exatamente o que UN2 prevê.
 
 ---
 

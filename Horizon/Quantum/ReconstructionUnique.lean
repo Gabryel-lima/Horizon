@@ -17,7 +17,7 @@ public import Horizon.Quantum.Reconstruction
 2. **Forma de Harlow** (`harlowOp`): se `K_a = U B_a` com `U` unitária e `B_a` o embutimento
    `|m⟩ ↦ |m⟩ ⊗ |χ_a⟩` (`r ≃ l × r₂`), então `U (O_L ⊗ 1_{r₂}) U†` é uma reconstrução
    (`harlowOp_reconstruction`) e, por (1), coincide com `ℛ†(O_L)` sobre a imagem de `𝒩`
-   (`harlow_agrees_with_recovery`).
+   (`harlow_agrees_with_recovery`, para qualquer recuperador exato).
 -/
 
 open Matrix Kronecker
@@ -84,15 +84,20 @@ theorem harlowOp_reconstruction {V : Matrix (r × e) l ℂ} (eqv : r ≃ l × r�
   simp only [harlowOp, Matrix.mul_assoc]
   rw [← Matrix.mul_assoc Uᴴ U, hU, Matrix.one_mul, harlowTensor_mul_B]
 
-/-- `ℛ†(O_L)` e o operador de Harlow coincidem sobre a imagem de `𝒩`. -/
-theorem harlow_agrees_with_recovery [Nonempty l] {V : Matrix (r × e) l ℂ} (hV : Vᴴ * V = 1)
-    {ω : Matrix e e ℂ} (h : IsBlind V ω) (eqv : r ≃ l × r₂) (χ : r₂ × e → ℂ)
+/-- **HA2.** Para *qualquer* recuperador exato `{M_i}` (`∑ M†M = 1`, `∑ M 𝒩(ρ) M† = ρ`),
+`ℛ†(O_L) = ∑ M_i† O_L M_i` coincide com o operador de Harlow sobre a imagem de `𝒩`. -/
+theorem harlow_agrees_with_recovery [Nonempty l] {k : Type*} [Fintype k] {V : Matrix (r × e) l ℂ}
+    (M : k → Matrix l r ℂ) (hTP : ∑ i, (M i)ᴴ * M i = 1)
+    (hrec : ∀ ρ : Matrix l l ℂ, ∑ i, M i * chan V ρ * (M i)ᴴ = ρ)
+    (eqv : r ≃ l × r₂) (χ : r₂ × e → ℂ)
     {U : Matrix r r ℂ} (hU : Uᴴ * U = 1) (hK : ∀ a, kraus V a = U * harlowB eqv χ a)
-    (O : Matrix l l ℂ) :
-    ∃ R : Matrix r r ℂ, (R ⊗ₖ (1 : Matrix e e ℂ)) * V = V * O ∧
-      ∀ ρ, R * chan V ρ = harlowOp eqv U O * chan V ρ := by
-  obtain ⟨R, hR, -⟩ := reconstruction_of_blind hV h O
-  exact ⟨R, hR, reconstruction_agree_on_range hR (harlowOp_reconstruction eqv χ hU hK O)⟩
+    (O : Matrix l l ℂ) (ρ : Matrix l l ℂ) :
+    (∑ i, (M i)ᴴ * O * M i) * chan V ρ = harlowOp eqv U O * chan V ρ := by
+  have hα := recovery_scalar (V := V) M hrec
+  have hR : ((∑ i, (M i)ᴴ * O * M i) ⊗ₖ (1 : Matrix e e ℂ)) * V = V * O := by
+    rw [kron_one_mul_eq_iff]
+    exact heisenberg_recovery_mul_kraus M hTP hα O
+  exact reconstruction_agree_on_range hR (harlowOp_reconstruction eqv χ hU hK O) ρ
 
 end Harlow
 
