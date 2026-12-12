@@ -366,7 +366,7 @@ Arquivo: `Horizon/Quantum/Reconstruction.lean` · `THEOREM`.
 * Comparação com Harlow: **feita na forma correta** (seção 6.9: iguais só sobre a imagem de $\mathcal N$). O teorema de estrutura foi provado na forma de isometria parcial (seção 6.10); falta estendê-la a uma unitária.
 * O mapa de **Petz** (P1–P4) já está provado: ver seção 6.8; falta o caso aproximado (P5/P6).
 * Versão **aproximada** (Kretschmann–Schlingemann–Werner, JRSWW) e **subálgebras** (reconstrução parcial).
-* Instância concreta do código $[[5,1,3]]$ em Lean (hoje só verificação numérica).
+* Código $[[5,1,3]]$: cortes de cauda feitos (seção 6.11); faltam os demais $E$ (simetria) e a descrição por estabilizadores.
 * **Dependência de estado** quando $\dim L$ excede o que $R$ codifica.
 
 ### 6.8 O mapa de Petz (P1–P4) — `Horizon/Recovery/PinvSqrt.lean`, `Horizon/Recovery/Petz.lean`
@@ -439,6 +439,25 @@ Em palavras: $V=(W\otimes\mathbb 1_E)(\mathbb 1_L\otimes|\chi\rangle)$, com $|\c
 **Leitura física.** É a versão matemática de "o interior é *embutido isometricamente* em $R$ sem ser tocado pelo ambiente (não é clonagem)": o ambiente só vê $\chi$, que não depende do estado de $L$ — exatamente a definição de complemento cego, agora em forma construtiva.
 
 **Não provado.** Só (i): estender $W$ a uma **unitária** $U$ de $\mathbb C^r$, o que recuperaria a forma $K_a=UB_a$ de HA1 (exige extensão de isometria entre subespaços e $|l|\cdot\#\{\nu=1\}\le|r|$, que decorre da ortogonalidade mas não foi formalizado).  **Espelho numérico:** `harlow_structure`, `test_harlow_structure_data_on_blind_code`.
+
+### 6.11 O código de 5 qubits `[[5,1,3]]` em Lean — `Horizon/Codes/CincoQubits.lean`
+
+**Objeto.** $|0_L\rangle=\tfrac14\sum_{x}\pm|x\rangle$ (16 termos), $|1_L\rangle=X^{\otimes5}|0_L\rangle$; $V=A/4$ com $A\in\{-1,0,1\}^{32\times2}$ (listas `a0`, `a1`; qubit 0 = bit mais significativo). Particionamos $x=\varepsilon i+a$, com $i\in\mathrm{Fin}\,\rho$ (qubits acessíveis $R$) e $a\in\mathrm{Fin}\,\varepsilon$ (os **últimos** qubits, $E$).
+
+**Método (sem `native_decide`).** Tudo se reduz a fatos **inteiros decidíveis** pelo kernel: o Gram $G_{pq}=\sum_iA_{ip\cdot}^{\!T}A_{iq\cdot}$ ($2\times2$) é escalar? A ponte para $\mathbb C$ é `kraus_fiveV_entry`: $(K_p^\dagger K_q)_{mn}=\tfrac1{16}G_{pq,mn}$. Por `dual_complement_eq_sum_kraus` (CV), Gram escalar ⇒ Knill–Laflamme ⇒ complemento cego (`fiveV_blind_of_gram`).
+
+| ID | Enunciado | Lean | Etiqueta |
+|---|---|---|---|
+| FQ1 | $V^\dagger V=\mathbb 1$ para os cortes de 1 e 2 qubits | `fiveV_isometry`, `iso_tail1/2` | `THEOREM` |
+| FQ2 | $E$ = último qubit: complemento cego | `five_tail1` | `THEOREM` |
+| FQ3 | $E$ = últimos 2 qubits: complemento cego | `five_tail2` | `THEOREM` |
+| FQ4 | recuperação exata do qubit lógico a partir de 3 qubits (Teorema 1 aplicado) | `five_qubit_exact_recovery` | `THEOREM` |
+| FQ5 | reconstrução de operadores (qualquer $O_L$ ↦ $R$ em 3 qubits) | `five_qubit_reconstruction` | `THEOREM` |
+| FQ6 | $E$ = últimos 3 qubits: **não** cego (testemunha: $(K_0^\dagger K_2)_{01}=-2/16\ne0$) | `five_tail3_not_blind` | `THEOREM` |
+
+**Leitura física.** O código corrige o apagamento de 2 qubits (distância 3 ⇒ $d-1=2$): o ambiente com 2 qubits não aprende nada sobre o qubit lógico, logo os outros 3 qubits o recuperam exatamente (FQ4) e todo operador lógico tem representante neles (FQ5). Com 3 qubits no ambiente, o complemento já carrega informação (FQ6) — a fronteira é nítida e não é um efeito de aproximação.
+
+**Escopo — o que NÃO foi formalizado.** Só os cortes com $E$ = *cauda* de 1, 2 e 3 qubits. Que **todo** $E$ com $|E|\le2$ (10 pares) seja cego decorre da simetria cíclica do código e de permutações de qubits, mas isso **não** está em Lean (hoje só no espelho numérico, `five_qubit_blindness`). Tampouco foi formalizado que $V$ é a projeção do estabilizador $XZZXI$ (as amplitudes são dadas explicitamente e conferidas contra o Python por `test_lean_five_qubit_amplitudes_match_python`), nem que $d=3$ como propriedade do estabilizador. Para FQ6 basta um corte (3 qubits na cauda); ele não prova sozinho que *nenhum* conjunto de 3 qubits é cego.
 
 ---
 
@@ -545,7 +564,8 @@ Petz P4 (Lean)             ──►  petz_kraus: F_e = 1 em código cego (testa
 | PZ0, P1–P4 | pseudo-inversa, mapa de Petz, recuperação exata (cego) | `IsPinvSqrt.*`, `petz_eq`, `petz_tp`, `petz_fixes`, `rot_dual`, `petz_recovers_of_gram`, `petz_recovers_of_blind` | `Recovery/PinvSqrt.lean`, `Recovery/Petz.lean` | `THEOREM` |
 | UN1–UN2, HA1–HA2 | unicidade módulo imagem; comparação com Harlow | `reconstruction_sub_mul_kraus`, `reconstruction_agree_on_range`, `harlowOp_reconstruction`, `harlow_agrees_with_recovery` | `Quantum/ReconstructionUnique.lean` | `THEOREM` |
 | ST1–ST4 | teorema de estrutura (isometria parcial) e recíproca | `kraus_eq_sum_rot`, `harlowData_of_blind`, `blind_of_harlowData`, `structure_operator_reconstruction`, `structure_agrees_on_range` | `Quantum/HarlowStructure.lean` | `THEOREM` |
-| — | extensão a unitária, versão aproximada, subálgebras, 5 qubits em Lean | — | — | `PENDENTE` |
+| FQ1–FQ6 | código [[5,1,3]]: isometria, cego para cauda de 1–2 qubits, recuperação, reconstrução, não cego para 3 | `fiveV_*`, `five_tail1/2`, `five_qubit_exact_recovery`, `five_qubit_reconstruction`, `five_tail3_not_blind` | `Codes/CincoQubits.lean` | `THEOREM` |
+| — | extensão a unitária, todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
 | N1–N5 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits | — | `experiments/…` | `MODEL` / numérico |
 
 **Como verificar tudo.**
