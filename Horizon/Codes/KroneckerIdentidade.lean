@@ -1,6 +1,7 @@
 module
 
-public import Mathlib
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.Basic.Complex.Basic
 
 @[expose] public section
 
@@ -17,7 +18,7 @@ Note as hipóteses `Nonempty m` e `Nonempty n`: sem elas o enunciado é FALSO
 (se `m` é vazio, os dois lados são a matriz vazia e `B` é arbitrário).
 Este é um exemplo de "hipótese escondida" que o Lean obriga a explicitar.
 
-A prova fica como exercício em `Horizon/Exercises/NoGoTensorFactor.lean`.
+A prova fica como exercício em `Horizon/Exercises/KroneckerIdentidade.lean`.
 Quando estiver pronta, mova-a para cá e remova o `sorry`.
 -/
 
@@ -25,7 +26,7 @@ open Matrix Kronecker
 
 namespace Horizon
 
-theorem noGo_tensorFactor {m n : Type*} [Fintype m] [Fintype n]
+theorem kron_one_eq_one_kron {m n : Type*} [Fintype m] [Fintype n]
     [DecidableEq m] [DecidableEq n] [Nonempty m] [Nonempty n]
     (A : Matrix m m ℂ) (B : Matrix n n ℂ)
     (h : A ⊗ₖ (1 : Matrix n n ℂ) = (1 : Matrix m m ℂ) ⊗ₖ B) :

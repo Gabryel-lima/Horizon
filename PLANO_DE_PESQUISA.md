@@ -386,7 +386,7 @@ Horizon/
 │   │   ├── Channels.lean          (Kraus, Stinespring, adjunto)
 │   │   └── Entropy.lean           (fase posterior)
 │   ├── Codes/
-│   │   ├── NoGoTensorFactor.lean  (Lema 0)
+│   │   ├── KroneckerIdentidade.lean  (Lema 0)
 │   │   ├── Complementarity.lean   (Teorema 1)
 │   │   ├── Stabilizer.lean
 │   │   └── FiveQubit.lean         (instância concreta)
