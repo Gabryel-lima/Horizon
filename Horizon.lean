@@ -3,3 +3,6 @@ module
 public import Horizon.Basic
 public import Horizon.Codes.KroneckerIdentidade
 public import Horizon.Codes.ReconstrucaoComplementoCego
+public import Horizon.Quantum.PartialTrace
+public import Horizon.Quantum.Channels
+public import Horizon.Quantum.Recovery
