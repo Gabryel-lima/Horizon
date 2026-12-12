@@ -1,8 +1,8 @@
 name: CI
 
 on:
-  push:
-  pull_request:
+  # Disparo somente manual (Actions → Run workflow). Sem push/pull_request automáticos.
+  workflow_dispatch:
 
 jobs:
   lean:
