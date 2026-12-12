@@ -7,4 +7,6 @@ public import Horizon.Quantum.PartialTrace
 public import Horizon.Quantum.Channels
 public import Horizon.Quantum.Recovery
 public import Horizon.Quantum.RecoveryConverse
+public import Horizon.Recovery.PinvSqrt
+public import Horizon.Recovery.Petz
 public import Horizon.Quantum.Reconstruction

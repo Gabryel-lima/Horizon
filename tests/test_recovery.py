@@ -87,3 +87,33 @@ def test_operator_reconstruction_fails_when_not_blind():
     O = np.array([[0, 1], [1, 0]], dtype=complex)
     a, b = rc.reconstruction_residuals(Vr, r, e, Ms, O)
     assert max(a, b) > 1e-3
+
+
+def _random_isometry(l, r, e, rng):
+    A = rng.normal(size=(r * e, l)) + 1j * rng.normal(size=(r * e, l))
+    Q, _ = np.linalg.qr(A)
+    return Q, r, e
+
+
+def test_petz_p1_fixes_reference_state_even_when_not_blind():
+    """P1: R(N(sigma)) = sigma, mesmo num código NÃO cego (Haar, |R| pequeno)."""
+    rng = np.random.default_rng(7)
+    for _ in range(5):
+        V, r, e = _random_isometry(3, 2, 3, rng)       # tau 2x2, genericamente posto cheio (o caso singular é coberto em P3)
+        Ms = rc.petz_kraus(V, r, e)
+        sig = np.eye(3) / 3
+        out = sum(M @ rc.channel(V, r, e, sig) @ M.conj().T for M in Ms)
+        assert np.linalg.norm(out - sig) < 1e-9
+
+
+def test_petz_p3_trace_preserving_on_support():
+    """P3: sum M†M = S tau S é um projetor hermitiano; = 1 se tau tem posto cheio."""
+    rng = np.random.default_rng(11)
+    V, r, e = _random_isometry(2, 6, 2, rng)
+    Ms = rc.petz_kraus(V, r, e)
+    P = sum(M.conj().T @ M for M in Ms)
+    assert np.linalg.norm(P - P.conj().T) < 1e-9
+    assert np.linalg.norm(P @ P - P) < 1e-9
+    # tau tem posto min(r, l*e)=...; r=6 > l*e=4: P tem traço = posto de tau (4), não 6
+    tau = rc.channel(V, r, e, np.eye(2) / 2)
+    assert abs(np.trace(P).real - np.linalg.matrix_rank(tau, tol=1e-9)) < 1e-9
