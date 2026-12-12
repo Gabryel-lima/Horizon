@@ -345,29 +345,29 @@ Arquivo: `Horizon/Quantum/RecoveryConverse.lean` · `THEOREM`. **Não usa** que 
 
 ### 6.7 O mapa de Petz (P1–P4) — `Horizon/Recovery/PinvSqrt.lean`, `Horizon/Recovery/Petz.lean`
 
-**Objetos.** Seja $\mathcal N(\rho)=\sum_aK_a\rho K_a^\dagger$ com $\sum_aK_a^\dagger K_a=\mathbb 1$, $\sigma=s\,s$ ($s=s^\dagger$) um estado de referência e $\tau=\mathcal N(\sigma)$. Seja $S$ a **pseudo-inversa da raiz** de $\tau$: se $\tau=U\operatorname{diag}(\lambda)U^\dagger$ ($\lambda\ge0$) então $S=U\operatorname{diag}(g(\lambda))U^\dagger$, com $g(x)=1/\sqrt x$ para $x>0$ e $g(0)=0$ (`pinvFun`, `IsPinvSqrt`). **A hipótese de suporte é explícita**: tudo vale para qualquer $S$ que satisfaça `IsPinvSqrt τ S`, e `exists_isPinvSqrt` garante a existência para $\tau\succeq0$. O mapa de Petz tem Kraus $M_a=s\,K_a^\dagger S$ (`petzM`) e $\mathcal R(X)=\sum_aM_aXM_a^\dagger$ (`petz`).
+**Objetos.** Seja $\mathcal N(\rho)=\sum_aK_a\rho K_a^\dagger$ com $\sum_aK_a^\dagger K_a=\mathbb 1$, $\sigma=s\,s$ ($s=s^\dagger$) um estado de referência e $\tau=\mathcal N(\sigma)$. Seja $S$ a **pseudo-inversa da raiz** de $\tau$: se $\tau=U\operatorname{diag}(\lambda)U^\dagger$ ($\lambda\ge0$) então $S=U\operatorname{diag}(g(\lambda))U^\dagger$, com $g(x)=1/\sqrt x$ para $x>0$ e $g(0)=0$ (`pinvFun`, `IsPinvSqrt`). **A hipótese de suporte é explícita**: tudo vale para qualquer $S$ que satisfaça `IsPinvSqrt τ S`, e `exists_isPinvSqrt` garante a existência para $\tau\succeq0$. ($\Pi$ é projetor hermitiano com $\Pi\tau=\tau$, isto é, $\operatorname{im}\Pi\supseteq\operatorname{im}\tau$; a igualdade dos postos não foi provada e nada depende dela.) O mapa de Petz tem Kraus $M_a=s\,K_a^\dagger S$ (`petzM`), com $s$ hermitiana qualquer tal que $ss=\sigma$ (o Petz canônico é $s\succeq0$; o teorema P1 vale para todo $s$ e P4 usa $s=c\mathbb 1$, $c>0$; o mapa é invariante por escala de $\sigma$) e $\mathcal R(X)=\sum_aM_aXM_a^\dagger$ (`petz`).
 
 | ID | Enunciado | Lean | Etiqueta |
 |---|---|---|---|
 | PZ0 | $S=S^\dagger$; $\Pi:=S\tau S$ é projetor hermitiano; $\Pi\tau=\tau$; $\tau x=\mu x\Rightarrow Sx=g(\mu)x$ | `IsPinvSqrt.herm/proj_herm/proj_idem/proj_mul/mul_eigen` | `THEOREM` |
 | P2 | $\mathcal R(X)=s\,\mathcal N^\dagger(SXS)\,s$, com $\mathcal N^\dagger(Y)=\sum K_a^\dagger YK_a$ | `petz_eq` | `THEOREM` |
-| P3 | $\sum_aM_a^\dagger M_a=S\tau S=\Pi$ (preserva traço **no suporte** de $\tau$; $=\mathbb 1$ se $\tau$ tem posto cheio) | `petz_tp` | `THEOREM` |
+| P3 | $\sum_aM_a^\dagger M_a=S\tau S=\Pi$ (preserva traço **no suporte** de $\tau$; que $\Pi=\mathbb 1$ quando $\tau$ tem posto cheio é imediato ($\lambda>0$), mas **não** foi formalizado) | `petz_tp` | `THEOREM` |
 | P1 | $\mathcal R(\mathcal N(\sigma))=\sigma$ | `petz_fixes` | `THEOREM` |
 | P4 | complemento cego (+ isometria) e $\sigma=c^2\mathbb 1$ ⇒ $\mathcal R(\mathcal N(\rho))=\rho$ $\forall\rho$ | `petz_recovers_of_gram`, `petz_recovers_of_blind` | `THEOREM` |
 
-**Prova de P2/P3 (cálculo direto).** Como $M_a^\dagger=SK_as$ (pois $s,S$ hermitianas), $M_aXM_a^\dagger=sK_a^\dagger(SXS)K_as$; somar em $a$ dá P2. Com $X=\mathbb 1$-no-lugar: $M_a^\dagger M_a=SK_a\,ss\,K_a^\dagger S$, e $\sum_aK_a\sigma K_a^\dagger=\tau$ dá $S\tau S$.
+**Prova de P2/P3 (cálculo direto).** Como $M_a^\dagger=SK_as$ (pois $s,S$ hermitianas), $M_aXM_a^\dagger=sK_a^\dagger(SXS)K_as$; somar em $a$ dá P2. Para P3 (conta separada): $M_a^\dagger M_a=SK_a\,ss\,K_a^\dagger S$, e $\sum_aK_a\sigma K_a^\dagger=\tau$ dá $S\tau S$.
 
-**Prova de P1 (o ponto delicado).** Por P2, $\mathcal R(\tau)=s\sum_aK_a^\dagger\Pi K_a\,s$. Afirmação: $\Pi K_as=K_as$. Prova: $Y_a:=(\mathbb 1-\Pi)K_as$ satisfaz $\sum_aY_aY_a^\dagger=(\mathbb 1-\Pi)\tau(\mathbb 1-\Pi)=\tau-\Pi\tau-\tau\Pi+\Pi\tau\Pi=0$ (usa $\Pi\tau=\tau$), e uma soma de positivos que se anula força cada $Y_a=0$ (`eq_zero_of_sum_mul_conjTranspose_eq_zero`: a diagonal dá $\sum|Y_{a,im}|^2=0$). Logo $sK_a^\dagger\Pi K_as=(\Pi K_as)^\dagger(K_as)=sK_a^\dagger K_as$ e, somando, $s(\sum K_a^\dagger K_a)s=ss=\sigma$.
+**Prova de P1 (o ponto delicado).** Por P2, $\mathcal R(\tau)=s\sum_aK_a^\dagger\Pi K_a\,s$. Afirmação: $\Pi K_as=K_as$. Prova: $Y_a:=(\mathbb 1-\Pi)K_as$ satisfaz $\sum_aY_aY_a^\dagger=(\mathbb 1-\Pi)\tau(\mathbb 1-\Pi)=\tau-\Pi\tau-\tau\Pi+\Pi\tau\Pi=0$ (usa $\Pi\tau=\tau$, $\tau\Pi=\tau$ — por hermiticidade — e $s^\dagger=s$), e uma soma de positivos que se anula força cada $Y_a=0$ (`eq_zero_of_sum_mul_conjTranspose_eq_zero`: a diagonal dá $\sum|Y_{a,im}|^2=0$). Logo $sK_a^\dagger\Pi K_as=(\Pi K_as)^\dagger(K_as)=sK_a^\dagger K_as$ e, somando, $s(\sum K_a^\dagger K_a)s=ss=\sigma$.
 
 **Prova de P4.** Com $F=\mathrm{rot}\,K\,U$ a família rodada do Teorema 1 ($F_s^\dagger F_t=\delta_{st}\lambda_s\mathbb 1$, $\sum\lambda_s=1$) e $\sigma=c^2\mathbb 1$:
 1. (`rot_dual`) $\sum_sF_s^\dagger YF_s=\sum_aK_a^\dagger YK_a$ para $U$ unitária — o adjunto não depende da escolha de Kraus.
 2. $\tau F_s=c^2\lambda_sF_s$ (usa $F_t^\dagger F_s=\delta\lambda\mathbb 1$), logo $SF_s=g(c^2\lambda_s)F_s$ (PZ0, autovetores) e $F_s^\dagger S=g(c^2\lambda_s)F_s^\dagger$.
 3. Portanto $c^2F_s^\dagger(SXS)F_s=c^2g(c^2\lambda_s)^2\,F_s^\dagger XF_s=\lambda_s^{-1}F_s^\dagger XF_s=M^{\rm rec}_sXM_s^{\rm rec\,\dagger}$, com $M^{\rm rec}_s=F_s^\dagger/\sqrt{\lambda_s}$ (`real_aux`); se $\lambda_s=0$ então $F_s=0$ e ambos os lados são $0$.
-4. Assim $\mathcal R=\sum_sM^{\rm rec}_s(\cdot)M^{\rm rec\,\dagger}_s$ sobre a imagem de $\mathcal N$, e `recover_support` (seção 6.3) dá $\mathcal R\mathcal N(\rho)=\rho$.
+4. Assim $\mathcal R=\sum_sM^{\rm rec}_s(\cdot)M^{\rm rec\,\dagger}_s$ para **todo** $X$ (`hterm`), e `recover_support` (seção 6.3) dá $\mathcal R\mathcal N(\rho)=\rho$.
 
 **Leitura física.** O mapa de Petz — universal, definido só por $\mathcal N$ e $\sigma$ — **é** a recuperação exata quando o interior é protegido (complemento cego); não é preciso inventar o decodificador. **Não provado aqui:** que o Petz seja quase ótimo para complemento *aproximadamente* cego (Barnum–Knill; Junge et al.), nem que $\mathcal R^\dagger(O_L)$ coincida com o operador de Harlow.
 
-**Espelho numérico.** `petz_kraus` implementa exatamente $M_a=\sigma^{1/2}K_a^\dagger S$; testes `test_petz_p1_*` (também em códigos **não** cegos, onde P1 vale mesmo assim, e P4 falha) e `test_petz_p3_*` (projetor com traço = posto de $\tau$).
+**Espelho numérico.** `petz_kraus` implementa exatamente $M_a=\sigma^{1/2}K_a^\dagger S$; testes `test_petz_p1_*` (também em códigos **não** cegos, onde P1 vale mesmo assim; que o Petz **não** recupera exatamente fora do caso cego é visto na Fig. 2 ($F_e\approx1/4$) e seria consequência de CV3 estendido ao Petz — **não formalizado**) e `test_petz_p3_*` (projetor com traço = posto de $\tau$, com $\tau$ singular).
 
 ---
 
@@ -452,7 +452,7 @@ Lean  (prova)                      Python  (modelo/numérica)
 PT*, CH*, BL*  (seções 3-4)   ──►  channel / complementary / defect
 RC1–RC11      (seção 6)       ──►  exact_recovery_kraus  (mesma construção)
 Teorema 1(2)⇒(1)              ──►  testes: 5 qubits e códigos cegos aleatórios
-(a fazer) Petz P4             ──►  petz_kraus: F_e = 1 em código cego (testado)
+Petz P4 (Lean)             ──►  petz_kraus: F_e = 1 em código cego (testado)
                                    Haar: F_e < 1, cresce com dim R (modelo)
 ```
 

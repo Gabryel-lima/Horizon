@@ -76,7 +76,7 @@ def test_petz_p1_fixes_reference_state_even_when_not_blind():
     """P1: R(N(sigma)) = sigma, mesmo num código NÃO cego (Haar, |R| pequeno)."""
     rng = np.random.default_rng(7)
     for _ in range(5):
-        V, r, e = _random_isometry(3, 2, 3, rng)       # posto de N(sigma) < r? (r=2, l=3)
+        V, r, e = _random_isometry(3, 2, 3, rng)       # tau 2x2, genericamente posto cheio (o caso singular é coberto em P3)
         Ms = rc.petz_kraus(V, r, e)
         sig = np.eye(3) / 3
         out = sum(M @ rc.channel(V, r, e, sig) @ M.conj().T for M in Ms)
