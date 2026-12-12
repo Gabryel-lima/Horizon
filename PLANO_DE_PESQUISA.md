@@ -413,7 +413,7 @@ Horizon/
 
 1. **M0:** projeto Lake + Mathlib fixado ✅. Auditoria ✅ ([`docs/auditoria_physlib.md`](docs/auditoria_physlib.md)): adotar o Physlib.
 2. **M1:** traço parcial e isometrias, sem `sorry`.
-3. **M2:** Lema 0 (no-go para fator tensorial).
+3. **M2:** Lema 0 (no-go para fator tensorial) ✅ (`Horizon/Codes/KroneckerIdentidade.lean`, `#print axioms` limpo).
 4. **M3:** Teorema 1, direção (3) ⇒ (2), depois as demais.
 5. **M4:** Petz P1, depois P4 (recuperação exata no código).
 6. **M5:** instância do código de 5 qubits em Lean e verificação numérica cruzada em Python.

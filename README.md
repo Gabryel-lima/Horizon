@@ -9,7 +9,7 @@ Formalização em Lean, com hipóteses explícitas, das condições sob as quais
 ```text
 Horizon/                     biblioteca Lean (o que entra no build)
   Basic.lean                 teste de fumaça (Mathlib + Kronecker), sem sorry
-  Codes/KroneckerIdentidade.lean  Lema 0 — enunciado; prova pendente (sorry)
+  Codes/KroneckerIdentidade.lean  Lema 0 — A ⊗ 1 = 1 ⊗ B (provado, sem sorry)
   Exercises/                 exercícios com roteiro; FORA do build da biblioteca
 experiments/semiclassical/   ordens de grandeza e tempo de Page (exemplars.py, page_time.py)
 experiments/page_curve/      curva de Page: Haar vs. fórmula exata (+ figura)
