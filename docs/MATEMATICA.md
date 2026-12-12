@@ -357,13 +357,13 @@ Arquivo: `Horizon/Quantum/Reconstruction.lean` · `THEOREM`.
 > **RO3 — Teorema 1, (2) ⇒ (3)** `THEOREM` (`reconstruction_of_blind`)
 > *Enunciado.* Se $V^\dagger V=\mathbb 1$, $L\ne\emptyset$ e $\omega$ é cego, então para todo $O_L$ existe $O_R\in M_{|R|}$ com $(O_R\otimes\mathbb 1)V=VO_L$ **e** $(O_R^\dagger\otimes\mathbb 1)V=VO_L^\dagger$.
 > *Prova.* Seja $\{M_i\}$ o recuperador de RC10 e $O_R:=\sum_iM_i^\dagger O_LM_i=\mathcal R^\dagger(O_L)$ (adjunto de Heisenberg do recuperador). A primeira condição é RO1 + RO2. Para a segunda: $O_R^\dagger=\sum_iM_i^\dagger O_L^\dagger M_i$, que é o mesmo operador construído a partir de $O_L^\dagger$; vale RO2 com $O_L^\dagger$.
-> *Leitura.* O operador do interior reconstruído em $R$ é o recuperador "puxado para trás": $O_R=\mathcal R^\dagger(O_L)$. Isto mostra que a construção $O_R=\mathcal R^\dagger(O_L)$ funciona no código. **Não** foi provado que ela coincide com $U_R(O_L\otimes\mathbb 1)U_R^\dagger$ (item 1 da seção 9 do plano): essa comparação segue pendente (seção 6.7).
+> *Leitura.* O operador do interior reconstruído em $R$ é o recuperador "puxado para trás": $O_R=\mathcal R^\dagger(O_L)$. Isto mostra que a construção $O_R=\mathcal R^\dagger(O_L)$ funciona no código. A coincidência com $U_R(O_L\otimes\mathbb 1)U_R^\dagger$ **não** vale como matrizes, só sobre a imagem de $\mathcal N$ (seção 6.9).
 
 > **RO4 — Teorema 1 completo** `THEOREM` (`reconstruction_iff_blind`, com `recovery_iff_blind`): (1) ⇔ (2) ⇔ (3), para $V^\dagger V=\mathbb 1$ e $L\ne\emptyset$.
 
 ### 6.7 O que ainda falta (`PENDENTE`)
 
-* Comparar $O_R=\mathcal R^\dagger(O_L)$ com $U_R(O_L\otimes\mathbb 1)U_R^\dagger$ (estrutura de Harlow);
+* Comparação com Harlow: **feita na forma correta** (seção 6.9: iguais só sobre a imagem de $\mathcal N$). Falta o *teorema de estrutura* (todo código cego tem a forma de Harlow).
 * O mapa de **Petz** (P1–P4) já está provado: ver seção 6.8; falta o caso aproximado (P5/P6).
 * Versão **aproximada** (Kretschmann–Schlingemann–Werner, JRSWW) e **subálgebras** (reconstrução parcial).
 * Instância concreta do código $[[5,1,3]]$ em Lean (hoje só verificação numérica).
@@ -394,6 +394,27 @@ Arquivo: `Horizon/Quantum/Reconstruction.lean` · `THEOREM`.
 **Leitura física.** O mapa de Petz — universal, definido só por $\mathcal N$ e $\sigma$ — **é** a recuperação exata quando o interior é protegido (complemento cego); não é preciso inventar o decodificador. **Não provado aqui:** que o Petz seja quase ótimo para complemento *aproximadamente* cego (Barnum–Knill; Junge et al.), nem que $\mathcal R^\dagger(O_L)$ coincida com o operador de Harlow.
 
 **Espelho numérico.** `petz_kraus` implementa exatamente $M_a=\sigma^{1/2}K_a^\dagger S$; testes `test_petz_p1_*` (também em códigos **não** cegos, onde P1 vale mesmo assim; que o Petz **não** recupera exatamente fora do caso cego é visto na Fig. 2 ($F_e\approx1/4$) e seria consequência de CV3 estendido ao Petz — **não formalizado**) e `test_petz_p3_*` (projetor com traço = posto de $\tau$, com $\tau$ singular).
+
+### 6.9 Unicidade da reconstrução e comparação com Harlow — `Horizon/Quantum/ReconstructionUnique.lean`
+
+**A pergunta, corrigida.** Na seção 6.6 deixei em aberto se $\mathcal R^\dagger(O_L)$ "é" $U_R(O_L\otimes\mathbb 1)U_R^\dagger$. Como estava escrita, a pergunta é mal posta: a condição $(R\otimes\mathbb 1)V=VO_L$ só olha $R$ **sobre os vetores $K_a|m\rangle$** (a imagem de $\mathcal N$); fora dela, $R$ é livre. Logo a igualdade como matrizes é **falsa em geral**, e a pergunta certa é: os dois operadores coincidem onde a condição os determina?
+
+| ID | Enunciado | Lean | Etiqueta |
+|---|---|---|---|
+| UN1 | $(R\otimes\mathbb 1)V=VO=(R'\otimes\mathbb 1)V\Rightarrow(R-R')K_a=0\ \forall a$ | `reconstruction_sub_mul_kraus` | `THEOREM` |
+| UN2 | nas mesmas hipóteses, $R\,\mathcal N(\rho)=R'\,\mathcal N(\rho)$ para todo $\rho$ | `reconstruction_agree_on_range` | `THEOREM` |
+| HA1 | se $K_a=U B_a$, $U^\dagger U=\mathbb 1$, $(B_a)_{i,m}=\delta_{i_1,m}\chi(i_2,a)$ ($r\simeq l\times r_2$), então $U(O\otimes\mathbb 1_{r_2})U^\dagger$ é uma reconstrução | `harlowOp_reconstruction` | `THEOREM` |
+| HA2 | para **qualquer** recuperador exato $\{M_i\}$ ($\sum M^\dagger M=\mathbb 1$, $\sum M\mathcal N(\rho)M^\dagger=\rho$) e $K_a=UB_a$: $(\sum M_i^\dagger O_LM_i)\,\mathcal N(\rho)=U(O_L\otimes\mathbb 1)U^\dagger\,\mathcal N(\rho)$ (sem `IsBlind`: ele decorre de $K_a=UB_a$ + isometria) | `harlow_agrees_with_recovery` | `THEOREM` |
+
+**Prova de UN1/UN2.** Pela reformulação de Kraus (RO1), cada hipótese equivale a $RK_a=K_aO$; subtraindo, $(R-R')K_a=0$. Como $\mathcal N(\rho)=\sum_aK_a\rho K_a^\dagger$, $(R-R')\mathcal N(\rho)=\sum_a[(R-R')K_a]\rho K_a^\dagger=0$.
+
+**Prova de HA1.** $\mathcal H:=U\,T\,U^\dagger$ com $T=O\otimes\mathbb 1$. Então $\mathcal HK_a=UT(U^\dagger U)B_a=UTB_a$, e $TB_a=B_aO$ (entrada $(i,m)$: ambos valem $O_{i_1,m}\,\chi(i_2,a)$, usando a soma sobre $j\simeq(j_1,j_2)$ com $\delta_{i_2,j_2}$ e $\delta_{j_1,m}$). Portanto $\mathcal HK_a=UB_aO=K_aO$.
+
+**Leitura física.** Duas descrições do "mesmo" operador do interior (a de Harlow, via estrutura tensorial, e a do recuperador, via Kraus) **concordam em todo estado que o exterior realmente vê**, isto é, na imagem de $\mathcal N$; discordam em partes do espaço de $R$ que nenhum estado do código ocupa — e isso é esperado, não um defeito: aí a condição não impõe nada. O espelho numérico (`test_harlow_form_agrees_with_recovery_on_range_only`) mostra as duas coisas: igualdade em $\mathcal N(\rho)$ e $\lVert O_R-O_H\rVert>0$ como matrizes.
+
+**Não provado:** o *teorema de estrutura* de Harlow (todo código com complemento cego tem a forma $K_a=UB_a$); aqui a forma entra como **hipótese**. Não formalizado (imediato): que $U(O\otimes\mathbb 1)U^\dagger$ também satisfaz a condição com adjunto, pois $(U(O\otimes\mathbb 1)U^\dagger)^\dagger=U(O^\dagger\otimes\mathbb 1)U^\dagger$; basta HA1 com $O^\dagger$ (e UN2 para a unicidade).
+
+**Nota numérica.** O teste usa o $\mathcal R^\dagger$ do Petz, que vale $0$ fora da imagem; o recuperador de `exact_recovery_of_blind` vale $\langle l_0|O_L|l_0\rangle$ ali. Ambos coincidem com Harlow na imagem — é exatamente o que UN2 prevê.
 
 ---
 
@@ -498,7 +519,8 @@ Petz P4 (Lean)             ──►  petz_kraus: F_e = 1 em código cego (testa
 | CV1–CV4 | (1) ⇒ (2), (1) ⇔ (2) | `eq_zero_of_sum_mul_conj`, `kraus_of_identity`, `recovery_scalar`, `dual_complement_eq_sum_kraus`, `knillLaflamme_of_recovery`, `exists_blind_of_recovery`, `recovery_iff_blind` | `Quantum/RecoveryConverse.lean` | `THEOREM` |
 | RC1–RC11 | (2) ⇒ (1) e (3) ⇒ (1) | `chan_eq_sum_kraus`, `kraus_gram`, `kraus_gram_of_blind`, `exists_spectral`, `rot_gram`, `rot_sum`, `recM_mul`, `supp_*`, `recover_support`, `exists_recovery_of_gram`, `exact_recovery_of_blind`, `exact_recovery_of_reconstruction` | `Quantum/Recovery.lean` | `THEOREM` |
 | PZ0, P1–P4 | pseudo-inversa, mapa de Petz, recuperação exata (cego) | `IsPinvSqrt.*`, `petz_eq`, `petz_tp`, `petz_fixes`, `rot_dual`, `petz_recovers_of_gram`, `petz_recovers_of_blind` | `Recovery/PinvSqrt.lean`, `Recovery/Petz.lean` | `THEOREM` |
-| — | versão aproximada, subálgebras, Harlow, 5 qubits em Lean | — | — | `PENDENTE` |
+| UN1–UN2, HA1–HA2 | unicidade módulo imagem; comparação com Harlow | `reconstruction_sub_mul_kraus`, `reconstruction_agree_on_range`, `harlowOp_reconstruction`, `harlow_agrees_with_recovery` | `Quantum/ReconstructionUnique.lean` | `THEOREM` |
+| — | teorema de estrutura de Harlow, versão aproximada, subálgebras, 5 qubits em Lean | — | — | `PENDENTE` |
 | N1–N5 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits | — | `experiments/…` | `MODEL` / numérico |
 
 **Como verificar tudo.**
