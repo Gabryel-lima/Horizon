@@ -414,7 +414,7 @@ Horizon/
 1. **M0:** projeto Lake + Mathlib fixado ✅. Auditoria ✅ ([`docs/auditoria_physlib.md`](docs/auditoria_physlib.md)): adotar o Physlib.
 2. **M1:** traço parcial e isometrias, sem `sorry` ✅ (`Horizon/Quantum/PartialTrace.lean`, `Channels.lean`).
 3. **M2:** Lema 0 (no-go para fator tensorial) ✅ (`Horizon/Codes/KroneckerIdentidade.lean`, `#print axioms` limpo).
-4. **M3:** Teorema 1: (3) ⇒ (2) ✅, (2) ⇔ Knill–Laflamme ✅ (`Channels.lean`), (2) ⇒ (1) ✅ e (3) ⇒ (1) ✅ (`Quantum/Recovery.lean`, construção explícita do canal de recuperação). (1) ⇒ (2) ✅ e portanto (1) ⇔ (2) ✅ (`Quantum/RecoveryConverse.lean`). **Pendente:** (2) ⇒ (3). Guia: `docs/MATEMATICA.md`.
+4. **M3:** Teorema 1: (3) ⇒ (2) ✅, (2) ⇔ Knill–Laflamme ✅ (`Channels.lean`), (2) ⇒ (1) ✅ e (3) ⇒ (1) ✅ (`Quantum/Recovery.lean`, construção explícita do canal de recuperação). (1) ⇒ (2) ✅ e portanto (1) ⇔ (2) ✅ (`Quantum/RecoveryConverse.lean`). (2) ⇒ (3) ✅ (`Quantum/Reconstruction.lean`): **Teorema 1 completo, (1) ⇔ (2) ⇔ (3)**, para $V^\dagger V=1$ e $L\neq\emptyset$. Guia: `docs/MATEMATICA.md`.
 5. **M4:** recuperação exata no código ✅ (via construção de Kraus, não via Petz); Petz P1–P4 em Lean pendentes. Numérica: Petz exato em códigos cegos e infidelidade vs. $|R|$ (`experiments/petz_numerics/`).
 6. **M5:** código de 5 qubits: verificação numérica ✅ (cego para $|E|\le2$); instância em Lean pendente.
 7. **M6 (numérico, em paralelo desde M1):** curva de Page de Haar vs. fórmula de Page ✅ (`experiments/page_curve/`); Hayden–Preskill com Haar ✅ (`experiments/hayden_preskill/`; versão Clifford pendente); erro de Petz vs. $|R|$ (pendente, depende do M4).

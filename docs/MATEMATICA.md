@@ -243,7 +243,8 @@ Arquivo: `Horizon/Quantum/Recovery.lean` · marcos **M3/M4** · `THEOREM`.
 | (3) ⇒ (1) | `THEOREM` | `exact_recovery_of_reconstruction` |
 | (1) ⇒ (2) | `THEOREM` | `knillLaflamme_of_recovery`, `exists_blind_of_recovery` (seção 6.5) |
 | (1) ⇔ (2) | `THEOREM` | `recovery_iff_blind` |
-| (2) ⇒ (3) | `PENDENTE` | — |
+| (2) ⇒ (3) | `THEOREM` | `reconstruction_of_blind` (seção 6.6) |
+| (3) ⇔ (2) | `THEOREM` | `reconstruction_iff_blind` |
 
 `FACT` na literatura: todas as equivalências (Knill–Laflamme 1997; Bény–Kempf–Kribs 2007; Harlow 2017).
 
@@ -338,12 +339,37 @@ Arquivo: `Horizon/Quantum/RecoveryConverse.lean` · `THEOREM`. **Não usa** que 
 
 > **CV4 — (1) ⇔ (2)** `THEOREM` (`recovery_iff_blind`), com $V^\dagger V=\mathbb 1$, $L\ne\emptyset$: CV3 e RC10.
 
-### 6.6 O que ainda falta no Teorema 1 (`PENDENTE`)
+### 6.6 (2) ⇒ (3): complemento cego implica reconstrução de operadores
 
-* **(2) ⇒ (3):** construir $O_R$ a partir da estrutura $V|\psi\rangle=U_R(|\psi\rangle\otimes|\chi\rangle)$ (Harlow 2017), ou via $O_R=\mathcal R^\dagger(O_L)$ e domínio multiplicativo.
-* Versão **aproximada** (Kretschmann–Schlingemann–Werner, JRSWW).
+Arquivo: `Horizon/Quantum/Reconstruction.lean` · `THEOREM`.
 
-### 6.7 O mapa de Petz (P1–P4) — `Horizon/Recovery/PinvSqrt.lean`, `Horizon/Recovery/Petz.lean`
+> **RO1 — Reformulação por Kraus** `THEOREM` (`kron_one_mul_eq_iff`)
+> *Enunciado.* $(R\otimes\mathbb 1_E)V=VO\iff RK_a=K_aO$ para todo $a\in E$.
+> *Prova.* Olhando a "fatia" $a$ de $E$: $((R\otimes\mathbb 1)V)_{(i,a),m}=(RK_a)_{im}$ e $(VO)_{(i,a),m}=(K_aO)_{im}$.
+
+> **RO0 — $M_iK_a$ é escalar** `THEOREM` (`recovery_scalar`, em `RecoveryConverse.lean`)
+> *Enunciado.* Sob $\sum_iM_i\mathcal N(\rho)M_i^\dagger=\rho$ ($L\ne\emptyset$), existe $\alpha_{ia}$ com $M_iK_a=\alpha_{ia}\mathbb 1$. *Prova.* É CV1 aplicado a $A_{(i,a)}=M_iK_a$ (família de Kraus da identidade, por RC1).
+
+> **RO2 — Núcleo algébrico** `THEOREM` (`heisenberg_recovery_mul_kraus`)
+> *Enunciado.* Se $M_iK_a=\alpha_{ia}\mathbb 1$ (RO0) e $\sum_iM_i^\dagger M_i=\mathbb 1$, então $\big(\sum_iM_i^\dagger OM_i\big)K_a=K_aO$ para todo $O$.
+> *Prova.* (i) $K_a=\big(\sum_iM_i^\dagger M_i\big)K_a=\sum_iM_i^\dagger(M_iK_a)=\sum_i\alpha_{ia}M_i^\dagger$. (ii) $\big(\sum_iM_i^\dagger OM_i\big)K_a=\sum_iM_i^\dagger O\,\alpha_{ia}=\big(\sum_i\alpha_{ia}M_i^\dagger\big)O=K_aO$.
+
+> **RO3 — Teorema 1, (2) ⇒ (3)** `THEOREM` (`reconstruction_of_blind`)
+> *Enunciado.* Se $V^\dagger V=\mathbb 1$, $L\ne\emptyset$ e $\omega$ é cego, então para todo $O_L$ existe $O_R\in M_{|R|}$ com $(O_R\otimes\mathbb 1)V=VO_L$ **e** $(O_R^\dagger\otimes\mathbb 1)V=VO_L^\dagger$.
+> *Prova.* Seja $\{M_i\}$ o recuperador de RC10 e $O_R:=\sum_iM_i^\dagger O_LM_i=\mathcal R^\dagger(O_L)$ (adjunto de Heisenberg do recuperador). A primeira condição é RO1 + RO2. Para a segunda: $O_R^\dagger=\sum_iM_i^\dagger O_L^\dagger M_i$, que é o mesmo operador construído a partir de $O_L^\dagger$; vale RO2 com $O_L^\dagger$.
+> *Leitura.* O operador do interior reconstruído em $R$ é o recuperador "puxado para trás": $O_R=\mathcal R^\dagger(O_L)$. Isto mostra que a construção $O_R=\mathcal R^\dagger(O_L)$ funciona no código. **Não** foi provado que ela coincide com $U_R(O_L\otimes\mathbb 1)U_R^\dagger$ (item 1 da seção 9 do plano): essa comparação segue pendente (seção 6.7).
+
+> **RO4 — Teorema 1 completo** `THEOREM` (`reconstruction_iff_blind`, com `recovery_iff_blind`): (1) ⇔ (2) ⇔ (3), para $V^\dagger V=\mathbb 1$ e $L\ne\emptyset$.
+
+### 6.7 O que ainda falta (`PENDENTE`)
+
+* Comparar $O_R=\mathcal R^\dagger(O_L)$ com $U_R(O_L\otimes\mathbb 1)U_R^\dagger$ (estrutura de Harlow);
+* O mapa de **Petz** (P1–P4) já está provado: ver seção 6.8; falta o caso aproximado (P5/P6).
+* Versão **aproximada** (Kretschmann–Schlingemann–Werner, JRSWW) e **subálgebras** (reconstrução parcial).
+* Instância concreta do código $[[5,1,3]]$ em Lean (hoje só verificação numérica).
+* **Dependência de estado** quando $\dim L$ excede o que $R$ codifica.
+
+### 6.8 O mapa de Petz (P1–P4) — `Horizon/Recovery/PinvSqrt.lean`, `Horizon/Recovery/Petz.lean`
 
 **Objetos.** Seja $\mathcal N(\rho)=\sum_aK_a\rho K_a^\dagger$ com $\sum_aK_a^\dagger K_a=\mathbb 1$, $\sigma=s\,s$ ($s=s^\dagger$) um estado de referência e $\tau=\mathcal N(\sigma)$. Seja $S$ a **pseudo-inversa da raiz** de $\tau$: se $\tau=U\operatorname{diag}(\lambda)U^\dagger$ ($\lambda\ge0$) então $S=U\operatorname{diag}(g(\lambda))U^\dagger$, com $g(x)=1/\sqrt x$ para $x>0$ e $g(0)=0$ (`pinvFun`, `IsPinvSqrt`). **A hipótese de suporte é explícita**: tudo vale para qualquer $S$ que satisfaça `IsPinvSqrt τ S`, e `exists_isPinvSqrt` garante a existência para $\tau\succeq0$. ($\Pi$ é projetor hermitiano com $\Pi\tau=\tau$, isto é, $\operatorname{im}\Pi\supseteq\operatorname{im}\tau$; a igualdade dos postos não foi provada e nada depende dela.) O mapa de Petz tem Kraus $M_a=s\,K_a^\dagger S$ (`petzM`), com $s$ hermitiana qualquer tal que $ss=\sigma$ (o Petz canônico é $s\succeq0$; o teorema P1 vale para todo $s$ e P4 usa $s=c\mathbb 1$, $c>0$; o mapa é invariante por escala de $\sigma$) e $\mathcal R(X)=\sum_aM_aXM_a^\dagger$ (`petz`).
 
@@ -417,6 +443,7 @@ Cada função Python tem contrapartida direta no Lean:
 | `knill_laflamme_defect` | `KnillLaflamme` | $\max_Y\lVert V^\dagger(\mathbb 1\otimes Y)V-\tfrac{\operatorname{Tr}}{|L|}\mathbb 1\rVert$ (0 ⇔ cego) |
 | `exact_recovery_kraus` | RC3–RC9 | **a mesma construção**: $\omega^T=U\Lambda U^\dagger$, $F_s$, $M_s=F_s^\dagger/\sqrt{\lambda_s}$, $M'_j=|l_0\rangle\langle j|(\mathbb 1-P)$ |
 | `recovery_residuals` | RC9, RC10 | resíduo de $\sum M^\dagger M-\mathbb 1$ e de $\mathcal R\mathcal N(\rho)-\rho$ |
+| `reconstruct_operator`, `reconstruction_residuals` | RO3 | $O_R=\sum_iM_i^\dagger O_LM_i$; resíduos de $(O_R\otimes\mathbb 1)V-VO_L$ e da versão com adjuntas (0 em código cego; $>0$ com 3 qubits no ambiente, usando Petz como melhor recuperador) |
 
 *Código de 5 qubits* `[[5,1,3]]` (`five_qubit_code`): estabilizadores $XZZXI$ e deslocamentos cíclicos; $|0_L\rangle\propto\prod_i\frac{\mathbb 1+S_i}{2}|00000\rangle$, $|1_L\rangle=\bar X|0_L\rangle$ com $\bar X=XXXXX$. Resultado numérico (verificado nos testes): **todo** conjunto $E$ de $\le2$ qubits é cego (defeito $\sim10^{-16}$); com 3 qubits não ($0{,}125$). Consistente com distância 3 (corrige apagamento de 2 qubits).
 
@@ -467,10 +494,11 @@ Petz P4 (Lean)             ──►  petz_kraus: F_e = 1 em código cego (testa
 | CH1–CH3 | ciclicidade, canal complementar, dualidade | `trace_conj_cyc`, `trace_mul_chanC`, `trace_mul_chan` | `Quantum/Channels.lean` | `THEOREM` |
 | BL1–BL4 | complemento cego ⇔ KL, $\omega$ é estado | `dual_complement_eq_of_blind`, `knillLaflamme_of_blind`, `exists_blind_of_knillLaflamme`, `exists_blind_iff_knillLaflamme`, `blind_state` | `Quantum/Channels.lean` | `THEOREM` |
 | BL5 | (3) ⇒ (2) | `blindComplement_of_reconstruction`, `blind_of_reconstruction` | `Codes/ReconstrucaoComplementoCego.lean`, `Quantum/Channels.lean` | `THEOREM` |
-| CV1–CV4 | (1) ⇒ (2), (1) ⇔ (2) | `eq_zero_of_sum_mul_conj`, `kraus_of_identity`, `dual_complement_eq_sum_kraus`, `knillLaflamme_of_recovery`, `exists_blind_of_recovery`, `recovery_iff_blind` | `Quantum/RecoveryConverse.lean` | `THEOREM` |
+| RO1–RO4 | (2) ⇒ (3), Teorema 1 completo | `kron_one_mul_eq_iff`, `heisenberg_recovery_mul_kraus`, `reconstruction_of_blind`, `reconstruction_iff_blind` | `Quantum/Reconstruction.lean` | `THEOREM` |
+| CV1–CV4 | (1) ⇒ (2), (1) ⇔ (2) | `eq_zero_of_sum_mul_conj`, `kraus_of_identity`, `recovery_scalar`, `dual_complement_eq_sum_kraus`, `knillLaflamme_of_recovery`, `exists_blind_of_recovery`, `recovery_iff_blind` | `Quantum/RecoveryConverse.lean` | `THEOREM` |
 | RC1–RC11 | (2) ⇒ (1) e (3) ⇒ (1) | `chan_eq_sum_kraus`, `kraus_gram`, `kraus_gram_of_blind`, `exists_spectral`, `rot_gram`, `rot_sum`, `recM_mul`, `supp_*`, `recover_support`, `exists_recovery_of_gram`, `exact_recovery_of_blind`, `exact_recovery_of_reconstruction` | `Quantum/Recovery.lean` | `THEOREM` |
 | PZ0, P1–P4 | pseudo-inversa, mapa de Petz, recuperação exata (cego) | `IsPinvSqrt.*`, `petz_eq`, `petz_tp`, `petz_fixes`, `rot_dual`, `petz_recovers_of_gram`, `petz_recovers_of_blind` | `Recovery/PinvSqrt.lean`, `Recovery/Petz.lean` | `THEOREM` |
-| — | (2) ⇒ (3) (ver PR do Teorema 1), versão aproximada | — | — | `PENDENTE` |
+| — | versão aproximada, subálgebras, Harlow, 5 qubits em Lean | — | — | `PENDENTE` |
 | N1–N5 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits | — | `experiments/…` | `MODEL` / numérico |
 
 **Como verificar tudo.**
