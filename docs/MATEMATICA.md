@@ -363,7 +363,7 @@ Arquivo: `Horizon/Quantum/Reconstruction.lean` · `THEOREM`.
 
 ### 6.7 O que ainda falta (`PENDENTE`)
 
-* Comparação com Harlow: **feita na forma correta** (seção 6.9: iguais só sobre a imagem de $\mathcal N$). Falta o *teorema de estrutura* (todo código cego tem a forma de Harlow).
+* Comparação com Harlow: **feita na forma correta** (seção 6.9: iguais só sobre a imagem de $\mathcal N$). O teorema de estrutura foi provado na forma de isometria parcial (seção 6.10); falta estendê-la a uma unitária.
 * O mapa de **Petz** (P1–P4) já está provado: ver seção 6.8; falta o caso aproximado (P5/P6).
 * Versão **aproximada** (Kretschmann–Schlingemann–Werner, JRSWW) e **subálgebras** (reconstrução parcial).
 * Instância concreta do código $[[5,1,3]]$ em Lean (hoje só verificação numérica).
@@ -415,6 +415,30 @@ Arquivo: `Horizon/Quantum/Reconstruction.lean` · `THEOREM`.
 **Não provado:** o *teorema de estrutura* de Harlow (todo código com complemento cego tem a forma $K_a=UB_a$); aqui a forma entra como **hipótese**. Não formalizado (imediato): que $U(O\otimes\mathbb 1)U^\dagger$ também satisfaz a condição com adjunto, pois $(U(O\otimes\mathbb 1)U^\dagger)^\dagger=U(O^\dagger\otimes\mathbb 1)U^\dagger$; basta HA1 com $O^\dagger$ (e UN2 para a unicidade).
 
 **Nota numérica.** O teste usa o $\mathcal R^\dagger$ do Petz, que vale $0$ fora da imagem; o recuperador de `exact_recovery_of_blind` vale $\langle l_0|O_L|l_0\rangle$ ali. Ambos coincidem com Harlow na imagem — é exatamente o que UN2 prevê.
+
+### 6.10 Teorema de estrutura (forma de Harlow com isometria parcial) — `Horizon/Quantum/HarlowStructure.lean`
+
+**Enunciado (`harlowData_of_blind`, `THEOREM`).** Se $V^\dagger V=\mathbb 1$, $L\ne\emptyset$ e o complemento é cego, existem $W_s:\mathbb C^l\to\mathbb C^r$ ($s\in E$), coeficientes $\chi_{ps}$ e $\nu_s\in\{0,1\}$ com
+$$K_p=\sum_s\chi_{ps}W_s,\qquad W_s^\dagger W_t=\delta_{st}\,\nu_s\,\mathbb 1,\qquad \chi_{ps}=0\text{ se }\nu_s=0 .$$
+Em palavras: $V=(W\otimes\mathbb 1_E)(\mathbb 1_L\otimes|\chi\rangle)$, com $|\chi\rangle=\sum\chi_{ps}|s\rangle|p\rangle$ e $W:\mathbb C^l\otimes\mathbb C^e\to\mathbb C^r$ **isometria parcial** — o interior $L$ é embutido isometricamente em $R$ e o ambiente só entra no vetor $\chi$.
+
+**Prova.** Diagonalize $\omega^T=U\operatorname{diag}(\lambda)U^\dagger$ e use as famílias rodadas $F_s=\sum_pU_{ps}K_p$ (seção 6.3: $F_s^\dagger F_t=\delta_{st}\lambda_s\mathbb 1$). Defina $W_s=F_s/\sqrt{\lambda_s}$ se $\lambda_s>0$ (senão $0$), $\nu_s=[\lambda_s>0]$ e $\chi_{ps}=\overline{U_{ps}}\sqrt{\lambda_s}$.
+1. Gram: $W_s^\dagger W_t=\delta_{st}\lambda_s^{-1}\lambda_s\mathbb 1=\delta_{st}\nu_s\mathbb 1$.
+2. Inversão da rotação (`kraus_eq_sum_rot`): $\sum_s\overline{U_{ps}}F_s=\sum_q\big(\sum_sU_{qs}\overline{U_{ps}}\big)K_q=K_p$ porque $UU^\dagger=\mathbb 1$.
+3. Se $\lambda_s>0$: $\overline{U_{ps}}\sqrt{\lambda_s}\,W_s=\overline{U_{ps}}F_s$. Se $\lambda_s=0$: $F_s=0$ (pois $\|F_s\|^2\propto\lambda_s$) e $\chi_{ps}=0$. Logo $K_p=\sum_s\chi_{ps}W_s$.
+
+**Corolário (`structure_operator_reconstruction`).** $\mathcal H(O):=\sum_sW_sOW_s^\dagger$ satisfaz $\mathcal H(O)K_p=K_pO$. Prova: $\mathcal H(O)K_p=\sum_{s,t}\chi_{pt}W_sO(W_s^\dagger W_t)=\sum_s\chi_{ps}\nu_sW_sO=\sum_s\chi_{ps}W_sO=K_pO$ (usa $\chi\nu=\chi$). Com UN2 (`structure_agrees_on_range`), toda reconstrução coincide com $\mathcal H(O)$ sobre a imagem de $\mathcal N$.
+
+| ID | Lean | Etiqueta |
+|---|---|---|
+| ST1 | `kraus_eq_sum_rot` | `THEOREM` |
+| ST2 | `harlowData_of_blind` | `THEOREM` |
+| ST3 | `structure_operator_reconstruction`, `structure_agrees_on_range` | `THEOREM` |
+| ST4 | recíproca: `HarlowData V` ⇒ complemento cego (`blind_of_harlowData`, via `blind_of_reconstruction`; sem $V^\dagger V=\mathbb 1$) | `THEOREM` |
+
+**Leitura física.** É a versão matemática de "o interior é *embutido isometricamente* em $R$ sem ser tocado pelo ambiente (não é clonagem)": o ambiente só vê $\chi$, que não depende do estado de $L$ — exatamente a definição de complemento cego, agora em forma construtiva.
+
+**Não provado.** Só (i): estender $W$ a uma **unitária** $U$ de $\mathbb C^r$, o que recuperaria a forma $K_a=UB_a$ de HA1 (exige extensão de isometria entre subespaços e $|l|\cdot\#\{\nu=1\}\le|r|$, que decorre da ortogonalidade mas não foi formalizado).  **Espelho numérico:** `harlow_structure`, `test_harlow_structure_data_on_blind_code`.
 
 ---
 
@@ -520,7 +544,8 @@ Petz P4 (Lean)             ──►  petz_kraus: F_e = 1 em código cego (testa
 | RC1–RC11 | (2) ⇒ (1) e (3) ⇒ (1) | `chan_eq_sum_kraus`, `kraus_gram`, `kraus_gram_of_blind`, `exists_spectral`, `rot_gram`, `rot_sum`, `recM_mul`, `supp_*`, `recover_support`, `exists_recovery_of_gram`, `exact_recovery_of_blind`, `exact_recovery_of_reconstruction` | `Quantum/Recovery.lean` | `THEOREM` |
 | PZ0, P1–P4 | pseudo-inversa, mapa de Petz, recuperação exata (cego) | `IsPinvSqrt.*`, `petz_eq`, `petz_tp`, `petz_fixes`, `rot_dual`, `petz_recovers_of_gram`, `petz_recovers_of_blind` | `Recovery/PinvSqrt.lean`, `Recovery/Petz.lean` | `THEOREM` |
 | UN1–UN2, HA1–HA2 | unicidade módulo imagem; comparação com Harlow | `reconstruction_sub_mul_kraus`, `reconstruction_agree_on_range`, `harlowOp_reconstruction`, `harlow_agrees_with_recovery` | `Quantum/ReconstructionUnique.lean` | `THEOREM` |
-| — | teorema de estrutura de Harlow, versão aproximada, subálgebras, 5 qubits em Lean | — | — | `PENDENTE` |
+| ST1–ST4 | teorema de estrutura (isometria parcial) e recíproca | `kraus_eq_sum_rot`, `harlowData_of_blind`, `blind_of_harlowData`, `structure_operator_reconstruction`, `structure_agrees_on_range` | `Quantum/HarlowStructure.lean` | `THEOREM` |
+| — | extensão a unitária, versão aproximada, subálgebras, 5 qubits em Lean | — | — | `PENDENTE` |
 | N1–N5 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits | — | `experiments/…` | `MODEL` / numérico |
 
 **Como verificar tudo.**

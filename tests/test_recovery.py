@@ -141,3 +141,22 @@ def test_harlow_form_agrees_with_recovery_on_range_only():
     Nrho = rc.channel(V, r, e, rho)
     assert np.linalg.norm(OR @ Nrho - OH @ Nrho) < 1e-9
     assert np.linalg.norm(OR - OH) > 1e-3
+
+
+def test_harlow_structure_data_on_blind_code():
+    """HarlowData: K_p = Σ_s χ_ps W_s, W_s†W_t = δ ν_s, e ΣW_s O W_s† reconstrói O."""
+    rng = np.random.default_rng(3)
+    V, r, e = _blind_isometry(2, 2, 2, 3, rng)
+    W, chi, nu = rc.harlow_structure(V, r, e)
+    ks = rc.kraus_ops(V, r, e)
+    l = V.shape[1]
+    for p in range(e):
+        assert np.linalg.norm(ks[p] - sum(chi[p, s] * W[s] for s in range(e))) < 1e-9
+    for s in range(e):
+        for t in range(e):
+            expect = nu[s] * np.eye(l) if s == t else np.zeros((l, l))
+            assert np.linalg.norm(W[s].conj().T @ W[t] - expect) < 1e-9
+    O = rng.normal(size=(l, l)) + 1j * rng.normal(size=(l, l))
+    OR = sum(W[s] @ O @ W[s].conj().T for s in range(e))
+    for p in range(e):
+        assert np.linalg.norm(OR @ ks[p] - ks[p] @ O) < 1e-9
