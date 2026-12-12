@@ -451,11 +451,11 @@ Em palavras: $V=(W\otimes\mathbb 1_E)(\mathbb 1_L\otimes|\chi\rangle)$, com $|\c
 | FQ1 | $V^\dagger V=\mathbb 1$ para os cortes de 1 e 2 qubits | `fiveV_isometry`, `iso_tail1/2` | `THEOREM` |
 | FQ2 | $E$ = último qubit: complemento cego | `five_tail1` | `THEOREM` |
 | FQ3 | $E$ = últimos 2 qubits: complemento cego | `five_tail2` | `THEOREM` |
-| FQ4 | recuperação exata do qubit lógico a partir de 3 qubits (Teorema 1 aplicado) | `five_qubit_exact_recovery` | `THEOREM` |
-| FQ5 | reconstrução de operadores (qualquer $O_L$ ↦ $R$ em 3 qubits) | `five_qubit_reconstruction` | `THEOREM` |
+| FQ4 | recuperação exata do qubit lógico a partir dos 3 primeiros qubits (Teorema 1 aplicado) | `five_qubit_exact_recovery` | `THEOREM` |
+| FQ5 | reconstrução de operadores (qualquer $O_L$ ↦ $R$ nos 3 primeiros qubits) | `five_qubit_reconstruction` | `THEOREM` |
 | FQ6 | $E$ = últimos 3 qubits: **não** cego (testemunha: $(K_0^\dagger K_2)_{01}=-2/16\ne0$) | `five_tail3_not_blind` | `THEOREM` |
 
-**Leitura física.** O código corrige o apagamento de 2 qubits (distância 3 ⇒ $d-1=2$): o ambiente com 2 qubits não aprende nada sobre o qubit lógico, logo os outros 3 qubits o recuperam exatamente (FQ4) e todo operador lógico tem representante neles (FQ5). Com 3 qubits no ambiente, o complemento já carrega informação (FQ6) — a fronteira é nítida e não é um efeito de aproximação.
+**Leitura física** (em Lean: só os 2 últimos qubits e um corte de 3; o caso geral vale por simetria e pelo espelho numérico). O código corrige o apagamento de 2 qubits (distância 3 ⇒ $d-1=2$): o ambiente com 2 qubits não aprende nada sobre o qubit lógico, logo os outros 3 qubits o recuperam exatamente (FQ4) e todo operador lógico tem representante neles (FQ5). Com 3 qubits no ambiente, o complemento já carrega informação (FQ6) — a fronteira é nítida e não é um efeito de aproximação.
 
 **Escopo — o que NÃO foi formalizado.** Só os cortes com $E$ = *cauda* de 1, 2 e 3 qubits. Que **todo** $E$ com $|E|\le2$ (10 pares) seja cego decorre da simetria cíclica do código e de permutações de qubits, mas isso **não** está em Lean (hoje só no espelho numérico, `five_qubit_blindness`). Tampouco foi formalizado que $V$ é a projeção do estabilizador $XZZXI$ (as amplitudes são dadas explicitamente e conferidas contra o Python por `test_lean_five_qubit_amplitudes_match_python`), nem que $d=3$ como propriedade do estabilizador. Para FQ6 basta um corte (3 qubits na cauda); ele não prova sozinho que *nenhum* conjunto de 3 qubits é cego.
 
