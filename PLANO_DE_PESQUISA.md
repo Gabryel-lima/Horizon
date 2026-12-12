@@ -145,7 +145,7 @@ Seja $V:\mathcal H_L\to\mathcal H_R\otimes\mathcal H_E$ uma isometria. São equi
 
 1. **(Recuperação)** existe um canal $\mathcal R$ em $R$ com $\mathcal R\circ\mathcal N=\mathrm{id}_L$.
 2. **(Complemento cego)** existe um estado $\omega_E$ com $\mathcal N^c(\rho)=\operatorname{Tr}(\rho)\,\omega_E$ para todo $\rho$.
-3. **(Reconstrução de operadores)** para todo $O_L$ existe $O_R$ com $O_RV=VO_L$.
+3. **(Reconstrução de operadores)** para todo $O_L$ existe $O_R$ com $O_RV=VO_L$ **e** $O_R^\dagger V=VO_L^\dagger$. (Sem a segunda condição a equivalência é falsa: contraexemplo com $\dim\mathcal H_L=2$ e suportes ortogonais em $R$, ver comentário em `ReconstrucaoComplementoCego.lean`.)
 
 Estratégia formal sugerida:
 
@@ -386,7 +386,7 @@ Horizon/
 │   │   ├── Channels.lean          (Kraus, Stinespring, adjunto)
 │   │   └── Entropy.lean           (fase posterior)
 │   ├── Codes/
-│   │   ├── NoGoTensorFactor.lean  (Lema 0)
+│   │   ├── KroneckerIdentidade.lean  (Lema 0)
 │   │   ├── Complementarity.lean   (Teorema 1)
 │   │   ├── Stabilizer.lean
 │   │   └── FiveQubit.lean         (instância concreta)
@@ -413,8 +413,8 @@ Horizon/
 
 1. **M0:** projeto Lake + Mathlib fixado ✅. Auditoria ✅ ([`docs/auditoria_physlib.md`](docs/auditoria_physlib.md)): adotar o Physlib.
 2. **M1:** traço parcial e isometrias, sem `sorry`.
-3. **M2:** Lema 0 (no-go para fator tensorial).
-4. **M3:** Teorema 1, direção (3) ⇒ (2), depois as demais.
+3. **M2:** Lema 0 (no-go para fator tensorial) ✅ (`Horizon/Codes/KroneckerIdentidade.lean`, `#print axioms` limpo).
+4. **M3:** Teorema 1, direção (3) ⇒ (2) ✅ (`Horizon/Codes/ReconstrucaoComplementoCego.lean`, forma Knill–Laflamme); depois as demais.
 5. **M4:** Petz P1, depois P4 (recuperação exata no código).
 6. **M5:** instância do código de 5 qubits em Lean e verificação numérica cruzada em Python.
 7. **M6 (numérico, em paralelo desde M1):** curva de Page de Haar vs. fórmula de Page ✅ (`experiments/page_curve/`); Hayden–Preskill com Haar ✅ (`experiments/hayden_preskill/`; versão Clifford pendente); erro de Petz vs. $|R|$ (pendente, depende do M4).

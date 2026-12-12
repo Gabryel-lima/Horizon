@@ -21,12 +21,12 @@ M_sun = 1.98847e30       # kg
 yr = 3.15576e7           # s
 T_CMB = 2.7255           # K
 
-def hawking_T(M):            return hbar * c**3 / (8 * math.pi * G * M * kB)
-def horizon_area(M):         return 16 * math.pi * G**2 * M**2 / c**4
-def entropy_bits(M):         return 4 * math.pi * G * M**2 / (hbar * c) / math.log(2)
-def luminosity_bb(M):        return sigma_SB * horizon_area(M) * hawking_T(M)**4
-def t_evap(M):               return 5120 * math.pi * G**2 * M**3 / (hbar * c**4)
-def mass_at_T(T):            return hbar * c**3 / (8 * math.pi * G * kB * T)
+def hawking_T(M):        return hbar * c**3 / (8 * math.pi * G * M * kB)
+def horizon_area(M):     return 16 * math.pi * G**2 * M**2 / c**4
+def entropy_bits(M):     return 4 * math.pi * G * M**2 / (hbar * c) / math.log(2)
+def luminosity_bb(M):    return sigma_SB * horizon_area(M) * hawking_T(M)**4
+def t_evap(M):           return 5120 * math.pi * G**2 * M**3 / (hbar * c**4)
+def mass_at_T(T):        return hbar * c**3 / (8 * math.pi * G * kB * T)
 
 EXEMPLARS = [
     ("Sgr A* (centro da Via Lactea)", 4.3e6 * M_sun),

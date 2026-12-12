@@ -1,0 +1,32 @@
+# Instruções do Claude para o Horizon
+
+## Modelos
+
+- **Modelo principal:** Sonnet. É o que se usa na maior parte do tempo: implementação, edição de arquivos, Python, documentação, etc.
+- **Opus como revisor da matemática:** depois de qualquer implementação ou prova em Lean, quando necessário, chame um subagente com `model: "opus"` (ferramenta Agent) para conferir a matemática. Peça que ele verifique:
+  - se o enunciado formalizado diz de fato o que o texto/artigo diz (hipóteses certas, sem `Nonempty`/`DecidableEq` sobrando ou faltando, sem enunciado trivializado);
+  - se a prova está correta e não quebra em nenhum caso (casos de borda, dimensão zero, `i = j` vs `i ≠ j`, etc.);
+  - se não há `sorry`, `axiom` novo ou `native_decide` escondido (conferir com `#print axioms`).
+- **Quando acionar o Opus:** se o Lean compilar sem erro e a mudança for substancial (lema novo, mudança de enunciado, prova longa), ou se o compilador/linter acusar algo que o Sonnet não consegue resolver. Para ajustes triviais (renomear, formatar, `simp` a mais) não precisa.
+- O Opus só **revisa e aponta problemas**; a correção é feita pelo modelo principal, a menos que o usuário peça outra coisa.
+
+## Lean
+
+- Toolchain: `leanprover/lean4:v4.36.0` (ver `lean-toolchain`); Mathlib fixado em `lake-manifest.json`.
+- O Mathlib já vem pré-compilado com `make lean-cache` (nunca compile o Mathlib na mão: a máquina tem ~8 GB de RAM). Para compilar um arquivo: `make check FILE=<arquivo>`.
+- **Imports mínimos nas provas:** nunca use `import Mathlib` (nem `public import Mathlib`) em provas, exercícios ou arquivos novos. Importe só os módulos do Mathlib que o arquivo realmente usa (ex.: `Mathlib.LinearAlgebra.Matrix.Kronecker`). `import Mathlib` mapeia milhares de `.olean` e faz a checagem levar minutos. Se faltar algo, o Lean diz o nome; ache o módulo com `grep -rl` em `.lake/packages/mathlib/Mathlib`.
+- **Verificação em primeiro plano:** rode `make check` em primeiro plano, com `timeout`, um arquivo por vez. Não jogue a verificação para o background nem deixe processos Lean acumulados (o servidor do VSCode já usa memória). Se passar de ~2 min, investigue (imports, RAM) em vez de esperar.
+- Antes de processos pesados ou paralelos, confira a memória (`free -g`).
+- Exercícios ficam em `Horizon/Exercises/`. Mantenha o roteiro em comentário e prove cada passo como um `have`.
+
+## Fluxo
+
+1. Implementar/provar em Lean (Sonnet).
+2. Compilar e corrigir os erros.
+3. Conferir axiomas (`#print axioms`) quando o resultado for um teorema principal.
+4. Revisão de matemática pelo Opus, se necessário (ver acima).
+
+## Git
+
+- Trabalhar direto no checkout local; não criar worktree nem branch isolada sem pedido.
+- Não dar push sem o usuário pedir.

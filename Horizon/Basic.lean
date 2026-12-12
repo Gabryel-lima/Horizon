@@ -1,6 +1,7 @@
 module
 
-public import Mathlib
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.Basic.Complex.Basic
 
 @[expose] public section
 
