@@ -347,19 +347,23 @@ Arquivo: `Horizon/Quantum/Reconstruction.lean` · `THEOREM`.
 > *Enunciado.* $(R\otimes\mathbb 1_E)V=VO\iff RK_a=K_aO$ para todo $a\in E$.
 > *Prova.* Olhando a "fatia" $a$ de $E$: $((R\otimes\mathbb 1)V)_{(i,a),m}=(RK_a)_{im}$ e $(VO)_{(i,a),m}=(K_aO)_{im}$.
 
+> **RO0 — $M_iK_a$ é escalar** `THEOREM` (`recovery_scalar`, em `RecoveryConverse.lean`)
+> *Enunciado.* Sob $\sum_iM_i\mathcal N(\rho)M_i^\dagger=\rho$ ($L\ne\emptyset$), existe $\alpha_{ia}$ com $M_iK_a=\alpha_{ia}\mathbb 1$. *Prova.* É CV1 aplicado a $A_{(i,a)}=M_iK_a$ (família de Kraus da identidade, por RC1).
+
 > **RO2 — Núcleo algébrico** `THEOREM` (`heisenberg_recovery_mul_kraus`)
-> *Enunciado.* Se $M_iK_a=\alpha_{ia}\mathbb 1$ (CV1) e $\sum_iM_i^\dagger M_i=\mathbb 1$, então $\big(\sum_iM_i^\dagger OM_i\big)K_a=K_aO$ para todo $O$.
+> *Enunciado.* Se $M_iK_a=\alpha_{ia}\mathbb 1$ (RO0) e $\sum_iM_i^\dagger M_i=\mathbb 1$, então $\big(\sum_iM_i^\dagger OM_i\big)K_a=K_aO$ para todo $O$.
 > *Prova.* (i) $K_a=\big(\sum_iM_i^\dagger M_i\big)K_a=\sum_iM_i^\dagger(M_iK_a)=\sum_i\alpha_{ia}M_i^\dagger$. (ii) $\big(\sum_iM_i^\dagger OM_i\big)K_a=\sum_iM_i^\dagger O\,\alpha_{ia}=\big(\sum_i\alpha_{ia}M_i^\dagger\big)O=K_aO$.
 
 > **RO3 — Teorema 1, (2) ⇒ (3)** `THEOREM` (`reconstruction_of_blind`)
 > *Enunciado.* Se $V^\dagger V=\mathbb 1$, $L\ne\emptyset$ e $\omega$ é cego, então para todo $O_L$ existe $O_R\in M_{|R|}$ com $(O_R\otimes\mathbb 1)V=VO_L$ **e** $(O_R^\dagger\otimes\mathbb 1)V=VO_L^\dagger$.
 > *Prova.* Seja $\{M_i\}$ o recuperador de RC10 e $O_R:=\sum_iM_i^\dagger O_LM_i=\mathcal R^\dagger(O_L)$ (adjunto de Heisenberg do recuperador). A primeira condição é RO1 + RO2. Para a segunda: $O_R^\dagger=\sum_iM_i^\dagger O_L^\dagger M_i$, que é o mesmo operador construído a partir de $O_L^\dagger$; vale RO2 com $O_L^\dagger$.
-> *Leitura.* O operador do interior reconstruído em $R$ é o recuperador "puxado para trás": $O_R=\mathcal R^\dagger(O_L)$. Isso confirma, em Lean, a equivalência afirmada no plano (seção 9, item 1): a construção $O_R=\mathcal R^\dagger(O_L)$ funciona no código, não só $O_R=U_R(O_L\otimes\mathbb 1)U_R^\dagger$.
+> *Leitura.* O operador do interior reconstruído em $R$ é o recuperador "puxado para trás": $O_R=\mathcal R^\dagger(O_L)$. Isto mostra que a construção $O_R=\mathcal R^\dagger(O_L)$ funciona no código. **Não** foi provado que ela coincide com $U_R(O_L\otimes\mathbb 1)U_R^\dagger$ (item 1 da seção 9 do plano): essa comparação segue pendente (seção 6.7).
 
 > **RO4 — Teorema 1 completo** `THEOREM` (`reconstruction_iff_blind`, com `recovery_iff_blind`): (1) ⇔ (2) ⇔ (3), para $V^\dagger V=\mathbb 1$ e $L\ne\emptyset$.
 
 ### 6.7 O que ainda falta (`PENDENTE`)
 
+* Comparar $O_R=\mathcal R^\dagger(O_L)$ com $U_R(O_L\otimes\mathbb 1)U_R^\dagger$ (estrutura de Harlow);
 * Mapa de **Petz** (P1–P4) com hipóteses de suporte explícitas; o recuperador acima é uma construção de Kraus, não o Petz.
 * Versão **aproximada** (Kretschmann–Schlingemann–Werner, JRSWW) e **subálgebras** (reconstrução parcial).
 * Instância concreta do código $[[5,1,3]]$ em Lean (hoje só verificação numérica).
@@ -465,7 +469,7 @@ Teorema 1(2)⇒(1)              ──►  testes: 5 qubits e códigos cegos ale
 | BL1–BL4 | complemento cego ⇔ KL, $\omega$ é estado | `dual_complement_eq_of_blind`, `knillLaflamme_of_blind`, `exists_blind_of_knillLaflamme`, `exists_blind_iff_knillLaflamme`, `blind_state` | `Quantum/Channels.lean` | `THEOREM` |
 | BL5 | (3) ⇒ (2) | `blindComplement_of_reconstruction`, `blind_of_reconstruction` | `Codes/ReconstrucaoComplementoCego.lean`, `Quantum/Channels.lean` | `THEOREM` |
 | RO1–RO4 | (2) ⇒ (3), Teorema 1 completo | `kron_one_mul_eq_iff`, `heisenberg_recovery_mul_kraus`, `reconstruction_of_blind`, `reconstruction_iff_blind` | `Quantum/Reconstruction.lean` | `THEOREM` |
-| CV1–CV4 | (1) ⇒ (2), (1) ⇔ (2) | `eq_zero_of_sum_mul_conj`, `kraus_of_identity`, `dual_complement_eq_sum_kraus`, `knillLaflamme_of_recovery`, `exists_blind_of_recovery`, `recovery_iff_blind` | `Quantum/RecoveryConverse.lean` | `THEOREM` |
+| CV1–CV4 | (1) ⇒ (2), (1) ⇔ (2) | `eq_zero_of_sum_mul_conj`, `kraus_of_identity`, `recovery_scalar`, `dual_complement_eq_sum_kraus`, `knillLaflamme_of_recovery`, `exists_blind_of_recovery`, `recovery_iff_blind` | `Quantum/RecoveryConverse.lean` | `THEOREM` |
 | RC1–RC11 | (2) ⇒ (1) e (3) ⇒ (1) | `chan_eq_sum_kraus`, `kraus_gram`, `kraus_gram_of_blind`, `exists_spectral`, `rot_gram`, `rot_sum`, `recM_mul`, `supp_*`, `recover_support`, `exists_recovery_of_gram`, `exact_recovery_of_blind`, `exact_recovery_of_reconstruction` | `Quantum/Recovery.lean` | `THEOREM` |
 | — | Petz P1–P4, aproximada, subálgebras | — | — | `PENDENTE` |
 | N1–N5 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits | — | `experiments/…` | `MODEL` / numérico |
