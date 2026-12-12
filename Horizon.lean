@@ -6,3 +6,4 @@ public import Horizon.Codes.ReconstrucaoComplementoCego
 public import Horizon.Quantum.PartialTrace
 public import Horizon.Quantum.Channels
 public import Horizon.Quantum.Recovery
+public import Horizon.Quantum.RecoveryConverse
