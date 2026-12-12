@@ -118,6 +118,21 @@ def recovery_residuals(V: np.ndarray, r: int, e: int, Ms: list[np.ndarray],
     return float(tp), worst
 
 
+def reconstruct_operator(Ms: list[np.ndarray], O: np.ndarray) -> np.ndarray:
+    """O_R = Σ_i M_i† O M_i = ℛ†(O_L): espelho de `reconstruction_of_blind` (Reconstruction.lean)."""
+    return sum(M.conj().T @ O @ M for M in Ms)
+
+
+def reconstruction_residuals(V: np.ndarray, r: int, e: int, Ms: list[np.ndarray],
+                             O: np.ndarray) -> tuple[float, float]:
+    """‖(O_R⊗1)V − V O‖ e ‖(O_R†⊗1)V − V O†‖ (ambos 0 se a reconstrução é exata)."""
+    OR = reconstruct_operator(Ms, O)
+    e_id = np.eye(e)
+    a = np.linalg.norm(np.kron(OR, e_id) @ V - V @ O, 2)
+    b = np.linalg.norm(np.kron(OR.conj().T, e_id) @ V - V @ O.conj().T, 2)
+    return float(a), float(b)
+
+
 # ---------------------------------------------------------------------------
 # Mapa de Petz (σ = 1/l) e fidelidade de emaranhamento
 # ---------------------------------------------------------------------------

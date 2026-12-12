@@ -104,6 +104,23 @@ lemma dual_complement_eq_sum_kraus (V : Matrix (r × e) l ℂ) (Y : Matrix e e �
   refine Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ =>
     Finset.sum_congr rfl fun _ _ => by ring
 
+/-- Sob recuperação exata, `M_i K_a` é escalar: `M_i K_a = α_{ia} • 1`. -/
+lemma recovery_scalar [Nonempty l] {k : Type*} [Fintype k] {V : Matrix (r × e) l ℂ}
+    (M : k → Matrix l r ℂ)
+    (hrec : ∀ ρ : Matrix l l ℂ, ∑ i, M i * chan V ρ * (M i)ᴴ = ρ) :
+    ∀ i a, ∃ α : ℂ, M i * kraus V a = α • (1 : Matrix l l ℂ) := by
+  let A : k × e → Matrix l l ℂ := fun j => M j.1 * kraus V j.2
+  have hA : ∀ ρ : Matrix l l ℂ, ∑ j, A j * ρ * (A j)ᴴ = ρ := by
+    intro ρ
+    conv_rhs => rw [← hrec ρ]
+    rw [Fintype.sum_prod_type]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [chan_eq_sum_kraus, Matrix.mul_sum, Matrix.sum_mul]
+    refine Finset.sum_congr rfl fun a _ => ?_
+    simp [A, Matrix.conjTranspose_mul, Matrix.mul_assoc]
+  obtain ⟨α, hα⟩ := kraus_of_identity A hA
+  exact fun i a => ⟨α (i, a), hα (i, a)⟩
+
 /-- **Teorema 1, (1) ⇒ (2)** (forma Knill–Laflamme). Não usa que `V` seja isometria. -/
 theorem knillLaflamme_of_recovery [Nonempty l] {k : Type*} [Fintype k] {V : Matrix (r × e) l ℂ}
     (M : k → Matrix l r ℂ) (hTP : ∑ i, (M i)ᴴ * M i = 1)
