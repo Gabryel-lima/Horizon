@@ -412,11 +412,11 @@ Horizon/
 ## 18. Marcos executáveis, em ordem
 
 1. **M0:** projeto Lake + Mathlib fixado ✅. Auditoria ✅ ([`docs/auditoria_physlib.md`](docs/auditoria_physlib.md)): adotar o Physlib.
-2. **M1:** traço parcial e isometrias, sem `sorry`.
+2. **M1:** traço parcial e isometrias, sem `sorry` ✅ (`Horizon/Quantum/PartialTrace.lean`, `Channels.lean`).
 3. **M2:** Lema 0 (no-go para fator tensorial) ✅ (`Horizon/Codes/KroneckerIdentidade.lean`, `#print axioms` limpo).
-4. **M3:** Teorema 1, direção (3) ⇒ (2) ✅ (`Horizon/Codes/ReconstrucaoComplementoCego.lean`, forma Knill–Laflamme); depois as demais.
-5. **M4:** Petz P1, depois P4 (recuperação exata no código).
-6. **M5:** instância do código de 5 qubits em Lean e verificação numérica cruzada em Python.
+4. **M3:** Teorema 1: (3) ⇒ (2) ✅, (2) ⇔ Knill–Laflamme ✅ (`Channels.lean`), (2) ⇒ (1) ✅ e (3) ⇒ (1) ✅ (`Quantum/Recovery.lean`, construção explícita do canal de recuperação). **Pendentes:** (1) ⇒ (2) e (2) ⇒ (3). Guia: `docs/MATEMATICA.md`.
+5. **M4:** recuperação exata no código ✅ (via construção de Kraus, não via Petz); Petz P1–P4 em Lean pendentes. Numérica: Petz exato em códigos cegos e infidelidade vs. $|R|$ (`experiments/petz_numerics/`).
+6. **M5:** código de 5 qubits: verificação numérica ✅ (cego para $|E|\le2$); instância em Lean pendente.
 7. **M6 (numérico, em paralelo desde M1):** curva de Page de Haar vs. fórmula de Page ✅ (`experiments/page_curve/`); Hayden–Preskill com Haar ✅ (`experiments/hayden_preskill/`; versão Clifford pendente); erro de Petz vs. $|R|$ (pendente, depende do M4).
 8. **M7:** mapa $f\leftrightarrow t$ para os exemplares reais (seção 13.2) ✅ (`experiments/semiclassical/page_time.py`). Resultado sob H1–H3 do script: $M_P/M_0=\sqrt{\eta/(1+\eta)}$ e $t_P/t_\text{evap}=1-(\eta/(1+\eta))^{3/2}$, **independentes de $M_0$**; com $\eta=4/3$ (corpo negro 3D), $t_P\approx0{,}57\,t_\text{evap}$. $\eta$ é parâmetro do `MODEL`, não resultado.
 9. **M8:** decodificação em simulador ruidoso e, se houver acesso, em hardware.

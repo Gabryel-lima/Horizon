@@ -19,6 +19,11 @@
 - Antes de processos pesados ou paralelos, confira a memória (`free -g`).
 - Exercícios ficam em `Horizon/Exercises/`. Mantenha o roteiro em comentário e prove cada passo como um `have`.
 
+## Documentação da matemática (regra)
+
+- `docs/MATEMATICA.md` explica toda a matemática do projeto (lema, expressão, legenda, prova passo a passo, leitura física). **Toda mudança em Lean ou Python que adicione lema, definição ou experimento atualiza esse documento na mesma mudança**, seguindo o modelo da seção 0.3 e o índice da seção 9. O usuário usa o documento para estudar.
+- Experimentos numéricos geram figuras em `docs/figuras/` (`make figures`): eixos rotulados com símbolo, barras de erro = desvio-padrão amostral com N declarado, sementes fixas, guias visuais marcados como tal, paleta Okabe–Ito. Figura não é prova.
+
 ## Fluxo
 
 1. Implementar/provar em Lean (Sonnet).

@@ -16,7 +16,7 @@ existe um canal `ℛ(X) = ∑_i M_i X M_i†` (CP, preserva traço) com `ℛ(�
 
 Construção (Knill–Laflamme ⇒ recuperação):
 
-1. `K_a` = operadores de Kraus de `𝒩`; blindness ⇔ `K_p† K_q = ω_{qp} • 1`;
+1. `K_a` = operadores de Kraus de `𝒩`; blindness ⇒ `K_p† K_q = ω_{qp} • 1` (`kraus_gram_of_blind`; só esta direção é usada);
 2. diagonaliza-se `ωᵀ = U diag(λ) U†` e roda-se a família: `F_s = ∑_p U_{ps} K_p`,
    com `F_s† F_t = δ_{st} λ_s • 1` e `∑_s F_s ρ F_s† = 𝒩(ρ)`;
 3. `M_s = F_s† / √λ_s` (se `λ_s > 0`) recupera `ρ` (pois `∑ λ_s = Tr ω = 1`);

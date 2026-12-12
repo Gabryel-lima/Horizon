@@ -80,16 +80,11 @@ def IsBlind (V : Matrix (r × e) l ℂ) (ω : Matrix e e ℂ) : Prop :=
 def KnillLaflamme (V : Matrix (r × e) l ℂ) : Prop :=
   ∀ Y : Matrix e e ℂ, ∃ c : ℂ, Vᴴ * ((1 : Matrix r r ℂ) ⊗ₖ Y) * V = c • (1 : Matrix l l ℂ)
 
-/-- Uma matriz é determinada pelos traços `Tr(ρ · M)`, `ρ` arbitrário. -/
-private lemma eq_of_trace_mul_eq' {n : Type*} [Fintype n] [DecidableEq n]
-    {M N : Matrix n n ℂ} (h : ∀ ρ : Matrix n n ℂ, (ρ * M).trace = (ρ * N).trace) : M = N :=
-  eq_of_trace_mul_eq h
-
 /-- Valor exato: se `ω` é cego, `V†(1 ⊗ Y)V = Tr(Y ω) • 1`. -/
 theorem dual_complement_eq_of_blind {V : Matrix (r × e) l ℂ} {ω : Matrix e e ℂ}
     (h : IsBlind V ω) (Y : Matrix e e ℂ) :
     Vᴴ * ((1 : Matrix r r ℂ) ⊗ₖ Y) * V = (Y * ω).trace • (1 : Matrix l l ℂ) := by
-  apply eq_of_trace_mul_eq'
+  apply eq_of_trace_mul_eq
   intro ρ
   have h1 := trace_mul_chanC V Y ρ
   rw [h ρ, Matrix.mul_smul, Matrix.trace_smul] at h1
