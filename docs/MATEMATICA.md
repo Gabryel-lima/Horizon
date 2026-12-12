@@ -420,7 +420,7 @@ Arquivo: `Horizon/Quantum/Reconstruction.lean` · `THEOREM`.
 
 **Enunciado (`harlowData_of_blind`, `THEOREM`).** Se $V^\dagger V=\mathbb 1$, $L\ne\emptyset$ e o complemento é cego, existem $W_s:\mathbb C^l\to\mathbb C^r$ ($s\in E$), coeficientes $\chi_{ps}$ e $\nu_s\in\{0,1\}$ com
 $$K_p=\sum_s\chi_{ps}W_s,\qquad W_s^\dagger W_t=\delta_{st}\,\nu_s\,\mathbb 1,\qquad \chi_{ps}=0\text{ se }\nu_s=0 .$$
-Em palavras: $V=W(\mathbb 1_L\otimes\chi)$ com $W:\mathbb C^l\otimes\mathbb C^e\to\mathbb C^r$ **isometria parcial** — o interior $L$ viaja intacto dentro de $R$ e o ambiente só entra no vetor $\chi$.
+Em palavras: $V=(W\otimes\mathbb 1_E)(\mathbb 1_L\otimes|\chi\rangle)$, com $|\chi\rangle=\sum\chi_{ps}|s\rangle|p\rangle$ e $W:\mathbb C^l\otimes\mathbb C^e\to\mathbb C^r$ **isometria parcial** — o interior $L$ é embutido isometricamente em $R$ e o ambiente só entra no vetor $\chi$.
 
 **Prova.** Diagonalize $\omega^T=U\operatorname{diag}(\lambda)U^\dagger$ e use as famílias rodadas $F_s=\sum_pU_{ps}K_p$ (seção 6.3: $F_s^\dagger F_t=\delta_{st}\lambda_s\mathbb 1$). Defina $W_s=F_s/\sqrt{\lambda_s}$ se $\lambda_s>0$ (senão $0$), $\nu_s=[\lambda_s>0]$ e $\chi_{ps}=\overline{U_{ps}}\sqrt{\lambda_s}$.
 1. Gram: $W_s^\dagger W_t=\delta_{st}\lambda_s^{-1}\lambda_s\mathbb 1=\delta_{st}\nu_s\mathbb 1$.
@@ -434,10 +434,11 @@ Em palavras: $V=W(\mathbb 1_L\otimes\chi)$ com $W:\mathbb C^l\otimes\mathbb C^e\
 | ST1 | `kraus_eq_sum_rot` | `THEOREM` |
 | ST2 | `harlowData_of_blind` | `THEOREM` |
 | ST3 | `structure_operator_reconstruction`, `structure_agrees_on_range` | `THEOREM` |
+| ST4 | recíproca: `HarlowData V` ⇒ complemento cego (`blind_of_harlowData`, via `blind_of_reconstruction`; sem $V^\dagger V=\mathbb 1$) | `THEOREM` |
 
-**Leitura física.** É a versão matemática de "o interior é *copiado* em $R$ sem ser tocado pelo ambiente": o ambiente só vê $\chi$, que não depende do estado de $L$ — exatamente a definição de complemento cego, agora em forma construtiva.
+**Leitura física.** É a versão matemática de "o interior é *embutido isometricamente* em $R$ sem ser tocado pelo ambiente (não é clonagem)": o ambiente só vê $\chi$, que não depende do estado de $L$ — exatamente a definição de complemento cego, agora em forma construtiva.
 
-**Não provado.** (i) Estender $W$ a uma **unitária** $U$ de $\mathbb C^r$, o que recuperaria a forma $K_a=UB_a$ de HA1 (exige extensão de isometria entre subespaços e $|l|\cdot\#\{\nu=1\}\le|r|$, que decorre da ortogonalidade mas não foi formalizado). (ii) A recíproca (forma de Harlow ⇒ complemento cego): é um cálculo direto ($K_p^\dagger K_q=\sum_s\overline{\chi_{ps}}\chi_{qs}\nu_s\mathbb 1$), não formalizado. **Espelho numérico:** `harlow_structure`, `test_harlow_structure_data_on_blind_code`.
+**Não provado.** Só (i): estender $W$ a uma **unitária** $U$ de $\mathbb C^r$, o que recuperaria a forma $K_a=UB_a$ de HA1 (exige extensão de isometria entre subespaços e $|l|\cdot\#\{\nu=1\}\le|r|$, que decorre da ortogonalidade mas não foi formalizado).  **Espelho numérico:** `harlow_structure`, `test_harlow_structure_data_on_blind_code`.
 
 ---
 
@@ -543,8 +544,8 @@ Petz P4 (Lean)             ──►  petz_kraus: F_e = 1 em código cego (testa
 | RC1–RC11 | (2) ⇒ (1) e (3) ⇒ (1) | `chan_eq_sum_kraus`, `kraus_gram`, `kraus_gram_of_blind`, `exists_spectral`, `rot_gram`, `rot_sum`, `recM_mul`, `supp_*`, `recover_support`, `exists_recovery_of_gram`, `exact_recovery_of_blind`, `exact_recovery_of_reconstruction` | `Quantum/Recovery.lean` | `THEOREM` |
 | PZ0, P1–P4 | pseudo-inversa, mapa de Petz, recuperação exata (cego) | `IsPinvSqrt.*`, `petz_eq`, `petz_tp`, `petz_fixes`, `rot_dual`, `petz_recovers_of_gram`, `petz_recovers_of_blind` | `Recovery/PinvSqrt.lean`, `Recovery/Petz.lean` | `THEOREM` |
 | UN1–UN2, HA1–HA2 | unicidade módulo imagem; comparação com Harlow | `reconstruction_sub_mul_kraus`, `reconstruction_agree_on_range`, `harlowOp_reconstruction`, `harlow_agrees_with_recovery` | `Quantum/ReconstructionUnique.lean` | `THEOREM` |
-| ST1–ST3 | teorema de estrutura (isometria parcial) | `kraus_eq_sum_rot`, `harlowData_of_blind`, `structure_operator_reconstruction`, `structure_agrees_on_range` | `Quantum/HarlowStructure.lean` | `THEOREM` |
-| — | extensão a unitária, recíproca, versão aproximada, subálgebras, 5 qubits em Lean | — | — | `PENDENTE` |
+| ST1–ST4 | teorema de estrutura (isometria parcial) e recíproca | `kraus_eq_sum_rot`, `harlowData_of_blind`, `blind_of_harlowData`, `structure_operator_reconstruction`, `structure_agrees_on_range` | `Quantum/HarlowStructure.lean` | `THEOREM` |
+| — | extensão a unitária, versão aproximada, subálgebras, 5 qubits em Lean | — | — | `PENDENTE` |
 | N1–N5 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits | — | `experiments/…` | `MODEL` / numérico |
 
 **Como verificar tudo.**

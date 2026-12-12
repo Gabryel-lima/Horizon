@@ -14,8 +14,9 @@ Se o complemento é cego (+ isometria), existem `W_s : ℂ^l → ℂ^r` com **im
 
     K_p = ∑_s χ_{ps} • W_s .
 
-Em palavras: `V = W (1_l ⊗ χ)`, onde `W : ℂ^l ⊗ ℂ^e → ℂ^r` é uma **isometria parcial**
-(isometria sobre `{ν = 1}`) e `χ` é o estado do ambiente.
+Em palavras: `V = (W ⊗ 1_E)(1_l ⊗ |χ⟩)`, com `|χ⟩ = ∑ χ_{ps} |s⟩|p⟩ ∈ ℂ^e ⊗ ℂ^e`, onde
+`W : ℂ^l ⊗ ℂ^e → ℂ^r` é uma **isometria parcial** e `χ` é o estado do ambiente. A recíproca
+(`blind_of_harlowData`) vale sem `V†V = 1`: `Nonempty (HarlowData V) ↔ ∃ ω, IsBlind V ω` (sob isometria).
 
 **O que isto NÃO é:** a forma de Harlow com `U` *unitária* em `ℂ^r`. Estender `W` a uma unitária
 exige um argumento adicional (extensão de isometria entre subespaços) que não foi formalizado.
@@ -163,7 +164,19 @@ theorem structure_agrees_on_range (D : HarlowData V) {R : Matrix r r ℂ} {O : M
     R * chan V ρ = (∑ s, D.W s * O * (D.W s)ᴴ) * chan V ρ :=
   reconstruction_agree_on_range hR (structure_operator_reconstruction D O) ρ
 
+/-- **Recíproca.** A forma de Harlow implica complemento cego (sem `hV`, sem `Nonempty`). -/
+theorem blind_of_harlowData (D : HarlowData V) : ∃ ω : Matrix e e ℂ, IsBlind V ω := by
+  refine blind_of_reconstruction V fun O => ⟨∑ s, D.W s * O * (D.W s)ᴴ,
+    structure_operator_reconstruction D O, ?_⟩
+  have : (∑ s, D.W s * O * (D.W s)ᴴ)ᴴ = ∑ s, D.W s * Oᴴ * (D.W s)ᴴ := by
+    rw [Matrix.conjTranspose_sum]
+    refine Finset.sum_congr rfl fun s _ => ?_
+    simp [Matrix.conjTranspose_mul, Matrix.mul_assoc]
+  rw [this]
+  exact structure_operator_reconstruction D Oᴴ
+
 end Horizon
 
 #print axioms Horizon.harlowData_of_blind
 #print axioms Horizon.structure_operator_reconstruction
+#print axioms Horizon.blind_of_harlowData
