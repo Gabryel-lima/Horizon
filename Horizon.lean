@@ -30,6 +30,8 @@ public import Horizon.Quantum.PauliExpand
 public import Horizon.Quantum.PhysPauli
 public import Horizon.Codes.StabilizerFidelity
 public import Horizon.Codes.StabilizerOptimal
+public import Horizon.Codes.StabilizerPetzTP
+public import Horizon.Codes.HPPhysical
 public import Horizon.Codes.HPClifford
 public import Horizon.Codes.HPBase
 public import Horizon.Codes.HPCliffordN
