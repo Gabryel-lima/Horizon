@@ -902,3 +902,13 @@ def test_h50_pauli_symmetry_fe_sigma():
     rows = h.h50()
     assert len(rows) == 1300
     assert all(r[5] < 1e-9 for r in rows)
+
+
+def test_h51_bound_B_non_clifford():
+    """H51 (§7.56): F_e(Petz) <= B(V) em Clifford, Clifford dopado e Haar (não refutada)."""
+    import h44_h45 as h
+    rows = h.h51()
+    assert len(rows) == 96
+    assert all(r[4] - r[5] < 1e-9 for r in rows)
+    haar = [r for r in rows if r[0] == "haar"]
+    assert all(r[5] - r[4] > 1e-3 for r in haar)
