@@ -20,6 +20,7 @@ Semente 2026, N=6. FAIL tipo T = bug; FAIL tipo H = hipótese refutada/N insufic
 | H | H23: folga B−F_e(Petz) tem pico em d=1 (Haar, k=1) | PASS | H23: folga por d: d=0: 0.0000, d=1: 0.1177, d=2: 0.0179, d=3: 0.0024 |
 | H | H24: Petz quase ótimo (ótimo−Petz<0,03), B frouxa (Haar, d=1) | PASS | H24: ótimo(LB)−Petz = 0.0006 (máx 0.0008); B−ótimo = 0.105 (6 códigos, d=1) |
 | H | H29: Petz exatamente ótimo se \|E\|=2 (Haar, k=1) | PASS | H29: \|E\|=2: máx|ótimo−Petz|=1.6e-15 (8 códigos); controle \|E\|=4: 1.8e-06 |
+| H | H31/H32: \|E\|=2, k=1 ≡ canal de Pauli; Petz ótimo (3 parâmetros) | PASS | H31: máx|ótimo−Petz|=1.3e-15 (22 p); H32: máx|F_e(Haar)−F_e(V_p)|=2.1e-15, min p=0.17 |
 | H | ε_HS(Haar) ~ \|R\|^{-1/2} | PASS | inclinação log–log de ε_HS vs \|R\| = -0.455 (esperado ≈ −0,5) |
 | H | δ/ε² < 0,5 (termo linear de DR6) | PASS | max média δ/ε² = 0.279 (esperado < 0,5) |
 | H | H6: ε₁ (traço) ~ \|R\|^{-1/2} | PASS | inclinação de ε₁ (traço, cota inf.) vs \|R\|, \|E\|=4: -0.496 (critério [−0,65, −0,35]) |

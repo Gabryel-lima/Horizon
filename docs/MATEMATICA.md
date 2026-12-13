@@ -1466,6 +1466,25 @@ $$\sigma_++\sigma_-=\frac{2}{|E|}\mathbb 1\ \Longrightarrow\ [\sigma_+,\sigma_-]
 
 **O que NÃO foi provado.** A razão do zero em $k=1$, $\lvert E\rvert=2$ (palpite de “qubit para qubit” não derivado); se o gap $k=2$, $\lvert E\rvert=2$ é diferente de zero para todo código; nada de $k\ge3$.
 
+### 7.39 Por que $\lvert E\rvert=2$, $k=1$ é especial: redução a um canal de Pauli (3 parâmetros) (H31, H32; `pauli_complement_code`, `env2_pauli_probs`)
+
+`MODEL` + dedução no papel (**não revisada pelo Opus**). Para $k=1$ e $\lvert E\rvert=2$ o canal complementar $\mathcal N^c$ é um canal **qubit→qubit unital** ($\sigma_++\sigma_-=\mathbb 1$, §7.35), logo $\mathcal N^c(\sigma_a)=\sum_iM_{ia}\sigma_i$ com $M\in\mathbb R^{3\times3}$ (a imagem de $\mathbb 1$ é $\mathbb 1$). Passos da redução:
+
+1. *$F_e$ é invariante* por rotações unitárias do qubit lógico (absorve-se $u^T$ na recuperação, pois $(u\otimes1)\Phi=(1\otimes u^T)\Phi$), por unitárias em $E$, e por isometrias em $R$ (Stinespring é único módulo isometria em $R$; vale para Petz com $\sigma=\mathbb 1/l$ e para o ótimo).
+2. Rotações em $L$ e $E$ agem em $M$ por $SO(3)\times SO(3)$: $M=U\,\mathrm{diag}(s_1,s_2,s_3)W^T$ com $s_i$ valores singulares **com sinal**.
+3. Um canal unital de qubit é, a menos dessas rotações, um canal de Pauli com $p=\frac14(1+s_1+s_2+s_3,\ 1+s_1-s_2-s_3,\ 1-s_1+s_2-s_3,\ 1-s_1-s_2+s_3)$ (positividade completa $\Leftrightarrow p\ge0$).
+4. O Stinespring de $\mathcal N^c$ com Kraus $\sqrt{p_j}\sigma_j$ é $V_p|\psi\rangle=\sum_j\sqrt{p_j}\,(\sigma_j|\psi\rangle)_E\otimes|j\rangle_R$ ($r=4$).
+
+Logo $F_e(\mathrm{Petz})$ e $F_e(\text{ótimo})$ de **todo** código HP com $k=1$ e $\lvert E\rvert=2$ são funções de $p\in\Delta^3$ **só** (qualquer $n_B$, $d$, $\lvert R\rvert$): três números, não um código de dimensão $2^{n}$.
+
+> **H32 (formulada antes de rodar, amostra nova).** $F_e(\mathrm{Petz})$ de um código Haar com $\lvert E\rvert=2$ coincide com o de $V_p$ ($p$ a partir de $M$) até $10^{-8}$, e $p\ge-10^{-10}$. **H31:** Petz é ótimo em $V_p$ ($\lvert\text{ótimo}-\text{Petz}\rvert<10^{-10}$) para $p$ qualquer.
+
+**Resultado.** H32: 20 códigos Haar ($n_B=2,3,4$, semente 6262): $\max\lvert F_e(\text{Haar})-F_e(V_p)\rvert=2\times10^{-15}$, $\min p=0{,}11$ (interior do simplex). H31: 104 valores de $p$ (100 Dirichlet(1,1,1,1) + $p=(1,0,0,0)$, $(0{,}97,0{,}01,0{,}01,0{,}01)$, $(\frac14)^4$, $(0,0,\frac12,\frac12)$; semente 6161): $\max\lvert\text{ótimo}-\text{Petz}\rvert=1{,}3\times10^{-15}$. **Nenhuma refutada.** (Antes de declarar H31, eu tinha visto 5 casos por exploração; os 104 acima são amostra nova.)
+
+**Leitura (inferência).** Isto explica por que $k=1$, $\lvert E\rvert=2$ é “especial”: o problema colapsa para 3 parâmetros com simetria de Pauli, onde a recuperação ótima pode ser tomada covariante (o twirl de Pauli preserva $F_e$ por linearidade e Petz já é covariante). Em $k=2$, $\lvert E\rvert=4$ o canal complementar tem 15 direções e a redução por valores singulares **não** existe (H30). **Não derivei** que Petz é ótimo nessa família: é a conjectura H31, agora com 3 parâmetros em vez de $2^n$.
+
+**O que NÃO foi provado.** Petz ótimo em $V_p$ (H31: numérico); a redução (1)–(4) é de papel, não revisada pelo Opus nem formalizada; $k\ge2$.
+
 
 ---
 
@@ -1495,6 +1514,7 @@ $$\sigma_++\sigma_-=\frac{2}{|E|}\mathbb 1\ \Longrightarrow\ [\sigma_+,\sigma_-]
 | EF1–EF6 | fidelidade de emaranhamento: produto tensorial, $F_e\le1$, desfasamento em $m$ setores ($\ge1/m$, $=1/m$ com postos iguais), apagamento $1/l^2$, desfasamento $\otimes$ apagamento $=1/(m\,l'^2)$ | `entFid_kron`, `entFid_le_one`, `one_div_card_le_entFid`, `entFid_dephase`, `entFid_erase`, `entFid_dephase_kron_erase` | `Quantum/EntanglementFidelity.lean` | `THEOREM` (aritmética dos canais-modelo; a ponte para Petz em estabilizadores é **conjectura**, §7.26) |
 | SD1–SD3 | dualidade simplética sobre $\mathbb F_2$: forma não degenerada, $\lvert S\rvert\cdot\lvert S^\perp\rvert=4^k$, $\lvert S^\perp\rvert/4^k=1/\lvert S\rvert$ | `sympForm_nondegenerate`, `card_mul_card_orthogonal`, `card_orthogonal_div` | `Codes/SymplecticDuality.lean` | `THEOREM` (só a contagem; a ponte para Petz é H17, numérica, §7.28) |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
+| H31/H32 | $k=1$, $\lvert E\rvert=2$ ≡ canal de Pauli com $p$ de $M$ (redução de papel, §7.39); Petz ótimo na família (104 $p$, gap $\le1{,}3\times10^{-15}$); Haar $\equiv V_p$ ($2\times10^{-15}$) | — | `experiments/petz_numerics/recovery.py` | dedução de papel + numérico; H31 conjectura |
 | H30 | Petz exatamente ótimo se $\lvert E\rvert\le\lvert L\rvert$ — **refutada** ($k=2$: $\lvert E\rvert=4$ tem gap $\sim10^{-4}$); o zero de H29 é só de $k=1$ (§7.38) | — | `experiments/petz_numerics/recovery.py` | refutada (numérica) |
 | H28/H29 | H28 (gap ótimo$-$Petz ∝ $(\lvert R\rvert/\lvert E\rvert)^{-4}$) **refutada**; H29: Petz exatamente ótimo se $\lvert E\rvert=2$ (24 códigos, gap $\le2\times10^{-15}$), $k=1$ (§7.37) | — | `experiments/petz_numerics/recovery.py` | H28 refutada; H29 numérica, não provada |
 | H27 | ótimo$-$Petz cresce com a dispersão espectral $q$ de $\sigma_+$ — **refutada** ($\rho=-0{,}69$; não monótona) (§7.36) | — | `experiments/petz_numerics/recovery.py` | refutada (numérica) |
