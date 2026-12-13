@@ -1063,3 +1063,12 @@ def optimal_omega(V: np.ndarray, r: int, e: int, seed: int = 0):
         if best is None or res.fun < best.fun:
             best = res
     return to_w(best.x), float(-best.fun), float(F2(sE))
+
+
+def fe_lower_closed(V: np.ndarray, r: int, e: int) -> float:
+    """Cota inferior fechada da F_e ótima: F(J_c, 1/(l e))² = (Σ_i √λ_i)² / (l·e), λ_i = autovalores de
+    J_c (Choi do complementar). É F²(ω=1/e) em (B) e, no modelo HP, coincide com F²(σ_E) (σ_E=1/e,
+    §7.35). Não requer recuperação nem otimização (H40)."""
+    l = V.shape[1]
+    lam = np.clip(np.linalg.eigvalsh(choi_complementary(V, r, e)), 0.0, None)
+    return float(np.sqrt(lam).sum() ** 2 / (l * e))
