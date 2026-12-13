@@ -31,5 +31,6 @@ public import Horizon.Quantum.PhysPauli
 public import Horizon.Codes.StabilizerFidelity
 public import Horizon.Codes.HPClifford
 public import Horizon.Codes.HPBase
+public import Horizon.Codes.HPCliffordN
 public import Horizon.Codes.StabilizerCode
 public import Horizon.Codes.SymplecticDuality
