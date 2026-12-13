@@ -1600,6 +1600,29 @@ Em Clifford exato $F_a\in\{0,1\}$ ($F_a=0\iff a\in S$) e $B(V)=\lvert S^\perp\rv
 
 **O que NÃO foi provado.** (a) $n=5$ qubits, $k=1$, um $\tau=10$, $N=20$; o “tempo de Page” em (iii) é leitura de um só $n$ (não variei $n$ nem vi o cruzamento em $d\approx n/2$ com mais de um ponto). (b) “Sem $R_e$” trata $R_e$ como ambiente, que é a hipótese mais pessimista; acesso **parcial** à radiação antiga (alguns qubits de $R_e$) não foi simulado. (c) O decodificador Petz conhece $V$; complexidade do decodificador não foi tratada. (d) O valor $1/4$ como referência é aritmética, não medi um decodificador trivial. (e) Nada em Lean.
 
+### 7.61 Simulador, fase 5: lei de escala de $1-F_e(d)$ (pré-registro H61)
+
+`MODEL`. §7.59 viu, para $k=1$ e $n\le6$, que $1-\bar F_e(d)$ cai $\approx4\times$ por qubit emitido. Argumento heurístico (**não** é prova): para $U$ aleatório o erro de HP é $O(l^2/\lvert D\rvert^2)=O(4^{k}/4^{d})$, logo a razão por qubit é $4$ e o deslocamento por logical qubit é $+1$ em $d$.
+
+> **H61.** SYK$_4$ ($\tau=10$, um embaralhamento, $N=16$ instâncias, semente 6101) nas configurações $(k,n_B)\in\{(1,6),(1,7),(2,5),(2,6)\}$ ($n=7,8$): (a) o ajuste linear de $\ln(1-\bar F_e)$ contra $d$ (usando os $d$ com $1-\bar F_e>3\times10^{-4}$ e pelo menos 3 pontos) tem inclinação $-b$ com $b\in[\ln4-0{,}15,\ \ln4+0{,}15]=[1{,}236;\,1{,}536]$ em **todas** as configurações; (b) o $d$ em que a reta ajustada cruza $1-F_e=0{,}01$ aumenta de $1{,}0\pm0{,}5$ ao passar de $k=1$ para $k=2$ (mesmo $n_B$: $(1,6)\to(2,6)$ e $(1,5)$ não existe; uso $(1,6)\to(2,6)$). *Refutação:* (a) ou (b) falha.
+
+**Protocolo (fixado antes de rodar).** $d$ de 1 até o maior com $d+n_B\le11$ (memória: $\lvert R\rvert\le2^{11}$): $(1,6)$: $d\le5$; $(1,7)$: $d\le4$; $(2,5)$: $d\le6$; $(2,6)$: $d\le5$. Petz com $\sigma=\mathbb 1/l$, buraco velho (Bell, $\theta=\pi/4$), com $R_e$. Barras: desvio-padrão amostral entre instâncias.
+
+**Resultado (`make bh-scale`; dados em `experiments/bh_sim/results/h61_scale.json`; 64 instâncias, 346 s em 4 CPUs).** **H61 não foi refutada.** $\bar F_e(d)$ (SYK$_4$, $\tau=10$, $N=16$; Bell; com $R_e$) e ajuste de $\ln(1-\bar F_e)$ contra $d$:
+
+| $(k,n_B)$ | $\bar F_e(d=1,2,\dots)$ | $b$ (inclinação) | $d$ em $1-F_e=0{,}01$ |
+|---|---|---|---|
+| $(1,6)$ | 0,7668; 0,9521; 0,9884; 0,9973; 0,9993 | **1,449** | 3,13 |
+| $(1,7)$ | 0,7673; 0,9519; 0,9885; 0,9971 | **1,457** | 3,12 |
+| $(2,5)$ | 0,2400; 0,7326; 0,9400; 0,9854; 0,9964; 0,9993 | **1,408** | 4,22 |
+| $(2,6)$ | 0,2401; 0,7325; 0,9406; 0,9855; 0,9964 | **1,361** | 4,29 |
+
+* (a) **Confirmada:** $b\in\{1{,}449;\,1{,}457;\,1{,}408;\,1{,}361\}\subset[1{,}236;\,1{,}536]$ ($\ln4=1{,}386$).
+* (b) **Confirmada:** de $(1,6)$ a $(2,6)$, o cruzamento em $1-F_e=0{,}01$ sobe $4{,}29-3{,}13=1{,}16\in[0{,}5;\,1{,}5]$.
+* **Observações exploratórias.** (i) **Independência de $n_B$:** $(1,6)$ e $(1,7)$ coincidem a $\le4\times10^{-4}$ em todos os $d$ (idem $(2,5)$ e $(2,6)$): $F_e$ depende de $(k,d)$ e **não** do tamanho do buraco antigo. (ii) $b$ fica um pouco acima de $\ln4$ para $k=1$ ($1{,}45$ contra $1{,}39$), consistente com correção de ordem superior em $d$ pequeno (o ajuste inclui $d=1$); **não** testei se é assintótico. (iii) O deslocamento $\approx+1$ por logical qubit é compatível com $1-F_e\sim4^{k-d}$, que é o **argumento heurístico** de acima; **não** é prova.
+
+**O que NÃO foi provado.** (a) $k\le2$, $n\le8$, uma só $\tau$; só SYK$_4$ com $N=14$–$16$ Majoranas; Bell perfeito; Petz com $\sigma=\mathbb 1/l$. (b) A lei $1-F_e\sim c\,4^{k-d}$ é ajuste a 3–5 pontos por configuração, com inclinação em faixa pré-registrada $\pm0{,}15$, **não** uma estimativa com erro; sem barra de erro no $b$ (propaguei só a média, sem bootstrap). (c) Não há argumento analítico, só a heurística $O(l^2/\lvert D\rvert^2)$ (Page/Haar). (d) Nada em Lean.
+
 ## 8. Ligação entre as camadas
 
 ```text
@@ -2072,6 +2095,7 @@ e $\Lambda_b\le F_a$ (H20, §7.30) é, neste modelo, **Cauchy–Schwarz**. A igu
 | H17-PHYS | forma física $V=(\mathbb 1_{R_e}\otimes W)(\lvert\Phi\rangle\otimes\lvert m\rangle)$: $F_e=1/\lvert S\rvert$ para $W$ Clifford em $(B,m)$ | `idKron_isCl`, `entFid_hp_physical` | `Codes/HPPhysical.lean` | `THEOREM` (§6.31) |
 | H17-TP | Petz completado a canal TP tem $F_e=1/\lvert S\rvert$ exato | `tpPetz_tp`, `entFid_tpPetz` | `Codes/StabilizerPetzTP.lean` | `THEOREM` condicional a `StabIso` (§6.32) |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
+| H61 | lei de escala $1-F_e\sim4^{k-d}$ (SYK $n=7,8$): $b=1{,}36$–$1{,}46$, deslocamento por $k$ $=1{,}16$ (§7.61) | — | `experiments/bh_sim/bh_scale.py` | não refutada |
 | H60 | valor da radiação antiga: sem $R_e$ em $d=2$ $F_e=0{,}27$ contra $0{,}95$ com; ordem em $\theta$ confirmada (§7.60) | — | `experiments/bh_sim/bh_sim.py` | não refutada |
 | H57–H59 | evaporação passo a passo: H58 (τ=2) refutada e H57 trivial; H59 (τ=10): passo a passo = Haar a $\le0{,}003$; $1-F_e\sim4^{-d}$ (§7.59) | — | `experiments/bh_sim/bh_sim.py`, `bh_run.py` | H59(i) não refutada; (ii) inconclusiva em $n_B=3$ |
 | H55–H56 | simulador fase 2: $F_e\le B$ em SYK$_4$ ($N=10$ Majoranas; 360 casos, $1{,}4\times10^{-15}$); $F_e(t\!=\!50)$ = Haar a $\le0{,}006$ (§7.58) | — | `experiments/bh_sim/bh_sim.py` | não refutadas |
