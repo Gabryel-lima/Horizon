@@ -1516,7 +1516,7 @@ Em Clifford exato $F_a\in\{0,1\}$ ($F_a=0\iff a\in S$) e $B(V)=\lvert S^\perp\rv
 
 > **H52.** $F_e(\text{Petz})\le B(V)$ (H51, §7.56) em todos os circuitos locais com $T$. *Refutação:* $F_e-B>10^{-9}$ em qualquer caso.
 > **H53.** A folga $B-F_e$ cresce com $\tau$: mediana em $\tau=0$ é $<10^{-9}$ (Clifford satura) e mediana em $\tau=16$ é $>0{,}05$. *Refutação:* qualquer uma das duas falha.
-> **H54 (validação do simulador, não é física nova).** Brickwork de portas de 2 qubits Haar com profundidade $\ge2n$, $n=8$: a entropia média de von Neumann dos primeiros $t$ qubits de $U|0\rangle$ fica a $\le0{,}1$ bit do valor de Page $S_{\rm Page}(t)=\tfrac1{\ln2}\big(\sum_{j=2^{\,n-t}+1}^{2^{\,t}}\tfrac1j-\tfrac{2^t-1}{2^{\,n-t+1}}\big)$ ($t\le n/2$; simetria $t\leftrightarrow n-t$), para todo $t$. *Refutação:* desvio $>0{,}1$ bit em algum $t$ com $N=20$ amostras.
+> **H54 (validação do simulador, não é física nova).** Brickwork de portas de 2 qubits Haar com profundidade $\ge2n$, $n=8$: a entropia média de von Neumann dos primeiros $t$ qubits de $U|0\rangle$ fica a $\le0{,}1$ bit do valor de Page $S_{\rm Page}(t)=\tfrac1{\ln2}\big(\sum_{j=2^{\,n-t}+1}^{2^{\,n}}\tfrac1j-\tfrac{2^t-1}{2^{\,n-t+1}}\big)$ ($t\le n/2$; simetria $t\leftrightarrow n-t$), para todo $t$. *Refutação:* desvio $>0{,}1$ bit em algum $t$ com $N=20$ amostras.
 
 **Protocolo (fixado antes de rodar).** $(k,n_B,d)\in\{(1,4,2),(2,3,2)\}$; circuito: 8 camadas, cada uma com $H$/$S$ aleatórios por qubit e CNOT em brickwork; $\tau\in\{0,1,2,4,8,16\}$ portas $T$ em posições (camada, qubit) uniformes; 10 sementes por $(\text{caso},\tau)$ (semente base 5201). Mede-se $F_e$ do Petz $(\sigma=\mathbb 1/l)$ e $B(V)$.
 
