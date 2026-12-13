@@ -1133,6 +1133,52 @@ Para $O$ Pauli, $U^\dagger OU$ é um Pauli (a menos de fase) $Q_L\otimes Q_B$, e
 
 **Limitações.** Portas **todos-com-todos** (sem localidade): o tempo de scrambling de dinâmica local seria $\propto n$ ou pior, não $n\ln n$. Só estabilizadores; $\varepsilon_1\in\{0,1\}$ **não** vale para $U$ de Haar (§7.22). Vazamento em Pauli não prova nada sobre decodificação eficiente. A dedução §7.24.1 não está em Lean.
 
+### 7.25 Decodificação explícita (Petz) em Hayden–Preskill: classificação exata em Clifford e lei $2^{2d-k}$ em Haar (`hp_petz_infidelity`, hipóteses H12–H14)
+
+`MODEL`. Mede-se agora o erro de **decodificação**, não só a cegueira: $1-F_e(\mathcal R_{\rm Petz}\circ\mathcal N)$ com entrada maximamente emaranhada (`entanglement_fidelity` com `petz_kraus`, §6). $k=1$; código do §7.22.
+
+**7.25.1 Classificação exata em Clifford.** Seja $m=\dim_{\mathbb F_2}$ do subgrupo de Paulis lógicos cuja imagem tem suporte só em $Z$ (`leak_dim`; $m\in\{0,1,2\}$, $2^m-1\in\{0,1,3\}$ Paulis vazando).
+
+> **Fórmula (verificada numericamente, derivação só como esboço).** $1-F_e(\mathcal R_{\rm Petz}\circ\mathcal N)=1-2^{-m}$, isto é, $\{0,\ \tfrac12,\ \tfrac34\}$.
+
+*Esboço da razão.* $m=0$: código cego, Petz recupera exatamente (Teorema 1). $m=1$: $E$ lê um Pauli lógico $P$ inteiro, então o canal efetivo apaga a coerência entre autoestados de $P$ (desfasamento completo), de fidelidade de emaranhamento $\tfrac12$. $m=2$: os três Paulis vazam, a informação clássica e quântica vai toda para $E$, $F_e=\tfrac14=1/\lvert L\rvert^2$. **Não demonstrado** que o Petz atinge exatamente estes valores sem outras correções; a evidência é numérica: **$180/180$** circuitos ($n=4$, $d=1,2,3$, profundidade 200, 60 por $d$) satisfazem $\lvert(1-F_e)-(1-2^{-m})\rvert<10^{-8}$. Ocorrências: $m=0,1,2$ = $(131,44,5)$ (todos os $d$ somados).
+
+**Probabilidades exatas ($k=1$, $U$ uniforme; enumeração em $\mathbb F_2^{2n}$, `uniform_leak_dim_probs_exact`).**
+
+| $n$ | $d$ | $P(m=0)$ | $P(m=1)$ | $P(m=2)$ | erro médio $\tfrac12P_1+\tfrac34P_2$ |
+|---|---|---|---|---|---|
+| 4 | 1 | $0{,}3824$ | $0{,}5559$ | $0{,}0618$ | $0{,}324$ |
+| 4 | 2 | $0{,}8309$ | $0{,}1654$ | $0{,}0037$ | $0{,}0855$ |
+| 4 | 3 | $0{,}9651$ | $0{,}0347$ | $0{,}0002$ | $0{,}0175$ |
+| 5 | 2 | $0{,}8229$ | $0{,}1732$ | $0{,}0038$ | $0{,}0895$ |
+
+Circuito profundo ($n=4$, $d=2$, 220 portas, $S=2000$): $(0{,}8405;\ 0{,}1545;\ 0{,}0050)$ contra o exato $(0{,}8309;\ 0{,}1654;\ 0{,}0037)$, todos a $\le1{,}4\sigma$.
+
+**7.25.2 Haar.** Três hipóteses, **uma delas refutada**:
+
+- **H12** (critério prévio): a cegueira HS cai $\propto\lvert R\rvert^{-1/2}=2^{-(d+n_B)/2}$ com $n_B$; razão entre $n_B$ consecutivos em $[0{,}55;0{,}9]$. **Confirmada** (todas as razões entre $0{,}61$ e $0{,}68$; assintótico previsto $0{,}71$, e os dados se aproximam por baixo).
+- **H13** (critério prévio): a infidelidade de Petz cai $\propto1/\lvert R\rvert$, razão por $n_B$ em $[0{,}3;0{,}7]$. **REFUTADA.** Razão observada $\approx1{,}0$ (a infidelidade **não cai** com $n_B$).
+- **H14** (**formulada depois** de ver o resultado de H13; por isso testada em semente nova): a infidelidade de Petz depende de $d$ e **não** de $n_B$ (para $n_B\ge3$): $\lvert\text{razão}(n_B{=}4/n_B{=}3)-1\rvert<0{,}25$. **Não refutada.**
+
+*Por quê (explicação, não provada).* Page/Petz recuperam quando $\lvert R\rvert\gg\lvert E\rvert\lvert L\rvert$. Aqui $\lvert R\rvert=2^{d+n_B}$ e $\lvert E\rvert=2^{k+n_B-d}$, logo $\dfrac{\lvert R\rvert}{\lvert E\rvert\lvert L\rvert}=\dfrac{2^{d+n_B}}{2^{k+n_B-d}\cdot2^k}=2^{2d-2k}$ — **não depende de $n_B$**. Como $\varepsilon_{\rm HS}\sim\lvert R\rvert^{-1/2}$ cai mas $\lvert E\rvert$ cresce, o fator HS→traço (§7.16) é **consistente com** uma compensação: **os dados são compatíveis com o erro de decodificação seguindo $\lvert R\rvert/(\lvert E\rvert\lvert L\rvert)$, e não $\lvert R\rvert$** (não derivado). Isto é a observação central: $\varepsilon_{\rm HS}$ pequeno (que decai com $n_B$) enganaria sobre a recuperação.
+
+| $d$ | $n_B$ | $\varepsilon_{\rm HS}$ | $1-F_e$ | $N$ |
+|---|---|---|---|---|
+| 1 | 2 | $0{,}415\pm0{,}037$ | $0{,}209\pm0{,}033$ | 30 |
+| 1 | 3 | $0{,}276\pm0{,}016$ | $0{,}232\pm0{,}020$ | 30 |
+| 1 | 4 | $0{,}186\pm0{,}005$ | $0{,}235\pm0{,}009$ | 30 |
+| 2 | 2 | $0{,}324\pm0{,}075$ | $0{,}037\pm0{,}016$ | 30 |
+| 2 | 3 | $0{,}212\pm0{,}023$ | $0{,}046\pm0{,}008$ | 30 |
+| 2 | 4 | $0{,}140\pm0{,}009$ | $0{,}049\pm0{,}004$ | 30 |
+| 3 | 3 | $0{,}166\pm0{,}039$ | $0{,}0098\pm0{,}0042$ | 30 |
+| 3 | 4 | $0{,}108\pm0{,}014$ | $0{,}0111\pm0{,}0023$ | 30 |
+
+Semente $4242+d$, média ± desvio-padrão amostral ($\mathrm{ddof}=1$). Razões $n_B=4/3$ da infidelidade: $1{,}015$; $1{,}067$; $1{,}129$. Rodada exploratória anterior (sementes distintas, $N=10$) incluiu $n_B=5$: $d=1$: $0{,}234\pm0{,}004$; $d=2$: $0{,}048\pm0{,}002$ — mesma saturação. Dependência em $d$ ($n_B=4$): $0{,}235;\ 0{,}049;\ 0{,}011$, razões $\approx4{,}8$ e $4{,}4$, compatível com $\approx4^{-d}$.
+
+**7.25.3 Haar contra Clifford.** Em $d=2$ e $n_B$ grande: Haar $1-F_e\approx0{,}048$; Clifford médio $\approx0{,}086$–$0{,}090$ (tabela). Em $d=1$: Haar $\approx0{,}234$, Clifford $\approx0{,}32$. A **média** do erro de decodificação é menor em Haar (fator $\approx1{,}4$–$1{,}9$ aqui), mas a **distribuição** é diferente: Haar sempre erra um pouco, Clifford ou erra $\tfrac12$ ou $\tfrac34$, ou decodifica perfeitamente ($83\%$ em $d=2$). A ordem entre "melhor" e "pior" depende de a figura de mérito ser a média ou o pior caso (resposta aberta ao fim do §7.22).
+
+**Limitações.** $k=1$; $n\le 7$ qubits ($n_B\le5$ só em rodada exploratória); a fórmula $1-2^{-m}$ não foi derivada rigorosamente nem verificada para $k\ge2$ (onde o subgrupo vazando pode ser não abeliano e a fórmula geral é outra); Petz não é necessariamente o decodificador ótimo fora do caso exato; sem Lean.
+
 ---
 
 ## 8. Ligação entre as camadas
@@ -1173,7 +1219,7 @@ Petz P4 (Lean)             ──►  petz_kraus: F_e = 1 em código cego (testa
 | DT1–DT2 | recuperação aproximada em **norma de traço** pelo dual reescalado, com fator $\sqrt{\lvert L\rvert}$; caso exato | `dual_recovery_trace`, `dual_recovery_trace_exact` | `Quantum/ApproxRecoveryTrace.lean` | `THEOREM` |
 | CP1–CP2 | completamento CPTP do dual escalado (Kraus explícita) e recuperação aproximada **por canal** em norma de traço, condicional em $\mathbb 1-cQ\succeq0$ | `exists_cptp_completion`, `approx_recovery_cptp_trace` | `Quantum/ApproxRecoveryCPTP.lean` | `THEOREM` (condicional) |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
-| N1–N9 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits, escala $\varepsilon_{\rm HS}\sim|R|^{-1/2}$ (Haar, §7.7), dependência em $|E|,|L|$ (§7.8), Petz vs. dual (§7.9), $\delta/\varepsilon^2$ vs. $|L|$ (§7.10), $\varepsilon'/\varepsilon$ num passo de emissão (§7.11), norma do canal de emissão em traço nulo (§7.12), Haar vs. pior caso (§7.13), saturação de $\sqrt{\lvert R'\rvert}$ (§7.14), código explícito saturante (§7.15), cegueira em norma de traço (§7.16), conferência da cota em traço do dual (§7.17), completamento CPTP e teste de $\mathcal N(\mathbb 1)\le\tau\mathbb 1$ (§7.18), escala de $\varepsilon_1$ em Haar com $\lvert E\rvert$ crescente (§7.19), $\delta/\varepsilon^2$ com $\lvert E\rvert,\lvert L\rvert$ maiores (§7.20), norma em traço nulo para $\lvert E\rvert=7,8,9$ (§7.21), Hayden–Preskill como código, Haar contra Clifford em traço (§7.22), profundidade do circuito Clifford (§7.23), HP com estabilizadores: contagem exata, independência de $n_B$, scrambling (§7.24) | — | `experiments/…` | `MODEL` / numérico |
+| N1–N9 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits, escala $\varepsilon_{\rm HS}\sim|R|^{-1/2}$ (Haar, §7.7), dependência em $|E|,|L|$ (§7.8), Petz vs. dual (§7.9), $\delta/\varepsilon^2$ vs. $|L|$ (§7.10), $\varepsilon'/\varepsilon$ num passo de emissão (§7.11), norma do canal de emissão em traço nulo (§7.12), Haar vs. pior caso (§7.13), saturação de $\sqrt{\lvert R'\rvert}$ (§7.14), código explícito saturante (§7.15), cegueira em norma de traço (§7.16), conferência da cota em traço do dual (§7.17), completamento CPTP e teste de $\mathcal N(\mathbb 1)\le\tau\mathbb 1$ (§7.18), escala de $\varepsilon_1$ em Haar com $\lvert E\rvert$ crescente (§7.19), $\delta/\varepsilon^2$ com $\lvert E\rvert,\lvert L\rvert$ maiores (§7.20), norma em traço nulo para $\lvert E\rvert=7,8,9$ (§7.21), Hayden–Preskill como código, Haar contra Clifford em traço (§7.22), profundidade do circuito Clifford (§7.23), HP com estabilizadores: contagem exata, independência de $n_B$, scrambling (§7.24), decodificação explícita de Petz em HP (§7.25) | — | `experiments/…` | `MODEL` / numérico |
 
 **Como verificar tudo.**
 

@@ -23,6 +23,9 @@ Este documento prepara a etapa de **validação com dados**: separa o que já é
 | H9 | HP Clifford, $k=1,d=2$: vazamento profundo = contagem exata uniforme ($n=4$) e em $[0{,}16;0{,}20]$ para $n_B\in[3,48]$ | numérico (tableau $\mathbb F_2$), §7.24 | `h_stab_independence` | $>3\sigma$ da contagem exata ou tendência em $n_B$ |
 | H10 | $t^*(n)$ com inclinação em $[0{,}8;1{,}5]$ | numérico, portas todos-com-todos | `h_scrambling_slope` | inclinação fora |
 | H11 | patamar $\le(4^k-1)4^{-d}$ (cota da união) para $k=1,2,3$ | numérico | `h_union_bound` | patamar $>$ cota $+3\sigma$ |
+| H12 | HP Haar: $\varepsilon_{\rm HS}\propto2^{-n_B/2}$ (razão por $n_B$ em $[0{,}55;0{,}9]$) | numérico (§7.25) | `h_haar_nb` | razão fora |
+| H13 | HP Haar: $1-F_e\propto1/\lvert R\rvert$ | **REFUTADA** (razão $\approx1{,}0$) | — | — |
+| H14 | HP Haar: $1-F_e$ depende de $d$, não de $n_B$ ($n_B\ge3$, razão em $\pm25\%$); **formulada depois de H13**, testada em semente nova | numérico (§7.25) | `h_haar_nb` | razão fora de $\pm25\%$ |
 | H4 | cegueira em HS pequena **não** implica cegueira em traço | demonstrado por **contraexemplo** (cálculo no papel + §7.15–7.16) | `h_trace_vs_hs` | (contraexemplo; é um fato) |
 
 ## 2. O que ainda precisa de dados (ordem de prioridade)
@@ -30,7 +33,7 @@ Este documento prepara a etapa de **validação com dados**: separa o que já é
 1. **Escala de $\varepsilon_1$ (traço) em Haar com $\lvert E\rvert$ grande** (§7.16 só tem $\lvert E\rvert=2$): testa a condição de Page $\lvert R\rvert\gg\lvert E\rvert\lvert L\rvert$ em norma de traço. *Falsifica H1 como critério de recuperação se $\varepsilon_1$ não cai como $\varepsilon_{\rm HS}$.*
 2. **H2 com $\lvert E\rvert>2$ e $\lvert L\rvert>4$**, $N\ge30$ (hoje $N=8$, barras 30–110%).
 3. **H3 para $\lvert E\rvert=7,8$** e $\lvert R'\rvert\ne\lvert E'\rvert$ com mais reinícios.
-4. ~~Dados de circuito (Hayden–Preskill Clifford vs Haar)~~ — feito para $k=1,n_B=3$ (H7, §7.22). Profundidade finita em $n=4$: H8 (§7.23). Feito: tableau $\mathbb F_2$ até $n=65$, $k\le3$ (H9–H11, §7.24). Pendente: HP com $U$ de Haar em $n>4$ (custo $4^n$), erro de decodificação explícito.
+4. ~~Dados de circuito (Hayden–Preskill Clifford vs Haar)~~ — feito para $k=1,n_B=3$ (H7, §7.22). Profundidade finita em $n=4$: H8 (§7.23). Feito: tableau $\mathbb F_2$ até $n=65$, $k\le3$ (H9–H11, §7.24). Feito: HP Haar até $n=6$ e erro de decodificação por Petz (H12–H14, §7.25). Pendente: $k\ge2$ na fórmula $1-2^{-m}$, $n_B>5$ em Haar (custo), derivação da fórmula de decodificação explícito.
 5. **Dados externos/reais** (quando houver): simuladores ruidosos ou hardware (M8 do plano) — o roteiro acima é o ponto de entrada; trocar `haar_isometry` pelo canal medido.
 
 ## 3. Itens teóricos ainda abertos (não são validáveis com dados)
