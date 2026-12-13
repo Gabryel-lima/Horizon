@@ -12,9 +12,11 @@ Este documento prepara a etapa de **validação com dados**: separa o que já é
 | T2 | $\lVert\tau^{-1}\mathcal N^\dagger\mathcal N(\rho)-\rho\rVert_1\le\tau^{-1}\sqrt{\lvert L\rvert}(2\varepsilon\lVert\omega\rVert_F+\lvert L\rvert^2\varepsilon^2)\lVert\rho\rVert_F$ | **teorema** (`dual_recovery_trace`, §6.17) | `t_dual_trace` | idem |
 | T3 | $\varepsilon'\le\min(\lvert E\rvert,\sqrt{\lvert R'\rvert})\,\varepsilon$ por passo de emissão | **teorema** (`approxBlind_step`, `approxBlind_step_sqrt`, §6.15) | `t_step` | idem |
 | T4 | $\lVert A\rVert_1\le\sqrt n\lVert A\rVert_F$ | **teorema** (`traceNorm_le_sqrt_card_mul_hsNorm`, §6.16) | `t_tn4` | idem |
+| T5 | recuperação por **canal CPTP** em traço, condicional em $\mathbb 1-cQ\succeq0$ (com $c=1/\lambda_{\max}(Q)$ a hipótese vale sempre) | **teorema** (`approx_recovery_cptp_trace`, §6.18) | `t_cptp` | erro/cota $>1$ ⇒ bug |
 | H1 | $\varepsilon_{\rm HS}(\text{Haar})\approx1{,}2\lvert R\rvert^{-1/2}$ ($\lvert L\rvert=2$) | observação numérica (§7.7) | `h_scaling` | inclinação $\ne-0{,}5$ com N grande |
 | H2 | $\delta/\varepsilon^2=O(1)$ (termo linear de DR6 é de 2ª ordem) | **conjectura**, sem prova (§6.14, §7.10) | `h_delta` | $\delta/\varepsilon^2$ crescendo com $\lvert R\rvert$ ou $\lvert L\rvert$ |
 | H3 | $\sup_U\lVert\Phi_U\rvert_{\rm tl}\rVert=\sqrt{\lfloor\lvert E\rvert^2/2\rfloor/\lvert E\rvert}$ | **conjectura** ajustada a $\lvert E\rvert\le6$ (§7.12) | `h_traceless` | $\lvert E\rvert\ge7$ fora da fórmula |
+| H5 | $c=\tau^{-1}$ **não** é admissível em Haar: $\lambda_{\max}(\mathcal N(\mathbb 1))>\tau$ (resultado negativo, §7.18) | observação numérica | `h_cptp_hyp` | $\lambda_{\max}/\tau\le1$ em Haar com $\lvert R\rvert$ grande |
 | H4 | cegueira em HS pequena **não** implica cegueira em traço | demonstrado por **contraexemplo** (cálculo no papel + §7.15–7.16) | `h_trace_vs_hs` | (contraexemplo; é um fato) |
 
 ## 2. O que ainda precisa de dados (ordem de prioridade)
@@ -27,7 +29,7 @@ Este documento prepara a etapa de **validação com dados**: separa o que já é
 
 ## 3. Itens teóricos ainda abertos (não são validáveis com dados)
 
-* Cota $O(\sqrt\varepsilon)$ em norma de traço por **canal CPTP** (Uhlmann/KSW): falta fidelidade/Uhlmann no Mathlib. A rota que o projeto segue é a de Petz + conversão por $\sqrt d$; o recuperador dual dá garantia só para um mapa CP não-TP.
+* Cota $O(\sqrt\varepsilon)$ em norma de traço por **canal CPTP** (Uhlmann/KSW): falta fidelidade/Uhlmann no Mathlib. Hoje há (i) o dual CP em traço (§6.17) e (ii) um **canal CPTP condicional** com taxa lenta (§6.18, completamento do dual). Nenhum dos dois é $O(\sqrt\varepsilon)$; Petz aproximado (gap espectral) seria o caminho com boa taxa.
 * (Definitude de `traceNorm` já provada: é norma.) Faltam: $\lVert A\rVert_1=\sum\sigma_i$, $\lVert A\rVert_F\le\lVert A\rVert_1$, Hölder, caso retangular.
 * Petz aproximado (gap espectral), propagação em vários passos sem crescimento geométrico, extensão a subálgebras/dependência de estado.
 * Nada aqui afirma que um buraco negro real seja uma isometria de Haar nem que o decodificador seja eficiente.

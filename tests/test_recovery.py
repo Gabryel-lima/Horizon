@@ -392,3 +392,16 @@ def test_validation_script_theorem_checks_pass(capsys, monkeypatch):
     import run_validation as rv
     monkeypatch.setattr(sys, "argv", ["run_validation.py", "--N", "2"])
     assert rv.main() == 0
+
+
+def test_cptp_completion_bound_and_hypothesis():
+    rng = np.random.default_rng(4)
+    for e, r in [(2, 32), (3, 32)]:
+        for _ in range(3):
+            V = rc.haar_isometry(2, r, e, rng)
+            d = rc.cptp_completion_check(V, r, e, 15, 0)
+            assert d["ok"] and d["erro"] <= d["cota"] + 1e-9
+            assert d["lam_over_tau"] > 1.0   # c = 1/τ NÃO é admissível em Haar (resultado negativo)
+    Vr, r, e = rc.split_qubits(rc.five_qubit_code(), 5, (4,))
+    d = rc.cptp_completion_check(Vr, r, e, 5, 0)
+    assert d["erro"] < 1e-9 and abs(d["lam_over_tau"] - 1) < 1e-9

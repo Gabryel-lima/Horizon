@@ -574,6 +574,55 @@ def dual_trace_check(V: np.ndarray, r: int, e: int, n_states: int, seed: int):
     return worst, float(bound), eps, tau
 
 
+def cptp_completion_check(V: np.ndarray, r: int, e: int, n_states: int, seed: int, c: float | None = None):
+    """Espelho de `approx_recovery_cptp_trace` (Lean, §6.18). Com Q = Σ K_a K_a†, τ = ‖ω‖_F²,
+    ω = 𝒩ᶜ(1/l) e `c` (padrão: 1/λ_max(Q), o maior c com Δ = 1 − cQ ⪰ 0), constrói
+    ℛ(Y) = c 𝒩†(Y) + Tr(ΔY)|u><u| (CPTP). Devolve um dict com
+    `lam_over_tau` = λ_max(Q)/τ (a hipótese de c = τ⁻¹ vale sse ≤ 1), `c_tau` = cτ,
+    `erro` = max_ρ ‖ℛ(𝒩ρ) − ρ‖₁ sobre `n_states` estados puros (cota inferior do pior caso),
+    `cota` = (1+√l)·√l·(c(2ε‖ω‖_F + l²ε²) + |cτ − 1|) (com ‖ρ‖_F = 1) e `ok` (Δ ⪰ 0)."""
+    l = V.shape[1]
+    ks = kraus_ops(V, r, e)
+    omega = complementary(V, r, e, np.eye(l) / l)
+    tau = float(np.linalg.norm(omega) ** 2)
+    eps = hs_defect_norms(V, r, e)[1]
+    Q = sum(K @ K.conj().T for K in ks)
+    lam = float(np.linalg.eigvalsh(Q).max())
+    if c is None:
+        c = 1.0 / lam
+    Delta = np.eye(r) - c * Q
+    ok = bool(np.linalg.eigvalsh(Delta).min() >= -1e-12)
+    u = np.zeros(l, dtype=complex); u[0] = 1
+    P = np.outer(u, u.conj())
+    rng = np.random.default_rng(seed)
+    worst = 0.0
+    for _ in range(n_states):
+        v = rng.normal(size=l) + 1j * rng.normal(size=l); v /= np.linalg.norm(v)
+        rho = np.outer(v, v.conj())
+        Y = sum(K @ rho @ K.conj().T for K in ks)
+        out = c * sum(K.conj().T @ Y @ K for K in ks) + np.trace(Delta @ Y) * P
+        worst = max(worst, trace_norm(out - rho))
+    bound = (1 + np.sqrt(l)) * np.sqrt(l) * (c * (2 * eps * np.linalg.norm(omega) + l**2 * eps**2) + abs(c * tau - 1))
+    return {"lam_over_tau": lam / tau, "c_tau": c * tau, "erro": worst, "cota": float(bound), "ok": ok}
+
+
+def cptp_completion_table(es, rs, N: int, n_states: int, seed: int):
+    """Tabela da §7.18: um único `default_rng(seed)` compartilhado, percorrendo `es` e depois `rs`
+    (ordem do laço). {(e, r): (λmax/τ média, cτ média, erro média, erro dp ddof=1, cota média)} com |L| = 2."""
+    rng = np.random.default_rng(seed)
+    out = {}
+    for e in es:
+        for r in rs:
+            L, CT, W, B = [], [], [], []
+            for _ in range(N):
+                V = haar_isometry(2, r, e, rng)
+                d = cptp_completion_check(V, r, e, n_states, 1)
+                L.append(d["lam_over_tau"]); CT.append(d["c_tau"]); W.append(d["erro"]); B.append(d["cota"])
+            out[(e, r)] = (float(np.mean(L)), float(np.mean(CT)), float(np.mean(W)),
+                           float(np.std(W, ddof=1)), float(np.mean(B)))
+    return out
+
+
 def dual_recovery_table(l: int, es, rs, N: int, seed: int):
     """Tabela da §6.14: {(e, r): (erro_med, erro_dp, cota_med, cota_dp, razão_mín, cota2_med, cota2_dp, razão2_mín)}
     (ddof=1); cota = DR4 (|E|²ε²), cota2 = refinada DR5 (|L|²ε²)."""

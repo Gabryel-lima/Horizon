@@ -43,6 +43,28 @@ def t_dual_trace(N: int) -> tuple[bool, str]:
     return worst <= 1 + 1e-9, f"max(erro/cota)={worst:.3f}"
 
 
+def t_cptp(N: int) -> tuple[bool, str]:
+    rng = np.random.default_rng(SEED)
+    worst = 0.0
+    for e, r in [(2, 32), (3, 64), (4, 64)]:
+        for _ in range(N):
+            V = rc.haar_isometry(2, r, e, rng)
+            d = rc.cptp_completion_check(V, r, e, 20, 1)
+            assert d["ok"]
+            worst = max(worst, d["erro"] / d["cota"])
+    return worst <= 1 + 1e-9, f"max(erro/cota)={worst:.3f}"
+
+
+def h_cptp_hyp(N: int) -> tuple[bool, str]:
+    rng = np.random.default_rng(SEED)
+    vals = []
+    for _ in range(N):
+        V = rc.haar_isometry(2, 64, 2, rng)
+        vals.append(rc.cptp_completion_check(V, 64, 2, 1, 1)["lam_over_tau"])
+    m = float(np.mean(vals))
+    return m > 1.0, f"λ_max(Q)/τ médio={m:.3f} (>1: c=τ⁻¹ NÃO é admissível em Haar)"
+
+
 def t_step(N: int) -> tuple[bool, str]:
     rng = np.random.default_rng(SEED)
     worst = 0.0
@@ -102,11 +124,13 @@ CHECKS = [
     ("T", "dual_recovery_approx (HS)", t_dual_hs),
     ("T", "dual_recovery_trace (traço)", t_dual_trace),
     ("T", "approxBlind_step (min(|E|,√|R'|))", t_step),
+    ("T", "approx_recovery_cptp_trace (canal CPTP, c=1/λmax)", t_cptp),
     ("T", "traceNorm ≤ √n·‖·‖_F (TN4)", t_tn4),
     ("H", "ε_HS(Haar) ~ |R|^{-1/2}", h_scaling),
     ("H", "δ/ε² < 0,5 (termo linear de DR6)", h_delta),
     ("H", "norma em traço nulo = √(⌊e²/2⌋/e)", h_traceless),
     ("H", "HS engana: ε_HS→0 mas ε₁≥1", h_trace_vs_hs),
+    ("H", "c=τ⁻¹ inadmissível em Haar (λmax(Q)>τ)", h_cptp_hyp),
 ]
 
 

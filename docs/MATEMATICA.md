@@ -663,6 +663,24 @@ Caso exato (`dual_recovery_trace_exact`): $\varepsilon=0\Rightarrow$ erro em tra
 
 **O que NÃO é (leia antes de citar).** (i) Não é a cota $O(\sqrt\varepsilon)$ de Uhlmann/KSW: aqui $\varepsilon$ é a cegueira **em HS** e a constante é $\sim\lvert L\rvert^{5/2}/\tau$ (a conversão em traço do **complemento** — onde mora $\sqrt{\lvert E\rvert}$ — não foi feita: o erro do dual não passa por $\lVert\cdot\rVert_1$ do complemento); (ii) o recuperador $\tau^{-1}\mathcal N^\dagger$ é CP mas **não** TP em geral (DR7), então **não** é um canal; (iii) a cota é frouxa por $8$–$29\times$ nos dados (§7.17); (iv) vale com $\varepsilon$ medido em HS, e a §7.16 mostra que $\varepsilon_{\rm HS}$ pequeno **não** garante cegueira em traço do complemento — a cota acima é correta, mas só útil quando $\varepsilon_{\rm HS}$ é pequeno **em relação a $\lvert L\rvert^{-5/2}$**.
 
+### 6.18 Recuperação aproximada por canal CPTP em traço — `Horizon/Quantum/ApproxRecoveryCPTP.lean`
+
+**Construção (`exists_cptp_completion`).** Seja $Q=\mathcal N(\mathbb 1_L)=\sum_aK_aK_a^\dagger$ e $c\ge0$ com $\Delta=\mathbb 1-cQ\succeq0$. Como $\Delta=B^\dagger B$ (teorema espectral), a família de Kraus $M_a=\sqrt c\,K_a^\dagger$ ($a\in E$) e $M'_k=\lvert u\rangle\!\langle B_k\rvert$ ($k\in R$, $B_k$ = $k$-ésima linha de $B$, $u$ unitário) satisfaz $\sum M^\dagger M=cQ+B^\dagger B=\mathbb 1$ (**TP**) e
+$$\mathcal R(Y)=c\,\mathcal N^\dagger(Y)+\operatorname{Tr}(\Delta Y)\,\lvert u\rangle\!\langle u\rvert .$$
+É o dual escalado, **completado** com um ramo "falha" que repõe o traço e prepara o estado fixo $u$.
+
+**Enunciado (`approx_recovery_cptp_trace`).** Se `ApproxKL V ω ε`, $V^\dagger V=\mathbb 1$, $c\ge0$ e $\mathbb 1-cQ\succeq0$, existe $\mathcal R$ **CPTP** com
+$$\lVert\mathcal R(\mathcal N(\rho))-\rho\rVert_1\le(1+\sqrt{\lvert L\rvert})\sqrt{\lvert L\rvert}\Big(c\,(2\varepsilon\lVert\omega\rVert_F+\lvert L\rvert^2\varepsilon^2)+\lvert c\tau-1\rvert\Big)\lVert\rho\rVert_F,\quad\tau=\lVert\omega\rVert_F^2.$$
+
+**Prova.** (1) $\mathcal R(\mathcal N(\rho))-\rho=X+t\,\lvert u\rangle\!\langle u\rvert$ com $X=c\mathcal N^\dagger\mathcal N(\rho)-\rho$, $t=\operatorname{Tr}(\Delta\mathcal N(\rho))$. (2) $\mathcal R\circ\mathcal N$ preserva traço ($V^\dagger V=\mathbb 1$ e $\sum M^\dagger M=\mathbb 1$) ⇒ $t=-\operatorname{Tr}X$, logo $\lvert t\rvert\le\lVert X\rVert_1$ (TN1 com $W=\mathbb 1$). (3) $\lVert\lvert u\rangle\!\langle u\rvert\rVert_1\le\sqrt{\lvert L\rvert}$ (TN4). (4) $\lVert\mathcal R\mathcal N\rho-\rho\rVert_1\le(1+\sqrt{\lvert L\rvert})\lVert X\rVert_1$. (5) $X=c(\mathcal N^\dagger\mathcal N\rho-\tau\rho)+(c\tau-1)\rho$; triangular + TN4 + DR5 (§6.14).
+
+**O que é, e o que NÃO é.**
+* É a **primeira garantia de recuperação aproximada por canal CPTP em norma de traço** do projeto — mas **condicional** em $\mathbb 1-cQ\succeq0$, hipótese **não** derivada de $\varepsilon$-cegueira.
+* Para $c=\tau^{-1}$ (o dual "natural", termo $\lvert c\tau-1\rvert=0$) a hipótese é $\mathcal N(\mathbb 1_L)\le\tau\mathbb 1_R$ e **falha em Haar** (§7.18: $\lambda_{\max}(Q)/\tau\approx1{,}07$–$2{,}2$, decaindo lentamente a 1 com $\lvert R\rvert$). Com $c=1/\lambda_{\max}(Q)$ a hipótese vale sempre, mas $\lvert c\tau-1\rvert=1-\tau/\lambda_{\max}$ ($\approx0{,}06$–$0{,}13$ em $\lvert R\rvert=1024$) domina a cota.
+* **Não** é $O(\sqrt\varepsilon)$ de Uhlmann/KSW; a constante é $(1+\sqrt{\lvert L\rvert})\sqrt{\lvert L\rvert}\approx\lvert L\rvert$ vezes a de DR5, mais um termo $\lvert c\tau-1\rvert$ que **não vai a zero nem com $\varepsilon\to0$**: a cota só é informativa para $\lvert R\rvert$ muito grande (§7.18).
+* **Defeito estrutural (apontado na revisão):** a construção **não recupera nem códigos exatos** ($\varepsilon=0$), a menos que $\omega$ tenha espectro plano. No caso exato $V=U(\mathbb 1_L\otimes\lvert\psi\rangle)$, $Q=U(\mathbb 1_L\otimes\sigma)U^\dagger$ com $\operatorname{spec}\sigma=\operatorname{spec}\omega$, logo $\lambda_{\max}(Q)=\max_ip_i\ge\sum p_i^2=\tau$, com igualdade só se $\omega$ é plano no suporte. Então $c=\tau^{-1}$ é inadmissível e, com $c=1/\lambda_{\max}$, $\mathcal R\mathcal N(\rho)=c\tau\rho+(1-c\tau)\lvert u\rangle\!\langle u\rvert\ne\rho$ (exemplo conferido: $\psi=\sqrt{0{,}9}\lvert00\rangle+\sqrt{0{,}1}\lvert11\rangle$ dá $c\tau=0{,}911$ e erro em traço $0{,}17$ com $\varepsilon=0$). Ou seja, a falha de $c=\tau^{-1}$ em Haar **não** é só efeito de aproximação: a hipótese equivale, no caso exato, a $\omega$ plano ($[[5,1,3]]$ satisfaz por ter $\omega$ plano; Haar tende a isso quando $\omega\to\mathbb 1/\lvert E\rvert$). **Moral:** este completamento é um resultado fraco; o recuperador CPTP *exato* para $\omega$ geral continua sendo o de Petz (§6.8).
+* O erro real é **muito** maior que o do mapa de Petz (CPTP exato nos códigos cegos): o ramo "falha" gasta probabilidade.
+
 ---
 
 ## 7. Modelos numéricos e semiclássicos (Python)
@@ -954,6 +972,27 @@ $[[5,1,3]]$ com 1 qubit no ambiente (recuperação exata): erro $4\times10^{-16}
 
 **Limitações.** Só $\lvert L\rvert=2$; erro é cota inferior (40 estados); não testa $\lvert E\rvert$ grande nem $\omega$ não-hermitiana; sem comparação com a cota $O(\sqrt\varepsilon)$ (que não está provada).
 
+### 7.18 Conferência de `approx_recovery_cptp_trace` e teste da hipótese $\mathcal N(\mathbb 1)\le\tau\mathbb 1$ (`cptp_completion_check`)
+
+`MODEL`. $\lvert L\rvert=2$, Haar, $N=6$ realizações × 40 estados puros, semente 2026 e 1; $c=1/\lambda_{\max}(Q)$ (maior $c$ com $\Delta\succeq0$; `ok=True` em **todas** as realizações; gerada por `cptp_completion_table((2,4),(16,64,256,1024),6,40,2026)`, um único `default_rng(2026)` compartilhado). Erro $=\max_\rho\lVert\mathcal R\mathcal N(\rho)-\rho\rVert_1$ (cota inferior do pior caso); média ± desvio-padrão amostral.
+
+| $\lvert E\rvert$ | $\lvert R\rvert$ | $\lambda_{\max}(Q)/\tau$ | $c\tau$ | erro (traço) | cota provada (média; **vácua** se $>2$) |
+|---|---|---|---|---|---|
+| 2 | 16 | $1{,}50$ | $0{,}67$ | $0{,}63\pm0{,}08$ | $5{,}5$ (vácua) |
+| 2 | 64 | $1{,}30$ | $0{,}77$ | $0{,}44\pm0{,}07$ | $2{,}6$ (vácua) |
+| 2 | 256 | $1{,}15$ | $0{,}87$ | $0{,}25\pm0{,}04$ | $1{,}5$ |
+| 2 | 1024 | $1{,}07$ | $0{,}94$ | $0{,}12\pm0{,}02$ | $0{,}6$ |
+| 4 | 16 | $2{,}21$ | $0{,}46$ | $0{,}99\pm0{,}10$ | $6{,}0$ (vácua) |
+| 4 | 64 | $1{,}55$ | $0{,}64$ | $0{,}67\pm0{,}02$ | $3{,}3$ (vácua) |
+| 4 | 256 | $1{,}26$ | $0{,}79$ | $0{,}39\pm0{,}02$ | $1{,}7$ |
+| 4 | 1024 | $1{,}15$ | $0{,}87$ | $0{,}25\pm0{,}04$ | $1{,}0$ |
+
+$[[5,1,3]]$ com 1 qubit no ambiente: $\lambda_{\max}/\tau=1$ exato, erro $\sim10^{-15}$, cota $0$ (recuperação exata, $\mathcal R$ coincide com o dual TP).
+
+**Leitura.** (i) A cota **vale** em todos os casos. (ii) **Resultado negativo importante:** a hipótese do dual "natural" $c=\tau^{-1}$ ($\lambda_{\max}(Q)\le\tau$) **falha em Haar** em todos os tamanhos testados ($\lambda_{\max}/\tau>1$), decaindo só lentamente a $1$. (iii) O erro de recuperação por canal cai com $\lvert R\rvert$ ($\approx\lvert R\rvert^{-1/2}$ para $\lvert E\rvert=2$; para $\lvert E\rvert=4$ a queda é ainda mais lenta, razões $\approx0{,}6$–$0{,}7$ a cada $\times4$ em $\lvert R\rvert$), **bem mais devagar** que o do dual CP puro (§7.17, $\approx\lvert R\rvert^{-1}$) — o preço de impor trace-preserving por este completamento. Para recuperação por canal com boa taxa, o caminho continua sendo Petz (§6.8), cuja versão aproximada não está provada.
+
+**Limitações.** Só $\lvert L\rvert=2$; erro é cota inferior (40 estados); um único $u$; nenhuma comparação formal com Petz aproximado; a hipótese $\mathbb 1-cQ\succeq0$ **não** foi derivada de ε-cegueira.
+
 ---
 
 ## 8. Ligação entre as camadas
@@ -992,8 +1031,9 @@ Petz P4 (Lean)             ──►  petz_kraus: F_e = 1 em código cego (testa
 | EV-A | cegueira aproximada (HS) persiste sob emissão: $\varepsilon\mapsto\lvert E\rvert\varepsilon$, resíduo $\sum_j K_j\omega K_j^\dagger$ (cota grosseira) | `defectC_step`, `hsNorm_kraus_sum_le`, `sum_hsNorm_emitK_sq`, `approxBlind_step`, `approxBlind_step_sqrt` (constante $\sqrt{\lvert R'\rvert}$), `approxBlind_step_two` | `Quantum/ApproxEvaporation.lean` | `THEOREM` |
 | TN1–TN5 | norma de traço por dualidade (sup sobre unitárias): desigualdade triangular, homogeneidade, definitude (**é norma**) e conversão HS→traço $\lVert A\rVert_1\le\sqrt n\lVert A\rVert_F$ | `traceNorm`, `norm_trace_mul_le_traceNorm`, `traceNorm_add_le`, `traceNorm_smul`, `traceNorm_eq_zero_iff`, `traceNorm_le_sqrt_card_mul_hsNorm` | `Quantum/TraceNorm.lean` | `THEOREM` |
 | DT1–DT2 | recuperação aproximada em **norma de traço** pelo dual reescalado, com fator $\sqrt{\lvert L\rvert}$; caso exato | `dual_recovery_trace`, `dual_recovery_trace_exact` | `Quantum/ApproxRecoveryTrace.lean` | `THEOREM` |
+| CP1–CP2 | completamento CPTP do dual escalado (Kraus explícita) e recuperação aproximada **por canal** em norma de traço, condicional em $\mathbb 1-cQ\succeq0$ | `exists_cptp_completion`, `approx_recovery_cptp_trace` | `Quantum/ApproxRecoveryCPTP.lean` | `THEOREM` (condicional) |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
-| N1–N9 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits, escala $\varepsilon_{\rm HS}\sim|R|^{-1/2}$ (Haar, §7.7), dependência em $|E|,|L|$ (§7.8), Petz vs. dual (§7.9), $\delta/\varepsilon^2$ vs. $|L|$ (§7.10), $\varepsilon'/\varepsilon$ num passo de emissão (§7.11), norma do canal de emissão em traço nulo (§7.12), Haar vs. pior caso (§7.13), saturação de $\sqrt{\lvert R'\rvert}$ (§7.14), código explícito saturante (§7.15), cegueira em norma de traço (§7.16), conferência da cota em traço do dual (§7.17) | — | `experiments/…` | `MODEL` / numérico |
+| N1–N9 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits, escala $\varepsilon_{\rm HS}\sim|R|^{-1/2}$ (Haar, §7.7), dependência em $|E|,|L|$ (§7.8), Petz vs. dual (§7.9), $\delta/\varepsilon^2$ vs. $|L|$ (§7.10), $\varepsilon'/\varepsilon$ num passo de emissão (§7.11), norma do canal de emissão em traço nulo (§7.12), Haar vs. pior caso (§7.13), saturação de $\sqrt{\lvert R'\rvert}$ (§7.14), código explícito saturante (§7.15), cegueira em norma de traço (§7.16), conferência da cota em traço do dual (§7.17), completamento CPTP e teste de $\mathcal N(\mathbb 1)\le\tau\mathbb 1$ (§7.18) | — | `experiments/…` | `MODEL` / numérico |
 
 **Como verificar tudo.**
 
