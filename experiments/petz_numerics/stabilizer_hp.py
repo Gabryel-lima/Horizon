@@ -138,3 +138,34 @@ def union_bound(k: int, n: int, d: int) -> float:
     """Cota da união (4^k − 1)(4^{n−d} − 1)/(4^n − 1) ≈ (4^k − 1) 4^{−d}: cada elemento lógico
     não trivial é uniforme nos 4^n − 1 Paulis não triviais (vale para U uniforme)."""
     return (4**k - 1) * (4 ** (n - d) - 1) / (4**n - 1)
+
+
+def leak_dim(x: np.ndarray, z: np.ndarray, d: int) -> int:
+    """dim_F2 do subgrupo de Paulis lógicos cuja imagem tem suporte só em Z (qubits ≥ d):
+    0 = cego, 1 = um observável lógico vaza, 2 = (k=1) os três vazam. |subgrupo ∖ 1| = 2^dim − 1."""
+    m = x.shape[0]
+    cnt = 0
+    for mask in range(1, 2**m):
+        idx = [i for i in range(m) if (mask >> i) & 1]
+        xs = np.logical_xor.reduce(x[idx], axis=0)
+        zs = np.logical_xor.reduce(z[idx], axis=0)
+        cnt += int(not (xs[:d].any() or zs[:d].any()))
+    return int(np.log2(cnt + 1))
+
+
+def uniform_leak_dim_probs_exact(n: int, d: int) -> tuple[float, float, float]:
+    """(P(dim=0), P(dim=1), P(dim=2)) exatos para k=1 e U Clifford uniforme (mesma enumeração de
+    `uniform_leak_prob_exact`). m = nº de {a, b, a+b} em W só pode ser 0, 1 ou 3."""
+    N4 = 4**n
+    v = np.arange(N4, dtype=np.int64)
+    xv, zv = v >> n, v & ((1 << n) - 1)
+    inW = ((xv >> (n - d)) == 0) & ((zv >> (n - d)) == 0)
+    cnt = {0: 0, 1: 0, 3: 0}
+    for a in range(1, N4):
+        xa, za = a >> n, a & ((1 << n) - 1)
+        ok = (np.bitwise_count((xa & zv) ^ (za & xv)).astype(np.int64) & 1) == 1
+        m = inW[a].astype(np.int64) + inW.astype(np.int64) + inW[a ^ v].astype(np.int64)
+        for key in (0, 1, 3):
+            cnt[key] += int(((m == key) & ok).sum())
+    tot = sum(cnt.values())
+    return cnt[0] / tot, cnt[1] / tot, cnt[3] / tot
