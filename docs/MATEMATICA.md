@@ -1510,6 +1510,18 @@ Em Clifford exato $F_a\in\{0,1\}$ ($F_a=0\iff a\in S$) e $B(V)=\lvert S^\perp\rv
 
 **O que NÃO foi provado.** (a) $F_e\le B(V)$ para $k\ge2$ e estados mistos $\Pi_\pm$ não tem prova (a de §7.30 é $k=1$, estados puros); 96 casos, $k\le2$, $n\le6$. (b) A cota é **justa só em Clifford**; para Haar é frouxa, e não há cota justa para códigos não Clifford genéricos. (c) Dopagem *genuína* (um qubit em $R$, outro em $E$) foi pouco amostrada (poucos casos). (d) Vazamento “geral” (canais não HP) não foi tocado. (e) Nada em Lean.
 
+### 7.57 Simulador leve com scrambler realista, fase 1: circuito local com portas T (pré-registro H52–H54)
+
+`MODEL`. Pedido: evoluir o brinquedo (Clifford + Bell perfeito) para referências mais realistas, com um simulador leve. **Fase 1** (esta): scrambler **local** (brickwork) com um número ajustável $\tau$ de portas $T$ (não Clifford) inseridas ao longo do circuito, não só no fim (§7.56 mostrou que uma porta em $R$ ou em $E$ depois de $U$ não muda $F_e$). Código: `experiments/bh_sim/bh_sim.py`. Fase 2 (SYK pequeno) fica para outro PR. **Limite declarado:** $n\le 8$ qubits; isto testa se os resultados de Clifford sobrevivem a scramblers mais realistas, **não** descreve um buraco negro astrofísico.
+
+> **H52.** $F_e(\text{Petz})\le B(V)$ (H51, §7.56) em todos os circuitos locais com $T$. *Refutação:* $F_e-B>10^{-9}$ em qualquer caso.
+> **H53.** A folga $B-F_e$ cresce com $\tau$: mediana em $\tau=0$ é $<10^{-9}$ (Clifford satura) e mediana em $\tau=16$ é $>0{,}05$. *Refutação:* qualquer uma das duas falha.
+> **H54 (validação do simulador, não é física nova).** Brickwork de portas de 2 qubits Haar com profundidade $\ge2n$, $n=8$: a entropia média de von Neumann dos primeiros $t$ qubits de $U|0\rangle$ fica a $\le0{,}1$ bit do valor de Page $S_{\rm Page}(t)=\tfrac1{\ln2}\big(\sum_{j=2^{\,n-t}+1}^{2^{\,t}}\tfrac1j-\tfrac{2^t-1}{2^{\,n-t+1}}\big)$ ($t\le n/2$; simetria $t\leftrightarrow n-t$), para todo $t$. *Refutação:* desvio $>0{,}1$ bit em algum $t$ com $N=20$ amostras.
+
+**Protocolo (fixado antes de rodar).** $(k,n_B,d)\in\{(1,4,2),(2,3,2)\}$; circuito: 8 camadas, cada uma com $H$/$S$ aleatórios por qubit e CNOT em brickwork; $\tau\in\{0,1,2,4,8,16\}$ portas $T$ em posições (camada, qubit) uniformes; 10 sementes por $(\text{caso},\tau)$ (semente base 5201). Mede-se $F_e$ do Petz $(\sigma=\mathbb 1/l)$ e $B(V)$.
+
+**O que NÃO foi provado (a preencher).**
+
 ## 8. Ligação entre as camadas
 
 ```text
