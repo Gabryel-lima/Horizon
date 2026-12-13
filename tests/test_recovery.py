@@ -160,3 +160,15 @@ def test_harlow_structure_data_on_blind_code():
     OR = sum(W[s] @ O @ W[s].conj().T for s in range(e))
     for p in range(e):
         assert np.linalg.norm(OR @ ks[p] - ks[p] @ O) < 1e-9
+
+
+def test_lean_five_qubit_amplitudes_match_python():
+    """As amplitudes inteiras (×4) de Horizon/Codes/CincoQubits.lean coincidem com five_qubit_code()."""
+    import re
+    src = (Path(__file__).resolve().parents[1] / "Horizon" / "Codes" / "CincoQubits.lean").read_text()
+    cols = []
+    for name in ("a0", "a1"):
+        body = re.search(rf"def {name} : Fin 32 → ℤ := !\[([^\]]*)\]", src).group(1)
+        cols.append([int(x) for x in body.split(",")])
+    A = np.array(cols).T
+    assert np.allclose(4 * rc.five_qubit_code(), A)
