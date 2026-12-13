@@ -551,6 +551,29 @@ def trace_blindness_lower(V: np.ndarray, r: int, e: int, n_states: int, seed: in
     return best
 
 
+def dual_trace_check(V: np.ndarray, r: int, e: int, n_states: int, seed: int):
+    """Confere `dual_recovery_trace` (Lean, §6.17): para ρ puros aleatórios,
+    erro = ‖τ⁻¹𝒩†𝒩(ρ) − ρ‖₁ e cota = τ⁻¹ √|L| (2ε‖ω‖_F + |L|²ε²)‖ρ‖_F, com ε = ε_KL (HS),
+    ω = 𝒩ᶜ(1/l), τ = ‖ω‖_F². Devolve (max erro, cota, ε, τ); `n_states` amostras ⇒ erro é cota inferior
+    do pior caso."""
+    l = V.shape[1]
+    omega = complementary(V, r, e, np.eye(l) / l)
+    tau = float(np.linalg.norm(omega) ** 2)
+    eps = hs_defect_norms(V, r, e)[1]
+    Ms = dual_kraus(V, r, e)
+    ks = kraus_ops(V, r, e)
+    rng = np.random.default_rng(seed)
+    worst = 0.0
+    for _ in range(n_states):
+        v = rng.normal(size=l) + 1j * rng.normal(size=l)
+        v /= np.linalg.norm(v)
+        rho = np.outer(v, v.conj())
+        out = sum(M @ sum(K @ rho @ K.conj().T for K in ks) @ M.conj().T for M in Ms)
+        worst = max(worst, trace_norm(out - rho))
+    bound = (2 * eps * np.linalg.norm(omega) + l**2 * eps**2) * np.sqrt(l) / tau
+    return worst, float(bound), eps, tau
+
+
 def dual_recovery_table(l: int, es, rs, N: int, seed: int):
     """Tabela da §6.14: {(e, r): (erro_med, erro_dp, cota_med, cota_dp, razão_mín, cota2_med, cota2_dp, razão2_mín)}
     (ddof=1); cota = DR4 (|E|²ε²), cota2 = refinada DR5 (|L|²ε²)."""

@@ -374,3 +374,14 @@ def test_hs_blindness_misleading_vs_trace():
         V = rc.saturating_code(n)
         assert abs(rc.hs_defect_norms(V, n, 2 * n)[1] - n ** -0.5) < 1e-9
         assert rc.trace_blindness_lower(V, n, 2 * n, 30, 1) > 0.99
+
+
+def test_dual_trace_bound_holds_numerically():
+    rng = np.random.default_rng(3)
+    for e, r in [(2, 32), (3, 32)]:
+        for _ in range(3):
+            V = rc.haar_isometry(2, r, e, rng)
+            err, bound, eps, tau = rc.dual_trace_check(V, r, e, 15, 0)
+            assert err <= bound + 1e-9
+    Vr, r, e = rc.split_qubits(rc.five_qubit_code(), 5, (4,))
+    assert rc.dual_trace_check(Vr, r, e, 5, 0)[0] < 1e-9
