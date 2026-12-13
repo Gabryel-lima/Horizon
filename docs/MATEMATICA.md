@@ -697,7 +697,9 @@ $$F_e=\frac{\sum_i\lvert\operatorname{Tr}M_i\rvert^2}{l^2}\qquad(\texttt{entFid}
 
 `#print axioms` de todos: `propext`, `Classical.choice`, `Quot.sound` (os três padrão).
 
-**Leitura física.** EF6 é a *aritmética* de $1-F_e=1-1/\lvert S\rvert$ (§7.26): se o subgrupo $S$ de Paulis lógicos que vazam tem centro de tamanho $m=2^c$ e $j$ qubits inteiros, $\lvert S\rvert=m\cdot4^j$ e $F_e=1/(m\,l'^2)$ com $l'^2=4^j$. Cada gerador do centro custa um fator $\tfrac12$, cada qubit lógico perdido custa $\tfrac14$, e **a fidelidade multiplica** (EF1).
+**Leitura física (condicional).** EF6 é a *aritmética* de $1-F_e=1-1/\lvert S\rvert$ (§7.26): **se** o canal efetivo for desfasamento $\otimes$ apagamento (conjectura da §7.26) e o subgrupo $S$ de Paulis lógicos que vazam tiver centro de tamanho $m=2^c$ e $j$ qubits inteiros, então $\lvert S\rvert=m\cdot4^j$ e $F_e=1/(m\,l'^2)$ com $l'^2=4^j$: cada gerador do centro multiplicaria $F_e$ por $\tfrac12$, cada qubit lógico perdido por $\tfrac14$ (fatores **multiplicativos** em $F_e$, via EF1). A decomposição $\lvert S\rvert=2^c4^j$ (centro mais parte simplética) é fato padrão de álgebra linear em $\mathbb F_2$, **não formalizado**.
+
+**Notas sobre os enunciados.** EF3/EF4 só usam $\sum P_i=\mathbb 1$ (e traços iguais): não exigem que os $P_i$ sejam projetores; EF5 cobre só reposição de estado **puro** (para $\sigma$ misto fixo o valor é o mesmo, $\operatorname{Tr}\sigma/l^2$, mas não está formalizado); em EF6, o desfasamento da §7.26 atua no fator de dimensão complementar, não em $l$ total (o valor final é o mesmo).
 
 **O que NÃO está provado (importante).**
 * **Que o canal efetivo $\mathcal R_{\rm Petz}\circ\mathcal N$ de um código estabilizador seja** desfasamento $\otimes$ apagamento (decomposição centro/simplética de $S$ e identificação do canal). EF1–EF6 só dizem quanto vale $F_e$ **se** o canal é esse; a ponte é a conjectura da §7.26.
@@ -1228,7 +1230,7 @@ Semente $4242+d$, média ± desvio-padrão amostral ($\mathrm{ddof}=1$). Razões
 
 **Haar contra Clifford ($k=2$, $d=2$, $n_B$ grande).** Haar $1-F_e\approx0{,}27$; Clifford médio $0{,}376$; $d=3$: $0{,}060$ contra $0{,}107$. De novo a média é menor em Haar, mas Clifford tem massa em $\{0,\tfrac12,\tfrac34,\tfrac78,\tfrac{15}{16}\}$.
 
-**Limitações.** $k\le2$; $\lvert S\rvert$ calculado por álgebra em $\mathbb F_2$ só vale para $U$ Clifford exato; a fórmula é conjectura (sem derivação rigorosa nem Lean); Haar só até $n=6$; razões de $\varepsilon_{\rm HS}$ em $d=3$ encostam no limite do critério.
+**Limitações.** $k\le2$; $\lvert S\rvert$ calculado por álgebra em $\mathbb F_2$ só vale para $U$ Clifford exato; a fórmula é conjectura (sem derivação rigorosa; só a aritmética dos canais-modelo está em Lean, §6.19); Haar só até $n=6$; razões de $\varepsilon_{\rm HS}$ em $d=3$ encostam no limite do critério.
 
 ### 7.27 Síntese: o que a linha Hayden–Preskill (§7.22–7.26) estabelece e o que não
 

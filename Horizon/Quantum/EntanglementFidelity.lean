@@ -25,9 +25,11 @@ Provado aqui, sem `sorry`:
 * `entFid_erase`: apagar e substituir por um estado puro `u` (Kraus `|u⟩⟨i|`) dá `F_e = 1/l²`;
 * `entFid_dephase_kron_erase`: **desfasamento ⊗ apagamento** `F_e = 1/(m · l₂²)`.
 
-`entFid_dephase_kron_erase` é exatamente o esqueleto da fórmula `1 − F_e = 1 − 1/|S|`
+`entFid_dephase_kron_erase` é a aritmética por trás da fórmula `1 − F_e = 1 − 1/|S|`
 (§7.25–7.26): um subgrupo `S` de Paulis lógicos com centro de tamanho `2^c` (desfasamento em
 `m = 2^c` setores) e `j` qubits lógicos inteiros (apagamento, `l₂² = 4^j`) dá `|S| = m · l₂²`.
+
+**Notas.** EF3/EF4 (`one_div_card_le_entFid`, `entFid_dephase`) só usam `Σ Pᵢ = 1` (e traços iguais): não exigem que os `Pᵢ` sejam projetores nem hermitianos. `entFid_erase` cobre só reposição de estado **puro** (para estado misto fixo `σ` o valor é o mesmo, `Tr σ / l² = 1/l²`, mas não está formalizado). Algumas hipóteses `Nonempty` são inofensivas/redundantes.
 
 **O que NÃO está provado aqui:** que o canal efetivo de um código estabilizador *é*
 desfasamento ⊗ apagamento (decomposição centro/simplética de `S`), nem que o mapa de Petz
