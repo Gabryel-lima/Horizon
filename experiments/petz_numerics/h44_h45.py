@@ -185,6 +185,50 @@ def h48(seed0: int = 4801):
     return rows
 
 
+def _sigmas(l, rng):
+    """Cinco σ de posto cheio (pré-registro H49, §7.54)."""
+    out = []
+    G = rng.normal(size=(l, l)) + 1j * rng.normal(size=(l, l))
+    out.append(G @ G.conj().T)
+    G = rng.normal(size=(l, 2 * l)) + 1j * rng.normal(size=(l, 2 * l))
+    out.append(G @ G.conj().T)
+    out.append(np.diag(rng.uniform(0.1, 1.0, size=l)).astype(complex))
+    for eps in (1e-1, 1e-2):
+        H = rng.normal(size=(l, l)) + 1j * rng.normal(size=(l, l))
+        H = (H + H.conj().T) / 2
+        H /= np.linalg.norm(H, 2)
+        out.append(np.eye(l) + eps * H)
+    return [s / np.trace(s).real for s in out]
+
+
+H49_CASES = ((1, 3, 2), (2, 3, 2), (2, 3, 3), (3, 3, 2), (2, 4, 2), (2, 4, 3), (3, 4, 2), (3, 5, 2))
+
+
+def h49(seed0: int = 4901, n_seeds: int = 5, cases=H49_CASES):
+    """H49: F_e(σ) >= (1/|S|) Σ_s |Tr σ P_s|² (pré-registrado, §7.54). Linhas: (k,nb,d,|S|,fe,pred)."""
+    rng = np.random.default_rng(seed0)
+    rows = []
+    for k, nb, d in cases:
+        for _ in range(n_seeds):
+            seed = int(rng.integers(1 << 30))
+            V, r, e, S = clifford_case(k, nb, d, seed)
+            for sigma in _sigmas(V.shape[1], rng):
+                fe = fe_sigma(V, r, e, sigma)
+                pred = sum(abs(np.trace(sigma @ rc.logical_pauli(*s))) ** 2 for s in S) / len(S)
+                rows.append((k, nb, d, len(S), fe, float(pred)))
+    return rows
+
+
 if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "h48":
     for row in h48():
         print(row)
+
+if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "h49":
+    import time
+    t = time.time()
+    rows = h49()
+    big = [r for r in rows if r[3] > 1]
+    print("pares:", len(rows), "com |S|>1:", len(big), "tempo", round(time.time() - t))
+    print("min(fe-pred) |S|>1:", min(r[4] - r[5] for r in big))
+    print("min(fe-pred) todos:", min(r[4] - r[5] for r in rows))
+    print("razão fe/pred (|S|>1) min/mediana/max:", min(r[4] / r[5] for r in big if r[5] > 1e-12), float(np.median([r[4] / r[5] for r in big if r[5] > 1e-12])), max(r[4] / r[5] for r in big if r[5] > 1e-12))
