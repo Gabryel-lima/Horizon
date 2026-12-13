@@ -1051,7 +1051,9 @@ Inclinações log–log (3 pontos, $\lvert R\rvert=16,64,256$): $\varepsilon_{\r
 
 **Resultado.** Nenhum valor excede a fórmula: **conjectura não refutada** até $\lvert E\rvert=9$. Para $\lvert E\rvert=7,8$ há coincidência a $\sim10^{-6}$. Para $\lvert E\rvert=9$ o ótimo ficou $1{,}2\times10^{-3}$ **abaixo**, e o desvio entre reinícios é grande ($0{,}03$ para $\lvert E\rvert=8,9$: parte dos reinícios parou em ótimos locais piores); portanto $\lvert E\rvert=9$ é **consistente, mas não confirma** a igualdade — pode ser falha de otimização (4 reinícios, 500 iterações) ou a fórmula pode não valer exatamente.
 
-**Limitações.** Cota inferior por otimização local; 4 reinícios; sem prova de que o supremo é atingido por algum $U$ — a conjectura continua **não provada** em Lean e a cota de `approxBlind_step` segue $\min(\lvert E\rvert,\sqrt{\lvert R'\rvert})$.
+**Repetição para $\lvert E\rvert=9$ (12 reinícios, semente 2031):** máximo $2{,}10728$ contra a fórmula $2{,}10819$ (diferença $-9\times10^{-4}$; desvio entre reinícios $0{,}031$). Com o triplo de reinícios a lacuna encolheu só de $1{,}2\times10^{-3}$ para $9\times10^{-4}$ e **continua abaixo** da fórmula; nenhum reinício a excede. Isto **não** distingue "fórmula exata e otimizador preso em ótimos locais" de "supremo ligeiramente menor que a fórmula em $\lvert E\rvert=9$ (ímpar)". Resolver exigiria um otimizador melhor ou uma construção explícita de $U$.
+
+**Limitações.** Cota inferior por otimização local; 4 reinícios (12 na repetição de $\lvert E\rvert=9$); sem prova de que o supremo é atingido por algum $U$ — a conjectura continua **não provada** em Lean e a cota de `approxBlind_step` segue $\min(\lvert E\rvert,\sqrt{\lvert R'\rvert})$.
 
 ### 7.22 Hayden–Preskill como código: Haar contra Clifford em norma de traço (`hp_clifford_vs_haar_table`, hipótese H7)
 
