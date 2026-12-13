@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "Se você usar este trabalho, cite-o como abaixo."
+title: "Horizon: reconstrução do interior de buraco negro como código quântico (Lean 4 + Mathlib e numérica)"
+type: software
+authors:
+  - family-names: "Lima da Silva"
+    given-names: "Gabryel"
+    alias: "Gabryel-lima"
+    # orcid: "https://orcid.org/0000-0000-0000-0000"   # PENDENTE: descomente e preencha com o seu ORCID iD
+repository-code: "https://github.com/Gabryel-lima/Horizon"
+license: Apache-2.0
+keywords:
+  - Lean 4
+  - Mathlib
+  - quantum error correction
+  - black hole information
+  - Hawking radiation
+  - Petz recovery map
+abstract: >-
+  Formalização em Lean 4 do teorema de reconstrução (recuperação exata, complemento cego e
+  reconstrução de operadores), mapa de Petz, código [[5,1,3]], evaporação discreta e recuperação
+  aproximada em norma de Hilbert-Schmidt e de traço, com modelos numéricos em Python.
+  Documentação e figuras sob CC-BY-4.0 (ver LICENSE-DOCS). Código assistido por IA (Claude, Anthropic)
+  sob direção do autor.

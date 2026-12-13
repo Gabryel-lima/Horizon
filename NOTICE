@@ -1,0 +1,21 @@
+Horizon — formalização em Lean 4 + Mathlib e numérica em Python da reconstrução do interior
+de buraco negro a partir da radiação de Hawking (modelo de código quântico).
+
+Copyright 2026 Gabryel Lima da Silva (Gabryel-lima) e colaboradores.
+
+Autoria e atribuição
+  Autor/responsável pela pesquisa: Gabryel Lima da Silva (GitHub: @Gabryel-lima).
+  ORCID: PENDENTE — preencher em CITATION.cff e no README (formato https://orcid.org/0000-0000-0000-0000).
+  Parte do código, das provas e do texto foi produzida com assistência de IA (Claude, Anthropic),
+  sob direção e revisão do autor. A IA não é autora nem titular de direitos; a responsabilidade
+  científica é do autor.
+
+Licenças (SPDX)
+  Código (Lean em Horizon/, Python em experiments/ e tests/, Makefile, lakefile):
+      Apache-2.0  — arquivo LICENSE
+  Documentação, texto matemático e figuras (docs/, PLANO_DE_PESQUISA.md, README.md):
+      CC-BY-4.0   — arquivo LICENSE-DOCS
+  Reuso exige manter este aviso, a licença e a atribuição acima; indique alterações.
+
+Dependências de terceiros (licenças próprias, não alteradas aqui)
+  Lean 4 (Apache-2.0), Mathlib (Apache-2.0), NumPy/SciPy/Matplotlib/pytest (licenças BSD/PSF/MIT).
