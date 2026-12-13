@@ -773,6 +773,24 @@ com pseudo-inversa no suporte. Como $\mathcal N^\dagger(A)=\sum_aK_a^\dagger AK_
 
 **Limitações.** As barras são **grandes** (30–110% da média: $N=8$ é pouco) e $\lvert R\rvert\le64$, $\lvert E\rvert=2$ só; a constante $c$ não é determinada com precisão; isto é **evidência**, não prova — a conjectura de que $\delta=O(\varepsilon^2)$ continua sem demonstração (§6.14).
 
+### 7.11 A cota $\lvert E\rvert$ de `approxBlind_step` é frouxa? (`step_blind_ratio_table`)
+
+`MODEL`. Mede $\varepsilon'/\varepsilon$ (cegueira HS depois/antes de um passo de emissão, §6.15) para $V$ Haar $L\to R\otimes B$ ($\lvert L\rvert=2$, $\lvert B\rvert=\lvert E\rvert$) e $U:B\to R'\otimes B'$ Haar. $N=20$ realizações por linha, semente 2026, média ± desvio-padrão amostral. A cota provada é $\varepsilon'/\varepsilon\le\lvert E\rvert$.
+
+| $\lvert E\rvert$ | $\lvert R'\rvert$ | $\lvert B'\rvert$ | $\lvert R\rvert$ | $\varepsilon'/\varepsilon$ | cota $\lvert E\rvert$ |
+|---|---|---|---|---|---|
+| 4 | 2 | 2 | 8 | $0{,}73\pm0{,}11$ | 4 |
+| 4 | 2 | 2 | 32 | $0{,}76\pm0{,}16$ | 4 |
+| 8 | 2 | 4 | 8 | $0{,}75\pm0{,}08$ | 8 |
+| 8 | 2 | 4 | 32 | $0{,}77\pm0{,}09$ | 8 |
+| 8 | 4 | 2 | 8 | $0{,}53\pm0{,}14$ | 8 |
+| 8 | 4 | 2 | 32 | $0{,}60\pm0{,}10$ | 8 |
+| 4 | 4 | 1 | 8, 32 | $\approx10^{-15}$ | 4 |
+
+**Leitura.** Em Haar a razão é $<1$: o passo **não piora** a cegueira, e a cota $\lvert E\rvert$ é frouxa por um fator $\approx5$–$11$. Quanto menor o novo ambiente $\lvert B'\rvert$, menor a razão (último caso: $\lvert B'\rvert=1$ ⇒ $\varepsilon'=0$ trivialmente, pois $\mathcal N^c$ é constante).
+
+**Limitações.** Só Haar (caso típico); a cota é pior-caso e **não** foi mostrado que $\varepsilon'\le\varepsilon$ em geral — um $U$ adversarial pode ficar mais perto de $\lvert E\rvert$ (não testado). Poucos parâmetros, $N=20$.
+
 ---
 
 ## 8. Ligação entre as camadas
@@ -810,7 +828,7 @@ Petz P4 (Lean)             ──►  petz_kraus: F_e = 1 em código cego (testa
 | DR0–DR7 | recuperação aproximada pelo canal dual (HS; DR5/DR6 independem de $|E|$): $\lVert\mathcal N^\dagger\mathcal N-\tau\,\mathrm{id}\rVert\le(2S\varepsilon+\lvert E\rvert^2\varepsilon^2)$; caso exato $\mathcal N^\dagger\mathcal N=\tau\,\mathrm{id}$ | `dual_recovery_approx`, `dual_recovery_approx'`, `dual_recovery_approx_split`, `dual_tp_iff`, `dual_tp_card`, `dual_recovery_exact`, `dual_recovery_scaled`, `gram_eq_defect` | `Quantum/ApproxRecovery.lean` | `THEOREM` |
 | EV-A | cegueira aproximada (HS) persiste sob emissão: $\varepsilon\mapsto\lvert E\rvert\varepsilon$, resíduo $\sum_j K_j\omega K_j^\dagger$ (cota grosseira) | `defectC_step`, `hsNorm_kraus_sum_le`, `sum_hsNorm_emitK_sq`, `approxBlind_step`, `approxBlind_step_two` | `Quantum/ApproxEvaporation.lean` | `THEOREM` |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
-| N1–N9 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits, escala $\varepsilon_{\rm HS}\sim|R|^{-1/2}$ (Haar, §7.7), dependência em $|E|,|L|$ (§7.8), Petz vs. dual (§7.9), $\delta/\varepsilon^2$ vs. $|L|$ (§7.10) | — | `experiments/…` | `MODEL` / numérico |
+| N1–N9 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits, escala $\varepsilon_{\rm HS}\sim|R|^{-1/2}$ (Haar, §7.7), dependência em $|E|,|L|$ (§7.8), Petz vs. dual (§7.9), $\delta/\varepsilon^2$ vs. $|L|$ (§7.10), $\varepsilon'/\varepsilon$ num passo de emissão (§7.11) | — | `experiments/…` | `MODEL` / numérico |
 
 **Como verificar tudo.**
 

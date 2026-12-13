@@ -325,3 +325,12 @@ def test_linear_term_is_second_order_in_haar():
     t = rc.delta_over_eps2_table((2, 3), 2, (32,), 6, 14)
     for (l, r), (m, sd, rel) in t.items():
         assert m < 1.0 and rel < 0.5
+
+
+def test_step_blind_ratio_respects_proved_bound():
+    """`approxBlind_step`: ε' ≤ |E|·ε (teorema); empiricamente em Haar a razão é bem < |E|."""
+    t = rc.step_blind_ratio_table(2, 4, 2, 2, (8,), 6, 5)
+    for r, (m, sd, N) in t.items():
+        assert 0 < m < 4.0 and m < 1.5
+    z = rc.step_blind_ratio_table(2, 4, 4, 1, (8,), 3, 5)
+    assert z[8][0] < 1e-9
