@@ -930,3 +930,25 @@ def optimal_recovery_fe(V: np.ndarray, r: int, e: int, restarts: int = 4, iters:
         fe = sum(abs(np.trace(Ri @ K)) ** 2 for Ri in R for K in Ks) / l**2
         best = max(best, float(fe))
     return best
+
+
+def env_states_pm(V: np.ndarray, r: int, e: int, a: int = 1):
+    """Estados do ambiente σ_± = 𝒩^c(|±⟩⟨±|) para os autoestados do Pauli lógico a ∈ {1,2,3}
+    (ordem de `petz_ptm` com k=1; XZ é tornado hermitiano por i·P). Devolve (σ_+, σ_-)."""
+    labs, _ = petz_ptm(V, r, e, 1)
+    P = logical_pauli(*labs[a])
+    P = P if np.allclose(P, P.conj().T) else 1j * P
+    _, vec = np.linalg.eigh(P)
+    Vt = V.reshape(r, e, 2)
+    out = []
+    for j in (1, 0):
+        psi = Vt @ vec[:, j]
+        out.append(psi.T @ psi.conj())
+    return out[0], out[1]
+
+
+def env_fidelity_spectral(sig_plus: np.ndarray, e: int) -> float:
+    """F(σ_+,σ_-) = Σ_i √(λ_i(2/e − λ_i)), λ_i = autovalores de σ_+, VÁLIDO quando σ_+ + σ_- = (2/e)·1
+    (código de Hayden–Preskill: marginal do ambiente com entrada maximamente mista é 1/e)."""
+    lam = np.clip(np.linalg.eigvalsh((sig_plus + sig_plus.conj().T) / 2), 0.0, 2.0 / e)
+    return float(np.sum(np.sqrt(lam * (2.0 / e - lam))))
