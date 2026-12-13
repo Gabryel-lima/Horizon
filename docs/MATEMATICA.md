@@ -759,6 +759,20 @@ $$\sum_{p}P_p^\dagger XP_p=2^k\operatorname{Tr}(X)\,\mathbb 1\quad(\texttt{pauli
 
 **O que NÃO está provado.** (a) Nada sobre Petz, $S$ ou H17: só a identidade algébrica de $F_e$ por Paulis. (b) Não há hipótese de CPTP nem de que $\Lambda$ seja um código. (c) A prova de H17 (§7.50) continua **no papel**. (d) A hipótese de `entFid_eq_inv_card_of_ptm` ($\Lambda_{pp}=\mathbf 1[p\in S^\perp]$) é exatamente H17: provada **no papel** (§7.50), **não** em Lean; que ela seja satisfazível (ex.: canal identidade com $S=\{0\}$) não foi verificado em Lean.
 
+### 6.23 Petz fixa $P$ se o ambiente "não vê" $P$ — `Horizon/Recovery/PetzIntertwine.lean`
+
+`THEOREM` (Lean, sem `sorry`; axiomas `propext, Classical.choice, Quot.sound`). Passo algébrico final da prova de H17 (§7.50), sem Clifford nem estabilizadores.
+
+**Enunciado.** $\mathcal N(X)=\sum_aK_aXK_a^\dagger$ com $\sum K_a^\dagger K_a=\mathbb 1$; $\sigma=c^2\mathbb 1$ ($c\ne0$); $S$ a pseudo-inversa de $\sqrt{\mathcal N(\sigma)}$; $P$, $h$ **unitários** com $K_aP=hK_a$ ($\forall a$). Então
+$$\mathcal R_{\rm Petz}(\mathcal N(P))=P\qquad(\texttt{petz\_recovers\_of\_unitary\_intertwine}).$$
+**Legenda.** $K_a=(\mathbb 1\otimes\langle a|)V$; $K_aP=hK_a\iff VP=(h\otimes\mathbb 1)V$.
+
+**Prova (passo a passo).** (1) $\mathcal N(P)=h\,N_1$, $N_1=\sum K_aK_a^\dagger=\mathcal N(\mathbb 1)$. (2) $hN_1h^\dagger=N_1$ (pois $PP^\dagger=\mathbb 1$ e $K_aP=hK_a$), logo $h$ comuta com $\tau=c^2N_1$. (3) $h$ comuta com $S$: para cada autovetor $x$ de $\tau$, $hx$ é autovetor de mesmo autovalor, e $S$ age como $g(\mu)$ em ambos (`IsPinvSqrt.commute`). (4) Suporte: $(S\tau S)K_a=K_a$ (mesmo argumento de `petz_fixes`). (5) $S\,hN_1\,S=\frac1{c^2}h\,\Pi$, $\Pi=S\tau S$; então $\mathcal N^\dagger(\cdot)$ dá $\frac1{c^2}\sum K_a^\dagger hK_a=\frac1{c^2}\sum K_a^\dagger K_aP=\frac1{c^2}P$, e $\mathcal R(Y)=s\,\mathcal N^\dagger(SYS)\,s$ com $s=c\mathbb 1$ devolve $P$.
+
+**Leitura física.** Se uma operação $h$ só na radiação coletada $R$ reproduz o efeito de $P$ no código (o ambiente $E$ não "vê" $P$), o mapa de Petz com referência maximamente misturada recupera $P$ exatamente.
+
+**O que NÃO está provado.** (a) Que num código estabilizador existe tal $h$ para todo $P\in S^\perp$ (L1, §7.50, ainda no papel). (b) Que $\mathcal R\circ\mathcal N$ anula $P\notin S^\perp$ (§7.28; ainda no papel). (c) Só $\sigma\propto\mathbb 1$.
+
 ## 7. Modelos numéricos e semiclássicos (Python)
 
 Tudo aqui é `MODEL` ou verificação numérica. **Sucesso numérico não é prova.**
@@ -1787,6 +1801,7 @@ e $\Lambda_b\le F_a$ (H20, §7.30) é, neste modelo, **Cauchy–Schwarz**. A igu
 | FP1–FP2 | $F_e$ via base com twirl: $\sum_a\operatorname{Tr}(B_a^\dagger\Lambda B_a)=c\,l^2F_e$; instância: unidades matriciais ($c=1$) | `sum_trace_conj_chan`, `entFid_eq_sum_trace_basis`, `matrixUnit_twirl`, `entFid_eq_sum_matrixUnits` | `Quantum/EntanglementPTM.lean` | `THEOREM` (abstrato; Paulis **pendente**, §6.21) |
 | FP3–FP4 | base de Pauli: $\sum_pP_p^\dagger XP_p=2^k\operatorname{Tr}(X)\mathbb 1$ e $F_e=\frac1{4^k}\sum_p\Lambda_{pp}$ | `sum_chi`, `pauli_twirl`, `entFid_eq_sum_pauli` | `Quantum/PauliBasis.lean` | `THEOREM` (§6.22) |
 | FP5 | PTM = indicador de $S^\perp$ ⇒ $F_e=1/\lvert S\rvert$ (condicional em H17) | `entFid_eq_inv_card_of_ptm` | `Quantum/PauliBasis.lean` | `THEOREM` (condicional, §6.22) |
+| PI1–PI3 | Petz fixa $P$ se $K_aP=hK_a$ ($h,P$ unitários): $h$ comuta com $\tau$ e $S$; suporte | `IsPinvSqrt.commute`, `proj_mul_kraus_s`, `petz_recovers_of_intertwine`, `petz_recovers_of_unitary_intertwine` | `Recovery/PetzIntertwine.lean` | `THEOREM` (§6.23) |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
 | H43 | em $V_p$ ($k=1$, $\lvert E\rvert=2$): $\Lambda_b=F_a\cos\alpha_{ab}$ (Cauchy–Schwarz, $7\times10^{-16}$); folga $B-F_e=\frac14\sum_b(\min_{a\ne b}F_a-\Lambda_b)$, zero em uniforme/puro/$(\frac12,\frac12,0,0)$, média $0{,}026$ genérica (§7.48) | — | `experiments/petz_numerics/recovery.py` | dedução no papel + numérico (confirmada) |
 | H41/H42 | gradiente de $F^2$ em $\omega=\mathbb 1/e$: H41 ($\gamma\propto e^{-0{,}5}$) refutada ($+1{,}49$); H42 ($\kappa$ constante em $e$, $d=2$) refutada (17%); $\kappa\approx0{,}078$ ($d=1$) vs $0{,}013$ ($d=2$) (§7.46) | — | `experiments/petz_numerics/recovery.py` | refutadas (numérico) |
