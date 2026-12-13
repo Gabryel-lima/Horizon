@@ -675,3 +675,51 @@ if __name__ == "__main__":
             Fs.append(entanglement_fidelity(V, r, e, petz_kraus(V, r, e)))
             KL.append(knill_laflamme_defect(V, r, e))
         print(f"  dim R={r:3d}: F_e(Petz∘N) = {np.mean(Fs):.4f},  KL-defeito = {np.mean(KL):.3e}")
+
+
+def hp_code_isometry(k: int, n_b: int, d: int, rng: np.random.Generator, kind: str = "haar"):
+    """Hayden–Preskill como código (hipótese H7): V : ℂ^{2^k} → (D ⊗ R_e) ⊗ Z,
+    V|m> = (U ⊗ 1_{R_e})(|m> ⊗ |Φ>_{B,R_e}), com U Haar ou circuito Clifford (H,S,CNOT) em k+n_B qubits.
+    R = D ⊗ R_e (radiação coletada, |R| = 2^{d+n_B}), E = Z (resto do buraco negro, |E| = 2^{k+n_B−d}).
+    Devolve (V, r, e). Usa `clifford_unitary` de experiments/hayden_preskill."""
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "hayden_preskill"))
+    from hayden_preskill import clifford_unitary
+    n = k + n_b
+    U = unitary_group.rvs(2**n, random_state=rng) if kind == "haar" else clifford_unitary(n, rng)
+    # U[(D,Z),(m,b)] → T[D,e=b,Z,m] = U / √|B|
+    T = U.reshape(2**d, 2 ** (n - d), 2**k, 2**n_b) / np.sqrt(2**n_b)
+    T = np.transpose(T, (0, 3, 1, 2))            # (D, e, Z, m)
+    r, e = 2 ** (d + n_b), 2 ** (n - d)
+    return T.reshape(r * e, 2**k), r, e
+
+
+def hp_trace_blindness(V: np.ndarray, r: int, e: int, n_states: int, seed: int) -> float:
+    """Cota INFERIOR de ε₁ para l = 2: máximo entre `n_states` ρ aleatórios e os 3 eixos de Pauli
+    (ρ = |+><+| − |−><−| etc.; para códigos estabilizadores o supremo costuma estar num eixo de Pauli)."""
+    best = trace_blindness_lower(V, r, e, n_states, seed)
+    l = V.shape[1]
+    if l == 2:
+        omega = complementary(V, r, e, np.eye(l) / l)
+        for P in (np.array([[0, 1], [1, 0]]), np.array([[0, -1j], [1j, 0]]), np.diag([1.0, -1.0])):
+            best = max(best, trace_norm(complementary(V, r, e, P.astype(complex))) / 2.0)
+    return best
+
+
+def hp_clifford_vs_haar_table(k: int, n_b: int, ds, N: int, n_states: int, seed: int):
+    """{(kind, d): (ε_HS média, dp, ε₁ média, dp, fração de amostras com ε₁ < 0,05)} (ddof=1),
+    um `default_rng(seed)` por `kind` (mesma semente, ordem dos laços)."""
+    out = {}
+    for kind in ("haar", "clifford"):
+        rng = np.random.default_rng(seed)
+        for d in ds:
+            a, b = [], []
+            for _ in range(N):
+                V, r, e = hp_code_isometry(k, n_b, d, rng, kind)
+                a.append(hs_defect_norms(V, r, e)[1])
+                b.append(hp_trace_blindness(V, r, e, n_states, int(rng.integers(1 << 30))))
+            b = np.array(b)
+            out[(kind, d)] = (float(np.mean(a)), float(np.std(a, ddof=1)), float(b.mean()),
+                              float(b.std(ddof=1)), float(np.mean(b < 0.05)))
+    return out

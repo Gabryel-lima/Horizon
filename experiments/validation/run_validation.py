@@ -109,6 +109,13 @@ def h_trace_scaling(N: int) -> tuple[bool, str]:
     return -0.65 <= sl <= -0.35, f"inclinação de ε₁ (traço, cota inf.) vs |R|, |E|=4: {sl:.3f} (critério [−0,65, −0,35])"
 
 
+def h_clifford_bimodal(N: int) -> tuple[bool, str]:
+    t = rc.hp_clifford_vs_haar_table(1, 3, (2,), max(N, 20), 20, SEED + 1)
+    h, c = t[("haar", 2)], t[("clifford", 2)]
+    ok = h[3] < 0.1 and h[4] == 0.0 and 0.0 < c[4] < 1.0 and c[3] > 0.2
+    return ok, f"d=2: Haar ε₁={h[2]:.2f}±{h[3]:.2f}; Clifford ε₁={c[2]:.2f}±{c[3]:.2f}, frac(ε₁<0,05)={c[4]:.2f}"
+
+
 def h_traceless(N: int) -> tuple[bool, str]:
     out = []
     ok = True
@@ -137,6 +144,7 @@ CHECKS = [
     ("H", "ε_HS(Haar) ~ |R|^{-1/2}", h_scaling),
     ("H", "δ/ε² < 0,5 (termo linear de DR6)", h_delta),
     ("H", "H6: ε₁ (traço) ~ |R|^{-1/2}", h_trace_scaling),
+    ("H", "H7: Clifford bimodal vs Haar concentrado (HP)", h_clifford_bimodal),
     ("H", "norma em traço nulo = √(⌊e²/2⌋/e)", h_traceless),
     ("H", "HS engana: ε_HS→0 mas ε₁≥1", h_trace_vs_hs),
     ("H", "c=τ⁻¹ inadmissível em Haar (λmax(Q)>τ)", h_cptp_hyp),
