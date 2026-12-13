@@ -1332,6 +1332,20 @@ Petz P4 (Lean)             ──►  petz_kraus: F_e = 1 em código cego (testa
 
 **O que NÃO foi provado.** (i) A prova é de papel (revisada pelo Opus, não verificada por assistente de provas); formalizar em Lean exige fidelidade/Uhlmann, ausentes do Mathlib. (ii) Só $k=1$: para $k\ge2$ a cota vale pelos mesmos passos para cada par de Paulis anticomutantes, mas não testei. (iii) A cota é para um Pauli $b$ isolado; não limita $F_e=\frac1{4^k}\sum_a\Lambda_{aa}$ de forma justa (soma de $F$’s). (iv) Que Petz **sature** a cota (ótimo) em geral: só observado em Clifford exato. (v) Nada sobre buracos negros reais.
 
+### 7.31 Cota para $F_e$ com os três Paulis, e quão perto de ótimo é Petz ($k=1$; `fe_bound_three_paulis`, H21)
+
+`MODEL`/dedução no papel. Com $F_e(\Lambda)=\frac1{4}\sum_{b}\Lambda_{bb}$ ($\Lambda_{00}=1$; identidade padrão usada em §7.28, não formalizada) e H20 (§7.30), para **toda** recuperação $\mathcal R$:
+$$F_e(\mathcal R\circ\mathcal N)\;\le\;B:=\frac14\Bigl(1+\sum_{b\in\{X,Y,Z\}}\ \min_{a\ \text{anticomuta com}\ b}F_a\Bigr),\qquad F_a=F(\sigma^{(a)}_+,\sigma^{(a)}_-).$$
+Cada $\Lambda_{bb}\le F_a$ para os dois $a$ anticomutantes, então vale o mínimo. (É consequência direta de H20: o único ingrediente novo é somar.)
+
+> **H21 (formulada antes de rodar).** $F_e(\mathrm{Petz}\circ\mathcal N)\le B$. Refutação: $F_e-B>10^{-9}$. (Como segue de H20, só a **folga** $B-F_e$ é informativa.)
+
+**Resultado** ($k=1$, $n=4$, $n_B=3$, $d=2$; 80 códigos por família, semente 99; 30 por família no `make validate`): nenhuma violação ($\max(F_e-B)=10^{-15}$). Folga $B-F_e$: Clifford exato $\le5\times10^{-9}$ (**cota saturada**, $B=F_e$); Clifford perturbado ($\theta\le1$) média $0{,}004$, máx $0{,}014$; Haar média $0{,}019$, máx $0{,}032$. Teste: `test_h21_*`; validação: `h_fe_bound`.
+
+**Leitura.** Como $B$ limita *toda* recuperação, a folga limita **quão longe do ótimo** Petz está: neste tamanho, no máximo $0{,}032$ em $F_e$ (Haar). Isto é uma afirmação numérica de $n=4$, $k=1$, não um teorema de quase-otimalidade de Petz.
+
+**O que NÃO foi provado.** (i) A cota depende da prova de papel de H20 (revisada pelo Opus, não formalizada) e da identidade $F_e=\frac14\sum\Lambda_{bb}$ (padrão, não formalizada). (ii) Só $k=1$ e $n=4$: não sei como a folga cresce com $n$; em Haar a decodificação de Petz tem $1-F_e\approx$ constante (H14), então a folga pode ficar finita ou não. (iii) A cota ignora relações de complementaridade entre $F_X,F_Y,F_Z$ (o ambiente não distingue bem Paulis anticomutantes ao mesmo tempo); uma cota que as use poderia ser mais justa ou mais forte, **não derivada**.
+
 
 ---
 
@@ -1361,6 +1375,7 @@ Petz P4 (Lean)             ──►  petz_kraus: F_e = 1 em código cego (testa
 | EF1–EF6 | fidelidade de emaranhamento: produto tensorial, $F_e\le1$, desfasamento em $m$ setores ($\ge1/m$, $=1/m$ com postos iguais), apagamento $1/l^2$, desfasamento $\otimes$ apagamento $=1/(m\,l'^2)$ | `entFid_kron`, `entFid_le_one`, `one_div_card_le_entFid`, `entFid_dephase`, `entFid_erase`, `entFid_dephase_kron_erase` | `Quantum/EntanglementFidelity.lean` | `THEOREM` (aritmética dos canais-modelo; a ponte para Petz em estabilizadores é **conjectura**, §7.26) |
 | SD1–SD3 | dualidade simplética sobre $\mathbb F_2$: forma não degenerada, $\lvert S\rvert\cdot\lvert S^\perp\rvert=4^k$, $\lvert S^\perp\rvert/4^k=1/\lvert S\rvert$ | `sympForm_nondegenerate`, `card_mul_card_orthogonal`, `card_orthogonal_div` | `Codes/SymplecticDuality.lean` | `THEOREM` (só a contagem; a ponte para Petz é H17, numérica, §7.28) |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
+| H21 | $F_e(\mathcal R\circ\mathcal N)\le\frac14(1+\sum_b\min_{a\perp b}F_a)$, $k=1$; saturada em Clifford, folga $\le0{,}032$ para Petz (§7.31) | — | `experiments/petz_numerics/recovery.py` | dedução no papel + numérico |
 | H20 | $\lVert\Lambda(|+\rangle\langle-|)\rVert_1\le F(\sigma_+,\sigma_-)$ e $\Lambda_{bb}\le F$ para **toda** recuperação ($k=1$): dedução no papel (lema de purificações + monotonia de $F$), revisada pelo Opus; 960+960 checagens numéricas (§7.30) | — | `experiments/petz_numerics/recovery.py` | dedução no papel (não Lean) |
 | H18 | cota $\Lambda_{bb}\le F(\sigma_+,\sigma_-)$ em códigos aproximados ($k=1$; 1944 pares sem violação; satura em Clifford) (§7.29) | — | `experiments/petz_numerics/recovery.py` | numérico, conjectura |
 | N1–N9 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits, escala $\varepsilon_{\rm HS}\sim|R|^{-1/2}$ (Haar, §7.7), dependência em $|E|,|L|$ (§7.8), Petz vs. dual (§7.9), $\delta/\varepsilon^2$ vs. $|L|$ (§7.10), $\varepsilon'/\varepsilon$ num passo de emissão (§7.11), norma do canal de emissão em traço nulo (§7.12), Haar vs. pior caso (§7.13), saturação de $\sqrt{\lvert R'\rvert}$ (§7.14), código explícito saturante (§7.15), cegueira em norma de traço (§7.16), conferência da cota em traço do dual (§7.17), completamento CPTP e teste de $\mathcal N(\mathbb 1)\le\tau\mathbb 1$ (§7.18), escala de $\varepsilon_1$ em Haar com $\lvert E\rvert$ crescente (§7.19), $\delta/\varepsilon^2$ com $\lvert E\rvert,\lvert L\rvert$ maiores (§7.20), norma em traço nulo para $\lvert E\rvert=7,8,9$ (§7.21), Hayden–Preskill como código, Haar contra Clifford em traço (§7.22), profundidade do circuito Clifford (§7.23), HP com estabilizadores: contagem exata, independência de $n_B$, scrambling (§7.24), decodificação explícita de Petz em HP (§7.25), HP com $k=2$: $1-F_e=1-1/\lvert S\rvert$ (§7.26), síntese da linha Hayden–Preskill (§7.27), PTM de Petz∘N = projeção no comutante (§7.28) | — | `experiments/…` | `MODEL` / numérico |
