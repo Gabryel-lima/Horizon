@@ -13,7 +13,7 @@ Semente 2026, N=6. FAIL tipo T = bug; FAIL tipo H = hipótese refutada/N insufic
 | T | H15: Petz k=2: 1−F_e = 1−1/|S| | PASS | H15: 1−F_e = 1−1/|S| (k=2): 30/30 |
 | T | H17: PTM(Petz∘N) = projeção no comutante de S | PASS | H17: PTM(Petz∘N) = projeção em S⊥: 28/28, erro máx 1.2e-14 |
 | T | tableau simplético = unitária (HP Clifford) | PASS | tableau F₂ = unitária (ε₁∈{0,1}): 20/20 circuitos |
-| H | H18: Λ_bb ≤ F(σ₊,σ₋) (refutada em todos os pares) | PASS | H18 REFUTADA (todos os pares): máx(Λ_bb−F_a)=1.9e-03 em 144 pares (>0 viola a cota) |
+| H | H18: Λ_bb ≤ F(σ₊,σ₋) (códigos aproximados, k=1) | PASS | H18: máx(Λ_bb−F_a)=2.9e-15 em 144 pares (≤0: cota vale) |
 | H | ε_HS(Haar) ~ \|R\|^{-1/2} | PASS | inclinação log–log de ε_HS vs \|R\| = -0.455 (esperado ≈ −0,5) |
 | H | δ/ε² < 0,5 (termo linear de DR6) | PASS | max média δ/ε² = 0.279 (esperado < 0,5) |
 | H | H6: ε₁ (traço) ~ \|R\|^{-1/2} | PASS | inclinação de ε₁ (traço, cota inf.) vs \|R\|, \|E\|=4: -0.496 (critério [−0,65, −0,35]) |

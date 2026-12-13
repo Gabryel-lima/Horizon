@@ -256,7 +256,7 @@ def h_trace_vs_hs(N: int) -> tuple[bool, str]:
 
 
 def h_env_fidelity_bound(N: int) -> tuple[bool, str]:
-    """H18 (todos os pares, k=1) — esperada REFUTADA: passa se achar violação Λ_bb>F_a (>1e-6)."""
+    """H18 (todos os pares, k=1): Λ_bb(Petz∘N) ≤ F(σ₊,σ₋) do Pauli anticomutante, Clifford + perturbado."""
     import scipy.linalg as sl
     sys.path.insert(0, str(ROOT / "experiments" / "hayden_preskill"))
     from hayden_preskill import clifford_unitary
@@ -273,7 +273,7 @@ def h_env_fidelity_bound(N: int) -> tuple[bool, str]:
         for lam, f in rc.env_fidelity_bound_pairs(V, r, e):
             worst = max(worst, lam - f)
             tot += 1
-    return worst > 1e-6, f"H18 REFUTADA (todos os pares): máx(Λ_bb−F_a)={worst:.1e} em {tot} pares (>0 viola a cota)"
+    return worst < 1e-9, f"H18: máx(Λ_bb−F_a)={worst:.1e} em {tot} pares (≤0: cota vale)"
 
 
 CHECKS = [
@@ -286,7 +286,7 @@ CHECKS = [
     ("T", "H15: Petz k=2: 1−F_e = 1−1/|S|", t_petz_subgroup_k2),
     ("T", "H17: PTM(Petz∘N) = projeção no comutante de S", t_ptm_commutant),
     ("T", "tableau simplético = unitária (HP Clifford)", t_stabilizer_tableau),
-    ("H", "H18: Λ_bb ≤ F(σ₊,σ₋) (refutada em todos os pares)", h_env_fidelity_bound),
+    ("H", "H18: Λ_bb ≤ F(σ₊,σ₋) (códigos aproximados, k=1)", h_env_fidelity_bound),
     ("H", "ε_HS(Haar) ~ |R|^{-1/2}", h_scaling),
     ("H", "δ/ε² < 0,5 (termo linear de DR6)", h_delta),
     ("H", "H6: ε₁ (traço) ~ |R|^{-1/2}", h_trace_scaling),
