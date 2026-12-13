@@ -334,6 +334,20 @@ def dual_recovery_refined_bound(V: np.ndarray, r: int, e: int) -> float:
     return (2 * eps * np.sqrt(tau) + l * l * eps * eps) / tau
 
 
+def dual_recovery_split(V: np.ndarray, r: int, e: int):
+    """Espelho de `dual_recovery_approx_split`: devolve (erro_real, δ, ε‖ω‖_F, cota_split) com
+    δ = ‖D_KL(ω†)‖_F (termo linear) e cota_split = (2δ + |L|²ε²)/τ."""
+    l = V.shape[1]
+    omega = complementary(V, r, e, np.eye(l) / l)
+    eps = hs_defect_norms(V, r, e)[1]
+    tau = float(np.linalg.norm(omega) ** 2)
+    Y = omega.conj().T
+    D = V.conj().T @ np.kron(np.eye(r), Y) @ V - np.trace(Y @ omega) * np.eye(l)
+    delta = float(np.linalg.norm(D))
+    err = dual_recovery_check(V, r, e)[0]
+    return err, delta, float(eps * np.sqrt(tau)), (2 * delta + l * l * eps * eps) / tau
+
+
 def dual_recovery_table(l: int, es, rs, N: int, seed: int):
     """Tabela da §6.14: {(e, r): (erro_med, erro_dp, cota_med, cota_dp, razão_mín, cota2_med, cota2_dp, razão2_mín)}
     (ddof=1); cota = DR4 (|E|²ε²), cota2 = refinada DR5 (|L|²ε²)."""
