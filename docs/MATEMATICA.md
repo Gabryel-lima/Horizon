@@ -1487,6 +1487,18 @@ $$F_e(\mathcal R\circ\mathcal N)=\frac{1}{4^k}\sum_a\Lambda_{aa}\ \le\ \frac{\lv
 
 **O que NÃO foi provado.** (a) A simetria é numérica (1300 casos, uma $\sigma$ Wishart por código); só provei, no papel, a parte $P\in S$ (onde $\mathcal N(P\sigma P^\dagger)=\mathcal N(\sigma)$ por §6.26) e não a de $S^\perp$ nem a dos demais. (b) Não há fórmula fechada de $F_e(\sigma)$; o item 1 do resumo **segue aberto**. (c) Nada em Lean.
 
+### 7.56 H51: cota $F_e\le B(V)$ para códigos HP **não** Clifford (pré-registro; item 3)
+
+`MODEL`. Todo o resultado exato $F_e=1/\lvert S\rvert$ (§6.27–6.32) é para Clifford. Fora disso $S$ não existe. A cota de §7.30 (papel, $k=1$, estados puros) sugere uma generalização **sem** Clifford. Para $a\ne0$ seja $H_a$ o Pauli hermitiano, $\Pi_\pm=(\mathbb 1\pm H_a)/2$, $\rho_\pm^a=\mathcal N^c(\Pi_\pm)/\operatorname{Tr}(\Pi_\pm)$ e $F_a=F(\rho^a_+,\rho^a_-)$. Defino
+$$B(V)=\frac1{4^k}\Big(1+\sum_{b\ne0}\ \min_{a:\ \langle a,b\rangle=1}F_a\Big).$$
+Em Clifford exato $F_a\in\{0,1\}$ ($F_a=0\iff a\in S$) e $B(V)=\lvert S^\perp\rvert/4^k=1/\lvert S\rvert$ (SD3), isto é, $B$ reproduz a cota de §6.30.
+
+> **H51 (formulada antes de rodar).** Para todo código HP (Clifford, Clifford dopado com porta não Clifford, Haar) e **toda** recuperação, em particular a de Petz com $\sigma=\mathbb 1/l$, vale $F_e\le B(V)$.
+
+**Critério de refutação (fixado antes de rodar).** $(k,n_B,d)\in\{(1,3,2),(2,3,2),(2,4,2)\}$; para cada: 8 sementes por família: (i) Clifford profundidade 150, (ii) Clifford seguido de $e^{-i\theta Z_aZ_b}$ com $\theta\in\{0{,}2;0{,}5\}$ e par $(a,b)$ aleatório (não Clifford), (iii) Haar. Compara $F_e$(Petz) com $B(V)$. **H51 é refutada** se $F_e-B(V)>10^{-9}$ em algum caso. Registro a folga $B-F_e$ por família. **Atenção ao que isto testa:** a cota de §7.30 foi deduzida (papel) só para $k=1$ e estados *puros*; aqui uso $k\ge2$ e estados *mistos* $\Pi_\pm/\operatorname{Tr}$, então um teste que passa **não** é uma prova.
+
+**O que NÃO foi provado (a preencher).**
+
 ## 8. Ligação entre as camadas
 
 ```text
