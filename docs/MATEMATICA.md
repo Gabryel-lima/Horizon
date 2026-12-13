@@ -1386,6 +1386,27 @@ Diferenças $\text{folga}(5)-\text{folga}(3)$: $0{,}009$ ($d=1$) e $0{,}005$ ($d
 
 **O que NÃO foi provado.** Que Petz é ou não ótimo em $d=1$ (a folga $0{,}12$ pode ser frouxidão de $B$); nada de $k\ge2$; a localização do pico.
 
+### 7.34 Recuperação ótima por iteração de Reimpell–Werner: Petz é quase ótimo e $B$ é frouxa em $d=1$ (`optimal_recovery_fe`, H24, numérica)
+
+`MODEL`. Pergunta (§7.33): a folga $B-F_e(\mathrm{Petz})\approx0{,}12$ em $d=1$ vem de $B$ frouxa ou de Petz subótimo? Calculei a $F_e$ máxima sobre recuperações CPTP. $F_e=\frac1{l^2}\sum_{ij}\lvert\operatorname{Tr}(R_iK_j)\rvert^2=\sum_i\langle R_i|M|R_i\rangle/l^2$ com $M=\sum_j|K_j^\dagger\rangle\!\rangle\langle\!\langle K_j^\dagger|$, a maximizar com $\sum_iR_i^\dagger R_i=\mathbb 1$. Iteração (Reimpell–Werner): $A_i=MR_i=\sum_j\operatorname{Tr}(R_iK_j)K_j^\dagger$, $R_i\leftarrow A_iQ^{-1/2}$, $Q=\sum_kA_k^\dagger A_k$; cada iterada é CPTP (factível), logo o valor é um **limite inferior** do ótimo.
+
+**Dois erros meus, corrigidos antes de rodar o experimento.** (1) Primeira versão conjugava $c_{ij}=\operatorname{Tr}(R_iK_j)$ no gradiente: a iteração parou **abaixo** de Petz ($0{,}75359<0{,}75367$, impossível para um máximo, já que Petz é factível); isso denunciou o erro. Sem a conjugação: $\ge$ Petz em todos os casos. (2) Inclui Petz como um dos inícios.
+
+> **H24 (formulada antes de rodar).** Em Haar ($k=1$, $n_B=3$, $d=1$): $F_e(\text{ótimo})-F_e(\mathrm{Petz})<0{,}03$, isto é, $B$ é frouxa, não Petz subótimo. Refutação: ótimo$-$Petz $>0{,}06$.
+
+**Resultado** (10 códigos por $d$, semente 8080, $m=l\,r$ Kraus, 4 inícios, 500 iterações):
+
+| $d$ | $F_e$ Petz | $F_e$ ótimo (LB) | $B$ | ótimo$-$Petz | $B-$ótimo |
+|---|---|---|---|---|---|
+| 1 | $0{,}7782$ | $0{,}7788$ | $0{,}8880$ | $0{,}0006$ (máx $0{,}0012$, mín $4\times10^{-4}$) | $0{,}109$ (mín $0{,}093$) |
+| 2 (extra, não declarado) | $0{,}9552$ | $0{,}9552$ | $0{,}9714$ | $\sim10^{-6}$ | $0{,}016$ |
+
+**H24 não refutada.** **Evidência de que é o ótimo global (e não só um máximo local):** em 4 códigos, 5 inícios aleatórios independentes mais o início em Petz convergem ao **mesmo valor até a 5ª casa**. Não é prova: não verifiquei a condição dual de otimalidade (SDP).
+
+**Consequências (numéricas).** (i) $B$ **é frouxa** por $\sim0{,}11$ em $d=1$: a folga de §7.32–§7.33 vem de $B$, não de Petz. (ii) Petz **não é exatamente ótimo** em Haar: ótimo$-$Petz $\ge4\times10^{-4}$ em todos os 10 códigos com $d=1$, embora minúsculo; portanto “Petz extrai tudo o que é possível” (H17/H15) é uma propriedade de **Clifford**, não de Haar. (iii) Um limite justo exigiria uma cota que use a complementaridade entre $F_X,F_Y,F_Z$ (não derivada).
+
+**O que NÃO foi provado.** Otimalidade global (ver acima); nada de $k\ge2$, $n_B\ne3$; que a diferença ótimo$-$Petz seja $O(10^{-3})$ em geral (só $n=4$, $d=1,2$).
+
 
 ---
 
@@ -1415,6 +1436,7 @@ Diferenças $\text{folga}(5)-\text{folga}(3)$: $0{,}009$ ($d=1$) e $0{,}005$ ($d
 | EF1–EF6 | fidelidade de emaranhamento: produto tensorial, $F_e\le1$, desfasamento em $m$ setores ($\ge1/m$, $=1/m$ com postos iguais), apagamento $1/l^2$, desfasamento $\otimes$ apagamento $=1/(m\,l'^2)$ | `entFid_kron`, `entFid_le_one`, `one_div_card_le_entFid`, `entFid_dephase`, `entFid_erase`, `entFid_dephase_kron_erase` | `Quantum/EntanglementFidelity.lean` | `THEOREM` (aritmética dos canais-modelo; a ponte para Petz em estabilizadores é **conjectura**, §7.26) |
 | SD1–SD3 | dualidade simplética sobre $\mathbb F_2$: forma não degenerada, $\lvert S\rvert\cdot\lvert S^\perp\rvert=4^k$, $\lvert S^\perp\rvert/4^k=1/\lvert S\rvert$ | `sympForm_nondegenerate`, `card_mul_card_orthogonal`, `card_orthogonal_div` | `Codes/SymplecticDuality.lean` | `THEOREM` (só a contagem; a ponte para Petz é H17, numérica, §7.28) |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
+| H24 | $F_e$ ótima (limite inferior, Reimpell–Werner) $-$ $F_e$(Petz) $\approx6\times10^{-4}$ em Haar $d=1$; $B$ frouxa por $0{,}11$ (§7.34) | — | `experiments/petz_numerics/recovery.py` | numérico, hipótese não refutada |
 | H23 | folga $B-F_e(\mathrm{Petz})$ em Haar ($k=1$, $n_B=3$) em função de $d$: nula em $d=0$ ($F_e=B=\frac14$), pico em $d=1$ ($0{,}12$), $0{,}018$ em $d=2$, $0{,}002$ em $d=3$ (§7.33) | — | `experiments/petz_numerics/recovery.py` | numérico, hipótese não refutada |
 | H22 | folga $B-F_e(\mathrm{Petz})$ em Haar ($k=1$): estabiliza em $n_B$ ($d=1\approx0{,}12$, $d=2\approx0{,}024$) (§7.32) | — | `experiments/petz_numerics/recovery.py` | numérico, hipótese não refutada |
 | H21 | $F_e(\mathcal R\circ\mathcal N)\le\frac14(1+\sum_b\min_{a\perp b}F_a)$, $k=1$; saturada em Clifford, folga $\le0{,}032$ para Petz (§7.31) | — | `experiments/petz_numerics/recovery.py` | dedução no papel + numérico |

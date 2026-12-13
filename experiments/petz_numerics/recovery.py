@@ -900,3 +900,33 @@ def fe_gap_d_table(n_b: int, ds, N: int, seed: int):
         g = np.array(bs) - np.array(fes)
         out[d] = (float(np.mean(fes)), float(np.mean(bs)), float(g.mean()), float(g.std(ddof=1)), float(g.min()), r, e)
     return out
+
+
+def optimal_recovery_fe(V: np.ndarray, r: int, e: int, restarts: int = 4, iters: int = 400,
+                        seed: int = 0, m: int | None = None, petz_start: bool = True) -> float:
+    """LIMITE INFERIOR da F_e ótima sobre recuperações CPTP, por iteração de Reimpell–Werner:
+    F_e = (1/l²) Σ_ij |Tr(R_i K_j)|²; A_i = Σ_j Tr(R_i K_j) K_j† (= M R_i, gradiente); R_i ← A_i (Σ_k A_k†A_k)^{-1/2}.
+    Cada iterada é CPTP (no suporte de 𝒩), logo o valor devolvido é factível, mas pode ser máximo
+    local. O 1º início é Petz (+ ruído 1e-3), os demais são aleatórios (m = l·r Kraus); devolve o melhor."""
+    l = V.shape[1]
+    Ks = kraus_ops(V, r, e)
+    m = l * r if m is None else m
+    rng = np.random.default_rng(seed)
+    best = 0.0
+    for t in range(restarts):
+        if t == 0 and petz_start:                     # início em Petz (+ ruído pequeno nos Kraus extras)
+            R = [Mi.copy() for Mi in petz_kraus(V, r, e)]
+            R += [1e-3 * (rng.normal(size=(l, r)) + 1j * rng.normal(size=(l, r))) for _ in range(m - len(R))]
+        else:
+            R = [rng.normal(size=(l, r)) + 1j * rng.normal(size=(l, r)) for _ in range(m)]
+        Q = sum(Ri.conj().T @ Ri for Ri in R)
+        S = _pinv_sqrt(Q)
+        R = [Ri @ S for Ri in R]
+        for _ in range(iters):
+            A = [sum(np.trace(Ri @ K) * K.conj().T for K in Ks) for Ri in R]
+            Q = sum(Ai.conj().T @ Ai for Ai in A)
+            S = _pinv_sqrt(Q)
+            R = [Ai @ S for Ai in A]
+        fe = sum(abs(np.trace(Ri @ K)) ** 2 for Ri in R for K in Ks) / l**2
+        best = max(best, float(fe))
+    return best
