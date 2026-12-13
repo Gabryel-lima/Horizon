@@ -681,6 +681,30 @@ $$\lVert\mathcal R(\mathcal N(\rho))-\rho\rVert_1\le(1+\sqrt{\lvert L\rvert})\sq
 * **Defeito estrutural (apontado na revisão):** a construção **não recupera nem códigos exatos** ($\varepsilon=0$), a menos que $\omega$ tenha espectro plano. No caso exato $V=U(\mathbb 1_L\otimes\lvert\psi\rangle)$, $Q=U(\mathbb 1_L\otimes\sigma)U^\dagger$ com $\operatorname{spec}\sigma=\operatorname{spec}\omega$, logo $\lambda_{\max}(Q)=\max_ip_i\ge\sum p_i^2=\tau$, com igualdade só se $\omega$ é plano no suporte. Então $c=\tau^{-1}$ é inadmissível e, com $c=1/\lambda_{\max}$, $\mathcal R\mathcal N(\rho)=c\tau\rho+(1-c\tau)\lvert u\rangle\!\langle u\rvert\ne\rho$ (exemplo conferido: $\psi=\sqrt{0{,}9}\lvert00\rangle+\sqrt{0{,}1}\lvert11\rangle$ dá $c\tau=0{,}911$ e erro em traço $0{,}17$ com $\varepsilon=0$). Ou seja, a falha de $c=\tau^{-1}$ em Haar **não** é só efeito de aproximação: a hipótese equivale, no caso exato, a $\omega$ plano ($[[5,1,3]]$ satisfaz por ter $\omega$ plano; Haar tende a isso quando $\omega\to\mathbb 1/\lvert E\rvert$). **Moral:** este completamento é um resultado fraco; o recuperador CPTP *exato* para $\omega$ geral continua sendo o de Petz (§6.8).
 * O erro real é **muito** maior que o do mapa de Petz (CPTP exato nos códigos cegos): o ramo "falha" gasta probabilidade.
 
+### 6.19 Fidelidade de emaranhamento: produto, desfasamento e apagamento — `Horizon/Quantum/EntanglementFidelity.lean`
+
+`THEOREM` (aritmética dos canais-modelo). **Definição.** Para um canal de Kraus $\{M_i\}$ em $\mathbb C^l$, com entrada maximamente emaranhada,
+$$F_e=\frac{\sum_i\lvert\operatorname{Tr}M_i\rvert^2}{l^2}\qquad(\texttt{entFid}).$$
+
+| # | Enunciado (nome em Lean) | Prova (ideia) |
+|---|---|---|
+| EF1 | $F_e(\Phi\otimes\Psi)=F_e(\Phi)\,F_e(\Psi)$ (`entFid_kron`, Kraus $A_i\otimes B_j$) | $\operatorname{Tr}(A\otimes B)=\operatorname{Tr}A\operatorname{Tr}B$ (`Matrix.trace_kronecker`); a soma sobre pares fatora; $\operatorname{card}(l\times l')=l\,l'$ |
+| EF2 | $F_e\le1$ se $\sum M_i^\dagger M_i=\mathbb 1$ (`entFid_le_one`) | Cauchy–Schwarz em HS: $\lvert\operatorname{Tr}M\rvert^2\le l\operatorname{Tr}(M^\dagger M)$ (usa `norm_trace_conjTranspose_mul_le` com $\mathbb 1$); somar e usar $\sum\operatorname{Tr}M^\dagger M=\operatorname{Tr}\mathbb 1=l$ |
+| EF3 | desfasamento em $m$ setores ($\sum P_i=\mathbb 1$): $F_e\ge1/m$ (`one_div_card_le_entFid`) | $l=\lvert\sum\operatorname{Tr}P_i\rvert\le\sum\lvert\operatorname{Tr}P_i\rvert$ e $(\sum x_i)^2\le m\sum x_i^2$ (`sq_sum_le_card_mul_sum_sq`) |
+| EF4 | com traços iguais (mesmo posto): $F_e=1/m$ (`entFid_dephase`) | $m\operatorname{Tr}P_{i_0}=l$ $\Rightarrow$ $\lvert\operatorname{Tr}P_i\rvert=l/m$; $\sum_i(l/m)^2/l^2=1/m$ |
+| EF5 | apagar e repor um estado puro $u$ (Kraus $\lvert u\rangle\!\langle i\rvert$): $F_e=1/l^2$ (`entFid_erase`) | $\operatorname{Tr}(\lvert u\rangle\!\langle i\rvert)=u_i$ e $\sum_i\lvert u_i\rvert^2=1$ |
+| EF6 | desfasamento ($m$ setores em $l$) $\otimes$ apagamento (em $l'$): $F_e=\dfrac1{m\,l'^2}$ (`entFid_dephase_kron_erase`) | EF1 + EF4 + EF5 |
+
+`#print axioms` de todos: `propext`, `Classical.choice`, `Quot.sound` (os três padrão).
+
+**Leitura física.** EF6 é a *aritmética* de $1-F_e=1-1/\lvert S\rvert$ (§7.26): se o subgrupo $S$ de Paulis lógicos que vazam tem centro de tamanho $m=2^c$ e $j$ qubits inteiros, $\lvert S\rvert=m\cdot4^j$ e $F_e=1/(m\,l'^2)$ com $l'^2=4^j$. Cada gerador do centro custa um fator $\tfrac12$, cada qubit lógico perdido custa $\tfrac14$, e **a fidelidade multiplica** (EF1).
+
+**O que NÃO está provado (importante).**
+* **Que o canal efetivo $\mathcal R_{\rm Petz}\circ\mathcal N$ de um código estabilizador seja** desfasamento $\otimes$ apagamento (decomposição centro/simplética de $S$ e identificação do canal). EF1–EF6 só dizem quanto vale $F_e$ **se** o canal é esse; a ponte é a conjectura da §7.26.
+* **Que o Petz atinge esse $F_e$** (ou que é ótimo).
+* EF4 exige **traços iguais**; setores de postos diferentes dão $F_e>1/m$ (EF3 só dá a desigualdade).
+* $F_e$ de entrada maximamente emaranhada **não distingue** $S$ abeliano de não abeliano de mesmo tamanho (EF6 depende de $m\,l'^2$ apenas).
+
 ---
 
 ## 7. Modelos numéricos e semiclássicos (Python)
@@ -1264,6 +1288,7 @@ Petz P4 (Lean)             ──►  petz_kraus: F_e = 1 em código cego (testa
 | TN1–TN5 | norma de traço por dualidade (sup sobre unitárias): desigualdade triangular, homogeneidade, definitude (**é norma**) e conversão HS→traço $\lVert A\rVert_1\le\sqrt n\lVert A\rVert_F$ | `traceNorm`, `norm_trace_mul_le_traceNorm`, `traceNorm_add_le`, `traceNorm_smul`, `traceNorm_eq_zero_iff`, `traceNorm_le_sqrt_card_mul_hsNorm` | `Quantum/TraceNorm.lean` | `THEOREM` |
 | DT1–DT2 | recuperação aproximada em **norma de traço** pelo dual reescalado, com fator $\sqrt{\lvert L\rvert}$; caso exato | `dual_recovery_trace`, `dual_recovery_trace_exact` | `Quantum/ApproxRecoveryTrace.lean` | `THEOREM` |
 | CP1–CP2 | completamento CPTP do dual escalado (Kraus explícita) e recuperação aproximada **por canal** em norma de traço, condicional em $\mathbb 1-cQ\succeq0$ | `exists_cptp_completion`, `approx_recovery_cptp_trace` | `Quantum/ApproxRecoveryCPTP.lean` | `THEOREM` (condicional) |
+| EF1–EF6 | fidelidade de emaranhamento: produto tensorial, $F_e\le1$, desfasamento em $m$ setores ($\ge1/m$, $=1/m$ com postos iguais), apagamento $1/l^2$, desfasamento $\otimes$ apagamento $=1/(m\,l'^2)$ | `entFid_kron`, `entFid_le_one`, `one_div_card_le_entFid`, `entFid_dephase`, `entFid_erase`, `entFid_dephase_kron_erase` | `Quantum/EntanglementFidelity.lean` | `THEOREM` (aritmética dos canais-modelo; a ponte para Petz em estabilizadores é **conjectura**, §7.26) |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
 | N1–N9 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits, escala $\varepsilon_{\rm HS}\sim|R|^{-1/2}$ (Haar, §7.7), dependência em $|E|,|L|$ (§7.8), Petz vs. dual (§7.9), $\delta/\varepsilon^2$ vs. $|L|$ (§7.10), $\varepsilon'/\varepsilon$ num passo de emissão (§7.11), norma do canal de emissão em traço nulo (§7.12), Haar vs. pior caso (§7.13), saturação de $\sqrt{\lvert R'\rvert}$ (§7.14), código explícito saturante (§7.15), cegueira em norma de traço (§7.16), conferência da cota em traço do dual (§7.17), completamento CPTP e teste de $\mathcal N(\mathbb 1)\le\tau\mathbb 1$ (§7.18), escala de $\varepsilon_1$ em Haar com $\lvert E\rvert$ crescente (§7.19), $\delta/\varepsilon^2$ com $\lvert E\rvert,\lvert L\rvert$ maiores (§7.20), norma em traço nulo para $\lvert E\rvert=7,8,9$ (§7.21), Hayden–Preskill como código, Haar contra Clifford em traço (§7.22), profundidade do circuito Clifford (§7.23), HP com estabilizadores: contagem exata, independência de $n_B$, scrambling (§7.24), decodificação explícita de Petz em HP (§7.25), HP com $k=2$: $1-F_e=1-1/\lvert S\rvert$ (§7.26), síntese da linha Hayden–Preskill (§7.27) | — | `experiments/…` | `MODEL` / numérico |
 

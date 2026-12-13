@@ -60,9 +60,6 @@ theorem entFid_kron (A : ι → Matrix l l ℂ) (B : κ → Matrix l' l' ℂ) :
   simp only [Matrix.trace_kronecker, norm_mul, mul_pow]
   rw [← Finset.sum_mul_sum]
   rw [div_mul_div_comm]
-  congr 1
-  · rw [Finset.sum_mul_sum]
-  · ring
 
 /-- `|Tr M|² ≤ l · Tr(M†M)` (Cauchy–Schwarz com a identidade). -/
 lemma norm_trace_sq_le (M : Matrix l l ℂ) :
