@@ -97,6 +97,7 @@ def h_scaling(N: int) -> tuple[bool, str]:
 
 def h_delta(N: int) -> tuple[bool, str]:
     t = rc.delta_over_eps2_table((2, 3), 2, (32, 64), N, SEED)
+    t.update({(k[0] + 100, k[1]): v for k, v in rc.delta_over_eps2_table((2, 4), 4, (32,), N, SEED).items()})
     m = max(v[0] for v in t.values())
     return m < 0.5, f"max média δ/ε² = {m:.3f} (esperado < 0,5)"
 
