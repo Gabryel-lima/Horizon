@@ -1527,6 +1527,17 @@ Em Clifford exato $F_a\in\{0,1\}$ ($F_a=0\iff a\in S$) e $B(V)=\lvert S^\perp\rv
 
 **O que NÃO foi provado.** (a) $n\le8$ qubits, profundidade 8 fixa para H52/H53 (não varrida), $N=10$ sementes por $(\text{caso},\tau)$ e apenas dois $(k,n_B,d)$. (b) A não monotonicidade de $F_e$ em $\tau$ pode ser ruído; não testei. (c) “Realista” aqui = circuito caótico local, **não** SYK nem gravidade; a fase 2 (Hamiltoniano) ainda não existe. (d) A curva de Page validada é a de um estado puro aleatório, **não** da evaporação com emissão por passos (`evaporation_step_V` não foi usada nesta fase). (e) Nada em Lean.
 
+### 7.58 Simulador, fase 2: scrambler SYK pequeno (pré-registro H55–H56)
+
+`MODEL`. Fase 2 do §7.57: o scrambler é a evolução $U(t)=e^{-iHt}$ de um Hamiltoniano **SYK$_4$** de $2n$ Majoranas ($n=k+n_B$ qubits, Jordan–Wigner): $H=\sum_{i<j<k<l}J_{ijkl}\chi_i\chi_j\chi_k\chi_l$, $J_{ijkl}\sim\mathcal N(0,\,3!/N^3)$ com $N=2n$ ($J=1$), $\{\chi_i,\chi_j\}=\delta_{ij}$. É o modelo-brinquedo padrão de buraco negro quântico caótico (diagonalização exata; $n=5$, $N=10$). **Limite declarado:** $N=10$ Majoranas é minúsculo; isto **não** é o limite de $N$ grande/gravitacional, só testa se o comportamento de Haar/Clifford aparece num scrambler com Hamiltoniano local-em-Majoranas.
+
+> **H55.** $F_e(\text{Petz})\le B(V)$ (H51) em todo $t$ e instância SYK. *Refutação:* $F_e-B>10^{-9}$ em qualquer caso.
+> **H56.** Em tempo tardio ($t=50$), $F_e$ médio de SYK fica a $\le0{,}1$ do $F_e$ médio de Haar para o mesmo $(k,n_B,d)$ (mesmo $N$ de amostras). *Refutação:* $\lvert\bar F_e^{\rm SYK}(50)-\bar F_e^{\rm Haar}\rvert>0{,}1$ em algum dos dois $(k,n_B,d)$.
+
+**Protocolo (fixado antes de rodar).** $(k,n_B,d)\in\{(1,4,2),(2,3,2)\}$; $N=20$ instâncias SYK (semente base 5801) por caso; $t\in\{0;\,0{,}5;\,1;\,2;\,5;\,10;\,20;\,50\}$; $N=20$ unitárias de Haar (semente 5802) por caso como referência. Registro $\bar F_e(t)$, $\overline{B-F_e}(t)$ e desvio-padrão amostral.
+
+**O que NÃO foi provado (a preencher).**
+
 ## 8. Ligação entre as camadas
 
 ```text
