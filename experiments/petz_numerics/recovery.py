@@ -264,7 +264,7 @@ def _entropy_bits(rho: np.ndarray) -> float:
 
 def evaporation_step_V(V: np.ndarray, U: np.ndarray, r: int, rp: int, ep: int) -> np.ndarray:
     """V_{t+1} = (1_r ⊗ U) V : (R ⊗ B) → (R ⊗ R') ⊗ B', com U : B → R' ⊗ B' (índices (j,b) ↔ j·ep+b)."""
-    e = V.shape[0] // r
+    assert U.shape == (rp * ep, V.shape[0] // r)
     return np.kron(np.eye(r), U) @ V
 
 
@@ -283,8 +283,7 @@ def five_qubit_timeline() -> list[dict[str, float]]:
         B = np.transpose(Mr, (1, 0, 2)).reshape(2 ** t, 2 * 2 ** (5 - t))
         rho_R = B @ B.conj().T
         S_R, S_LR, S_L = _entropy_bits(rho_R), _entropy_bits(rho_LR), 1.0
-        Vt = V.reshape(2 ** t, 2 ** (5 - t), 2).reshape(2 ** t * 2 ** (5 - t), 2)
-        kl = knill_laflamme_defect(Vt, 2 ** t, 2 ** (5 - t))
+        kl = knill_laflamme_defect(V, 2 ** t, 2 ** (5 - t))
         rows.append({"t": t, "S_R": S_R, "S_LR": S_LR, "I": S_L + S_R - S_LR, "kl": kl})
     return rows
 

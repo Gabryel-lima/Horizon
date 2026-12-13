@@ -207,8 +207,23 @@ def test_evaporation_step_commutes_with_complementary_channel():
 
 
 def test_five_qubit_timeline_page_step():
-    """ET1: I(L':R_t)=0 para t≤2 e =2 para t≥3; defeito de KL nulo ⇔ t≥3 (ambiente com ≥3 qubits... corte)."""
+    """ET1: I(L':R_t)=0 para t≤2 e =2 para t≥3; defeito de KL nulo ⇔ t≥3."""
     rows = rc.five_qubit_timeline()
     for row in rows:
         assert abs(row["I"] - (0.0 if row["t"] <= 2 else 2.0)) < 1e-9
         assert (row["kl"] < 1e-9) == (row["t"] >= 3)
+
+
+def test_evaporation_step_strict_isometry():
+    """EV1/EV3 com U : B(e=2) → R'(2)⊗B'(2) isometria estrita (e < rp·ep)."""
+    rng = np.random.default_rng(32)
+    l, r, e, rp, ep = 2, 3, 2, 2, 2
+    V = rc.haar_isometry(l, r, e, rng)
+    U = unitary_group.rvs(rp * ep, random_state=rng)[:, :e]
+    assert np.allclose(U.conj().T @ U, np.eye(e))
+    V2 = rc.evaporation_step_V(V, U, r, rp, ep)
+    assert np.allclose(V2.conj().T @ V2, np.eye(l))
+    rho = np.array([[0.6, 0.1j], [-0.1j, 0.4]])
+    K = [U.reshape(rp, ep, e)[j] for j in range(rp)]
+    cE = rc.complementary(V, r, e, rho)
+    assert np.allclose(rc.complementary(V2, r * rp, ep, rho), sum(k @ cE @ k.conj().T for k in K), atol=1e-10)

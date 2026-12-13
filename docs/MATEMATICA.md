@@ -498,7 +498,7 @@ Em Lean: `stepV V U`, `stepU U` (a isometria $\mathbb 1\otimes U$), `emitK U j` 
 | EV1 | $\mathcal N^c_{t+1}(\rho)=\sum_jK_j\,\mathcal N^c_t(\rho)\,K_j^\dagger$ (o complemento evolui pelo canal de emissão) | `chanC_step` | `THEOREM` |
 | EV2 | se $\mathcal N_t^c$ é cego com resíduo $\omega$, então $\mathcal N_{t+1}^c$ é cego com resíduo $\sum_jK_j\omega K_j^\dagger$ | `blind_step` | `THEOREM` |
 | EV3 | $U^\dagger U=\mathbb 1\Rightarrow V_{t+1}$ é isometria | `stepU_gram`, `stepV_isometry` | `THEOREM` |
-| EV4 | cego em $t$ ⇒ recuperação exata em $t+1$ (a informação **permanece** recuperável) | `recovery_persists` | `THEOREM` |
+| EV4 | com $V_t$, $U$ isometrias: cego em $t$ ⇒ recuperação exata em $t+1$ (a informação **permanece** recuperável) | `recovery_persists` | `THEOREM` |
 | ET1 | no $[[5,1,3]]$ com $R_t$ = primeiros $t$ qubits: $B_t$ cego $\iff t\ge3$ | `five_qubit_timeline` | `THEOREM` |
 
 **Prova de EV1.** $\mathcal N^c_{t+1}(\rho)=\operatorname{Tr}_{R_t R'}\big[(\mathbb 1\otimes U)V\rho V^\dagger(\mathbb 1\otimes U)^\dagger\big]$. Como $\mathbb 1_{R_t}\otimes U$ age só em $B_t$, o traço em $R_t$ passa por dentro: $\operatorname{Tr}_{R_t}$ dá $\mathcal N^c_t(\rho)$, e o que resta é $\operatorname{Tr}_{R'}[U\,\mathcal N_t^c(\rho)\,U^\dagger]=\sum_jK_j\mathcal N_t^c(\rho)K_j^\dagger$. EV2 segue: $\mathcal N^c_t(\rho)=\operatorname{Tr}(\rho)\omega$ e linearidade. EV4 é EV2 + EV3 + Teorema 1 (cego ⇒ recuperável).
@@ -509,7 +509,7 @@ Em Lean: `stepV V U`, `stepU U` (a isometria $\mathbb 1\otimes U$), `emitK U j` 
 
 **Figura 4.** Código $[[5,1,3]]$ com $L'$ maximamente emaranhado ao qubit lógico. (a) $S(R_t)$ e $S(L'R_t)$: curva de Page em degrau (exata, $N=1$, sem barras de erro: cálculo determinístico). (b) $I(L':R_t)=S(L')+S(R_t)-S(L'R_t)$ salta de $0$ para $2$ bits em $t=3$ (guia vertical é visual). Coerente com ET1 (`five_qubit_timeline`, `test_five_qubit_timeline_page_step`) e EV1 (`test_evaporation_step_commutes_with_complementary_channel`).
 
-**Leitura física.** A "curva de Page" aparece como uma transição de fase da cegueira do complemento: enquanto o buraco negro restante $B_t$ é grande, $R_t$ não sabe nada ($I=0$); quando $B_t$ fica pequeno o bastante, $B_t$ fica cego e $R_t$ reconstrói tudo. EV2/EV4 dizem que, uma vez cego, **continua** cego em toda a evolução posterior por emissões (a informação não é "perdida de novo").
+**Leitura física.** A "curva de Page" aparece como uma transição de fase da cegueira do complemento: enquanto o buraco negro restante $B_t$ é grande, $R_t$ não sabe nada ($I=0$); quando $B_t$ fica pequeno o bastante, $B_t$ fica cego e $R_t$ reconstrói tudo. EV2/EV4 dizem que, uma vez cego, **continua** cego após cada emissão (por indução em EV2 para vários passos — a indução **não** foi formalizada). No modelo, $U$ age só em $B_t$ (sem interação com a radiação já emitida), então EV2 é puro processamento de dados.
 
 **Limitações (leia antes de citar).**
 * Só **cortes de cauda** do $[[5,1,3]]$ foram decididos; **não** formalizei que o corte $t+1$ é `stepV` do corte $t$ para um $U$ específico (há consistência com EV2, não uma identificação em Lean). Tampouco o "qubit emitido" é aleatório: aqui a ordem dos qubits é fixa.

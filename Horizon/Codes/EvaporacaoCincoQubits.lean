@@ -14,8 +14,9 @@ Modelo: o buraco negro é o bloco de 5 qubits que codifica o qubit interior `L` 
 `[[5,1,3]]`; a cada passo ele emite o **primeiro** qubit restante (a radiação `R_t` = primeiros `t`
 qubits, o buraco negro remanescente `B_t` = últimos `5−t`, o "ambiente" do Teorema 1).
 
-**Resultado** (`five_qubit_timeline`): o complemento `B_t` é cego — logo, pelo Teorema 1, o interior
-é exatamente recuperável de `R_t` — **se e somente se `t ≥ 3`**. É uma "curva de Page" em degrau
+**Resultado** (`five_qubit_timeline`): o complemento `B_t` é cego **se e somente se `t ≥ 3`**
+(o teorema prova só a cegueira; a recuperabilidade exata decorreria do Teorema 1 com a isometria de
+cada corte, que aqui não foi formalizada para todo `t`). É uma "curva de Page" em degrau
 (sem suavização), exata e verificada pelo kernel (`decide`, sem `native_decide`).
 
 Para a ligação com `Evaporation.lean`: `blind_step` diz que, uma vez cego, continua cego; o
@@ -77,8 +78,8 @@ lemma cut_prod (t : Fin 6) : 2 ^ t.val * 2 ^ (5 - t.val) = 32 := by
 noncomputable def fiveCut (t : Fin 6) : Matrix (Fin (2 ^ t.val) × Fin (2 ^ (5 - t.val))) (Fin 2) ℂ :=
   fiveV (2 ^ t.val) (2 ^ (5 - t.val)) (cut_prod t)
 
-/-- **A curva de Page em degrau do código de 5 qubits.** O interior é exatamente recuperável
-da radiação `R_t` (complemento `B_t` cego) **se e somente se `t ≥ 3`**. -/
+/-- **A curva de Page em degrau do código de 5 qubits.** O complemento `B_t` é cego
+**se e somente se `t ≥ 3`** (cegueira; recuperabilidade não é enunciada aqui). -/
 theorem five_qubit_timeline (t : Fin 6) :
     (∃ ω, IsBlind (fiveCut t) ω) ↔ 3 ≤ t.val := by
   unfold fiveCut
