@@ -789,6 +789,10 @@ com pseudo-inversa no suporte. Como $\mathcal N^\dagger(A)=\sum_aK_a^\dagger AK_
 
 **Leitura.** Em Haar a razão é $<1$: o passo **não piora** a cegueira, e a cota $\lvert E\rvert$ é frouxa por um fator $\approx5$–$11$. Quanto menor o novo ambiente $\lvert B'\rvert$, menor a razão (último caso: $\lvert B'\rvert=1$ ⇒ $\varepsilon'=0$ trivialmente, pois $\mathcal N^c$ é constante).
 
+![Figura 7](figuras/fig7_emission_step.png)
+
+**Figura 7.** (a) $\varepsilon'/\varepsilon$ medido ($\lvert E\rvert=4,\dots,32$, $\lvert R'\rvert=2$, $\lvert B'\rvert=\lvert E\rvert/2$; fica em $\approx0{,}7$–$0{,}8$, **sem crescer com $\lvert E\rvert$**, enquanto a cota cresce linearmente; Haar, $N=10$, semente 11, barras = desvio-padrão amostral, $\mathrm{ddof}=1$) contra a cota provada $\lvert E\rvert$ (tracejado, escala log–log). (b) máximo numérico da norma em traço nulo (§7.12; 4 sementes de L-BFGS, desvio $<10^{-6}$) contra o guia visual $\sqrt{\lfloor\lvert E\rvert^2/2\rfloor/\lvert E\rvert}$ (pontilhado, ajuste, **não** teorema) e a cota $\lvert E\rvert$. Figura não é prova.
+
 **Limitações.** Só Haar (caso típico); a cota é pior-caso e **não** foi mostrado que $\varepsilon'\le\varepsilon$ em geral — um $U$ adversarial pode ficar mais perto de $\lvert E\rvert$ (não testado). Poucos parâmetros, $N=20$.
 
 ### 7.12 Norma do canal de emissão em matrizes de traço nulo (`max_traceless_norm`)
