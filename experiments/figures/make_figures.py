@@ -151,6 +151,31 @@ def fig_haar_l_e() -> None:
     fig.savefig(OUT / "fig6_haar_l_e.png"); plt.close(fig)
 
 
+def fig_emission_step() -> None:
+    Nn = 10
+    fig, ax = plt.subplots(1, 2, figsize=(9, 3.5))
+    es = (4, 8, 16, 32)
+    m, sd = [], []
+    for e in es:
+        v = rc.step_blind_ratio_table(2, e, 2, e // 2, (16,), Nn, 11)[16]
+        m.append(v[0]); sd.append(v[1])
+    ax[0].errorbar(es, m, yerr=sd, fmt="o-", color=C[0], capsize=2, label=r"medido $\varepsilon'/\varepsilon$ (Haar)")
+    ax[0].plot(es, es, "k--", lw=1, label=r"cota provada $|E|$")
+    ax[0].set_xscale("log"); ax[0].set_yscale("log"); ax[0].set_ylim(0.3, 60); ax[0].set_xticks(es)
+    ax[0].set_xticklabels([str(e) for e in es]); ax[0].minorticks_off()
+    ax[0].set_xlabel(r"$|E|$"); ax[0].set_ylabel(r"$\varepsilon'/\varepsilon$")
+    ax[0].set_title(rf"(a) $|R|=16$, $|L|=2$, $|R'|=2$ ($N={Nn}$)", fontsize=9); ax[0].legend(fontsize=8)
+    es2 = (2, 3, 4, 5)
+    mx = [rc.max_traceless_norm(e, e, e, 4, 2026)[0] for e in es2]
+    ax[1].plot(es2, mx, "o-", color=C[1], label=r"máx. numérico $\sup_U\|\Phi_U|_{\rm tl}\|$")
+    ax[1].plot(es2, np.sqrt(np.floor(np.array(es2) ** 2 / 2) / np.array(es2)), "k:", label=r"guia visual $\sqrt{\lfloor|E|^2/2\rfloor/|E|}$")
+    ax[1].plot(es2, es2, "k--", lw=1, label=r"cota provada $|E|$")
+    ax[1].set_xlabel(r"$|E|$"); ax[1].set_ylabel(r"norma HS$\to$HS em traço nulo")
+    ax[1].set_xticks(es2)
+    ax[1].set_title("(b) otimização local, 4 sementes (desvio $<10^{-6}$)", fontsize=9); ax[1].legend(fontsize=8)
+    fig.savefig(OUT / "fig7_emission_step.png"); plt.close(fig)
+
+
 if __name__ == "__main__":
-    fig_petz(); fig_five_qubit(); fig_page_time(); fig_evaporation(); fig_haar_scaling(); fig_haar_l_e()
+    fig_petz(); fig_five_qubit(); fig_page_time(); fig_evaporation(); fig_haar_scaling(); fig_haar_l_e(); fig_emission_step()
     print("figuras em", OUT)
