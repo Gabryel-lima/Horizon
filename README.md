@@ -4,6 +4,13 @@ Formalização em Lean, com hipóteses explícitas, das condições sob as quais
 
 - Plano de pesquisa: [`PLANO_DE_PESQUISA.md`](PLANO_DE_PESQUISA.md)
 
+## Licença, autoria e como citar
+
+* **Código** (Lean, Python): Apache-2.0 — [`LICENSE`](LICENSE). **Documentação, texto matemático e figuras**: CC BY 4.0 — [`LICENSE-DOCS`](LICENSE-DOCS). Avisos e atribuição: [`NOTICE`](NOTICE).
+* **Autor:** Gabryel Lima da Silva ([@Gabryel-lima](https://github.com/Gabryel-lima)). **ORCID:** _pendente — preencher com o link `https://orcid.org/…` (o mesmo fixado no perfil do GitHub)_.
+* **Como citar:** use [`CITATION.cff`](CITATION.cff) (o GitHub mostra o botão "Cite this repository").
+* Parte do código e do texto foi produzida com assistência de IA (Claude, Anthropic), sob direção e revisão do autor.
+
 ## Estrutura
 
 ```text
