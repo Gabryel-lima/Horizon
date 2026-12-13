@@ -86,6 +86,23 @@ theorem five_qubit_timeline (t : Fin 6) :
   rw [blind_iff_gramScalar]
   fin_cases t <;> decide
 
+/-- Cada corte é uma isometria `ℂ² → R_t ⊗ B_t` (decidido caso a caso). -/
+theorem fiveCut_isometry (t : Fin 6) : (fiveCut t)ᴴ * fiveCut t = 1 := by
+  unfold fiveCut
+  refine fiveV_isometry _ _ _ ?_
+  fin_cases t <;> decide
+
+/-- **Linha do tempo de recuperabilidade.** O qubit lógico é exatamente recuperável da radiação
+`R_t` (por um canal de Kraus `M`) **se e somente se `t ≥ 3`**. Combina `five_qubit_timeline`,
+`fiveCut_isometry` e o Teorema 1 (`recovery_iff_blind`). -/
+theorem five_qubit_recovery_timeline (t : Fin 6) :
+    (∃ M : Fin (2 ^ (5 - t.val)) ⊕ Fin (2 ^ t.val) → Matrix (Fin 2) (Fin (2 ^ t.val)) ℂ,
+        (∑ i, (M i)ᴴ * M i = 1) ∧
+        ∀ ρ : Matrix (Fin 2) (Fin 2) ℂ, ∑ i, M i * chan (fiveCut t) ρ * (M i)ᴴ = ρ) ↔
+      3 ≤ t.val :=
+  (recovery_iff_blind (fiveCut_isometry t)).trans (five_qubit_timeline t)
+
 end Horizon
 
 #print axioms Horizon.five_qubit_timeline
+#print axioms Horizon.five_qubit_recovery_timeline
