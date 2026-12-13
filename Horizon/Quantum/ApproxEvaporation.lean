@@ -16,7 +16,9 @@ Se `V` é `ε`-cego em Hilbert–Schmidt, o passo de evaporação `stepV V U` (c
 emissão, `D_C' = Σ_j K_j D_C K_j†` (`defectC_step`), e esse canal expande a norma de HS por no
 máximo `Σ_j ‖K_j‖_F² = |E|` (`sum_hsNorm_emitK_sq`).
 
-**O que isto NÃO é:** uma cota justa. O fator `|E|` é pessimista (canais *unitais* contraem a
+**Segunda cota:** `approxBlind_step_sqrt` dá `√|R'|·ε` (traço parcial sobre `R'` de `U X U†`); vale a menor das duas.
+
+**O que isto NÃO é:** uma cota justa em geral. O fator `|E|` é pessimista (canais *unitais* contraem a
 norma de HS; canais gerais podem expandi-la até `√d` em casos extremos); só mostra que a cegueira
 aproximada **não é destruída de forma descontrolada** por um passo de evaporação. Não há cota em
 norma de traço.
@@ -123,8 +125,6 @@ theorem hsNorm_kraus_sum_le_sqrt {U : Matrix (r' × e') e ℂ} (hU : Uᴴ * U = 
     (f := fun j => hsNorm (Y.submatrix (fun b => (j, b)) (fun b => (j, b))))
   rw [hY, hsNorm_isometry_conj hU] at hblocks
   have hn : (0 : ℝ) ≤ Fintype.card r' := Nat.cast_nonneg _
-  have hs : 0 ≤ ∑ j : r', hsNorm (Y.submatrix (fun b => (j, b)) (fun b => (j, b))) :=
-    Finset.sum_nonneg fun _ _ => hsNorm_nonneg _
   refine (sq_le_sq₀ (hsNorm_nonneg _)
     (mul_nonneg (Real.sqrt_nonneg _) (hsNorm_nonneg _))).mp ?_
   calc hsNorm (∑ j, Y.submatrix (fun b => (j, b)) (fun b => (j, b))) ^ 2
