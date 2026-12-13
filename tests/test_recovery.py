@@ -641,3 +641,15 @@ def test_h29_petz_exactly_optimal_when_env_dim_2_k1():
     V, r, e = rc.hp_code_isometry(1, 3, 2, rng, "haar")                   # controle: |E| = 4 ⇒ gap > 0
     pe = rc.entanglement_fidelity(V, r, e, rc.petz_kraus(V, r, e))
     assert rc.optimal_recovery_fe(V, r, e, restarts=1, iters=300, seed=3, m=16) - pe > 1e-8
+
+
+def test_h30_refuted_petz_not_exactly_optimal_for_k2_even_when_env_small():
+    """H30 (Petz exato se |E|≤|L|) refutada: k=2 tem gap>0 com |E|=4 (=|L|) e, minúsculo mas real, com
+    |E|=2; o zero exato de H29 vale só para k=1 (§7.38)."""
+    rng = np.random.default_rng(4546)
+    V, r, e = rc.hp_code_isometry(2, 2, 3, rng, "haar")                        # k=2, |E|=2
+    pe = rc.entanglement_fidelity(V, r, e, rc.petz_kraus(V, r, e))
+    assert rc.optimal_recovery_fe(V, r, e, restarts=1, iters=300, seed=3, m=8) - pe > 1e-11
+    V, r, e = rc.hp_code_isometry(2, 2, 2, rng, "haar")                        # k=2, |E|=4=|L|
+    pe = rc.entanglement_fidelity(V, r, e, rc.petz_kraus(V, r, e))
+    assert rc.optimal_recovery_fe(V, r, e, restarts=1, iters=300, seed=3, m=16) - pe > 1e-5
