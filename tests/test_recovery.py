@@ -305,3 +305,16 @@ def test_dual_recovery_trace_preservation_condition():
     rng = np.random.default_rng(12)
     V = rc.haar_isometry(2, 32, 2, rng)
     assert rc.dual_tp_defect(V, 32, 2)[0] > 1                        # Haar: longe de TP
+
+
+def test_petz_beats_dual_in_hs_error_and_is_exact_on_blind_codes():
+    """Petz (CPTP) tem erro HS→HS menor que o dual τ⁻¹𝒩† (CP) em Haar; ambos ≈ 0 no [[5,1,3]] cego."""
+    rng = np.random.default_rng(13)
+    for (l, r, e) in [(2, 32, 2), (2, 32, 4)]:
+        V = rc.haar_isometry(l, r, e, rng)
+        ep = rc.recovery_hs_error(V, r, e, rc.petz_kraus(V, r, e))
+        ed = rc.recovery_hs_error(V, r, e, rc.dual_kraus(V, r, e))
+        assert ep < ed
+    Vr, r, e = rc.split_qubits(rc.five_qubit_code(), 5, (3, 4))
+    assert rc.recovery_hs_error(Vr, r, e, rc.petz_kraus(Vr, r, e)) < 1e-9
+    assert rc.recovery_hs_error(Vr, r, e, rc.dual_kraus(Vr, r, e)) < 1e-9

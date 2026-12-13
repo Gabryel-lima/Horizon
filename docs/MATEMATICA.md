@@ -716,6 +716,23 @@ com pseudo-inversa no suporte. Como $\mathcal N^\dagger(A)=\sum_aK_a^\dagger AK_
 
 **Limitações.** $N=8$ é pequeno (barras grandes para $|R|=2$); $|L|\le8$, $|R|\le16$ em (b); a conversão para traço é uma **cota superior** informal, não um valor medido.
 
+### 7.9 Petz vs. canal dual em Haar (`petz_vs_dual_table`)
+
+`MODEL` (numérico). Compara dois recuperadores para a mesma $V$ de Haar ($\lvert L\rvert=2$, $\omega=\mathcal N^c(\mathbb 1/\lvert L\rvert)$): o **mapa de Petz** com $\sigma=\mathbb 1/\lvert L\rvert$ (CPTP, §6.8) e o **canal dual** $\tau^{-1}\mathcal N^\dagger$ (CP, não TP, §6.14). Métrica: $\lVert\rho\mapsto\mathcal R(\mathcal N(\rho))-\rho\rVert_{HS\to HS}$. $N=10$ realizações, semente 2026, média ± desvio-padrão amostral:
+
+| $\lvert E\rvert$ | $\lvert R\rvert$ | Petz | dual | dual/Petz |
+|---|---|---|---|---|
+| 2 | 16 | $0{,}077\pm0{,}026$ | $0{,}174\pm0{,}064$ | 2,3 |
+| 2 | 32 | $0{,}031\pm0{,}015$ | $0{,}084\pm0{,}040$ | 2,7 |
+| 2 | 64 | $0{,}020\pm0{,}011$ | $0{,}051\pm0{,}024$ | 2,6 |
+| 2 | 128 | $0{,}007\pm0{,}003$ | $0{,}023\pm0{,}011$ | 3,3 |
+| 4 | 16 | $0{,}149\pm0{,}028$ | $0{,}331\pm0{,}058$ | 2,2 |
+| 4 | 32 | $0{,}078\pm0{,}016$ | $0{,}178\pm0{,}030$ | 2,3 |
+| 4 | 64 | $0{,}036\pm0{,}008$ | $0{,}086\pm0{,}016$ | 2,4 |
+| 4 | 128 | $0{,}018\pm0{,}004$ | $0{,}046\pm0{,}012$ | 2,6 |
+
+**Leitura.** Petz é **2–3× mais preciso** que o dual (razões de médias; com barras que se sobrepõem em alguns pontos, então a ordem é robusta mas o fator é aproximado) **e** é CPTP; ambos decaem como $\sim\lvert R\rvert^{-1}$. No $[[5,1,3]]$ cego ($\lvert E\rvert=2$ qubits) os dois têm erro $<10^{-9}$. Isto é **evidência numérica**, não teorema: **não** há cota de Lean para o erro de Petz aproximado (a perturbação de $\mathcal N(\sigma)^{-1/2}$ exige gap espectral, §6.14/DR7). **Limitações:** $\lvert L\rvert=2$, $N=10$, $\lvert R\rvert\le128$; a métrica é HS→HS, não fidelidade/traço.
+
 ---
 
 ## 8. Ligação entre as camadas
@@ -752,7 +769,7 @@ Petz P4 (Lean)             ──►  petz_kraus: F_e = 1 em código cego (testa
 | EV0–EV4, ET1–ET3 | modelo discreto de evaporação: complemento evolui por Kraus, cegueira e recuperação persistem; linha do tempo do $[[5,1,3]]$ | `stepV_eq`, `chanC_step`, `blind_step`, `stepV_isometry`, `recovery_persists`, `five_qubit_timeline`, `five_qubit_recovery_timeline`, `emitU_isometry`, `stepV_fiveV` | `Quantum/Evaporation.lean`, `Codes/EvaporacaoCincoQubits.lean` | `THEOREM` |
 | DR0–DR7 | recuperação aproximada pelo canal dual (HS; DR5/DR6 independem de $|E|$): $\lVert\mathcal N^\dagger\mathcal N-\tau\,\mathrm{id}\rVert\le(2S\varepsilon+\lvert E\rvert^2\varepsilon^2)$; caso exato $\mathcal N^\dagger\mathcal N=\tau\,\mathrm{id}$ | `dual_recovery_approx`, `dual_recovery_approx'`, `dual_recovery_approx_split`, `dual_tp_iff`, `dual_tp_card`, `dual_recovery_exact`, `dual_recovery_scaled`, `gram_eq_defect` | `Quantum/ApproxRecovery.lean` | `THEOREM` |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
-| N1–N7 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits, escala $\varepsilon_{\rm HS}\sim|R|^{-1/2}$ (Haar, §7.7), dependência em $|E|,|L|$ (§7.8) | — | `experiments/…` | `MODEL` / numérico |
+| N1–N8 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits, escala $\varepsilon_{\rm HS}\sim|R|^{-1/2}$ (Haar, §7.7), dependência em $|E|,|L|$ (§7.8), Petz vs. dual (§7.9) | — | `experiments/…` | `MODEL` / numérico |
 
 **Como verificar tudo.**
 

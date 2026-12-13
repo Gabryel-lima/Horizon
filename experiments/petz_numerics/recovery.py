@@ -358,6 +358,42 @@ def dual_tp_defect(V: np.ndarray, r: int, e: int) -> tuple[float, float, float]:
     return float(np.linalg.norm(N1 / tau - np.eye(r))), tau, l / (tau * r)
 
 
+def recovery_hs_error(V: np.ndarray, r: int, e: int, Ms: list[np.ndarray]) -> float:
+    """‖ρ ↦ Σ_i M_i 𝒩(ρ) M_i† − ρ‖ (norma de operador HS→HS) para um recuperador de Kraus `Ms`."""
+    l = V.shape[1]
+    ks = kraus_ops(V, r, e)
+    M = np.zeros((l * l, l * l), dtype=complex)
+    for i in range(l):
+        for j in range(l):
+            rho = np.zeros((l, l), dtype=complex); rho[i, j] = 1
+            out = sum(Mi @ sum(K @ rho @ K.conj().T for K in ks) @ Mi.conj().T for Mi in Ms)
+            M[:, i * l + j] = (out - rho).reshape(-1)
+    return float(np.linalg.norm(M, 2))
+
+
+def dual_kraus(V: np.ndarray, r: int, e: int) -> list[np.ndarray]:
+    """Kraus (CP, não TP) do recuperador dual τ⁻¹𝒩†: M_a = τ^{-1/2} K_a†, com ω = 𝒩ᶜ(1/l)."""
+    l = V.shape[1]
+    tau = float(np.linalg.norm(complementary(V, r, e, np.eye(l) / l)) ** 2)
+    return [K.conj().T / np.sqrt(tau) for K in kraus_ops(V, r, e)]
+
+
+def petz_vs_dual_table(l: int, es, rs, N: int, seed: int):
+    """{(e, r): (petz_med, petz_dp, dual_med, dual_dp)}: erro HS→HS de ℛ∘𝒩 − id (ddof=1)."""
+    rng = np.random.default_rng(seed)
+    out = {}
+    for e in es:
+        for r in rs:
+            a, b = [], []
+            for _ in range(N):
+                V = haar_isometry(l, r, e, rng)
+                a.append(recovery_hs_error(V, r, e, petz_kraus(V, r, e)))
+                b.append(recovery_hs_error(V, r, e, dual_kraus(V, r, e)))
+            out[(e, r)] = (float(np.mean(a)), float(np.std(a, ddof=1)),
+                           float(np.mean(b)), float(np.std(b, ddof=1)))
+    return out
+
+
 def dual_recovery_table(l: int, es, rs, N: int, seed: int):
     """Tabela da §6.14: {(e, r): (erro_med, erro_dp, cota_med, cota_dp, razão_mín, cota2_med, cota2_dp, razão2_mín)}
     (ddof=1); cota = DR4 (|E|²ε²), cota2 = refinada DR5 (|L|²ε²)."""
