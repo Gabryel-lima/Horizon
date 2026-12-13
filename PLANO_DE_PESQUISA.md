@@ -203,6 +203,8 @@ que cresce até o **tempo de Page** (quando $\log\dim R_{\le t}\approx\log\dim B
 
 **Status (Fase 4, parte 1):** modelo discreto `stepV` formalizado (`chanC_step`, `blind_step`, `recovery_persists`) e linha do tempo do $[[5,1,3]]$ (`five_qubit_timeline`: cego ⇔ $t\ge3$); ver `docs/MATEMATICA.md` §6.13. Pendente: identificar corte $t+1$ com `stepV`, cegueira aproximada (Haar).
 
+**Auditoria da fase 2 (KL aproximado):** `docs/auditoria_mathlib_fase2.md` — o Mathlib fixado não tem norma de traço, Schatten, fidelidade nem SVD matricial; rota recomendada: Petz em HS + conversão por $\sqrt d$.
+
 **Marco 4:** para uma instância estabilizadora explícita, provar em Lean que a região $R$ reconstrói o qubit lógico e que $R^c$ não aprende nada (Teorema 1 aplicado), e reproduzir numericamente a curva de Page do modelo de Haar com a fórmula de Page sobreposta.
 
 ---

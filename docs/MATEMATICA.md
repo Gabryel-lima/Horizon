@@ -483,7 +483,7 @@ Norma de Hilbert–Schmidt (Frobenius) $\lVert A\rVert_F=\sqrt{\operatorname{Tr}
 **Limitações (leia antes de citar).**
 * A norma é a de **Frobenius**, não a de **traço**/diamante. Elas se relacionam por $\lVert X\rVert_F\le\lVert X\rVert_1\le\sqrt{d}\,\lVert X\rVert_F$, então **converter perde um fator $\sqrt d$** (informalmente, não provado aqui): de HS→HS para traço→traço perde-se $\sqrt{|E|}$ (a dimensão de saída); para a norma diamante, $\sqrt{|E|\,|L|}$; no sentido inverso, $\sqrt{|L|}$. Nada aqui é uma cota em traço.
 * A hipótese $\omega^\dagger=\omega$ é usada em AK1 (e na prova de AK2 como escrita); a dualidade AK2 provavelmente vale sem ela (via $Y\mapsto Y^\dagger$), mas isso **não** foi provado. Isso importa fisicamente: em um buraco negro $d$ é exponencialmente grande.
-* **Não** há recuperação aproximada aqui. Falta a fase 2 (Uhlmann), que **não** foi feita.
+* **Não** há recuperação aproximada aqui. Falta a fase 2 (Uhlmann), que **não** foi feita. O que o Mathlib oferece para ela (e o que falta: norma de traço, SVD matricial, fidelidade) está em `docs/auditoria_mathlib_fase2.md`.
 * $\omega$ foi tomado hermitiana como hipótese; não provei que a melhor $\omega$ é $\mathcal N^c(\mathbb 1/l)$ nem otimizei $\varepsilon$ em $\omega$.
 
 ### 6.13 Modelo discreto de evaporação — `Horizon/Quantum/Evaporation.lean`, `Horizon/Codes/EvaporacaoCincoQubits.lean`
