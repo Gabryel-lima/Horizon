@@ -93,6 +93,21 @@ def fig_page_time() -> None:
     ax.legend(); fig.savefig(OUT / "fig3_page_time.png"); plt.close(fig)
 
 
+def fig_evaporation() -> None:
+    rows = rc.five_qubit_timeline()
+    t = [r["t"] for r in rows]
+    fig, ax = plt.subplots(1, 2, figsize=(9, 3.4))
+    ax[0].plot(t, [r["S_R"] for r in rows], "o-", color=C[0], label=r"$S(R_t)$")
+    ax[0].plot(t, [r["S_LR"] for r in rows], "s-", color=C[1], label=r"$S(L'R_t)$")
+    ax[0].set_xlabel(r"qubits emitidos $t$"); ax[0].set_ylabel("entropia (bits)")
+    ax[0].set_title(r"(a) Curva de Page em degrau, $[[5,1,3]]$"); ax[0].legend()
+    ax[1].bar(t, [r["I"] for r in rows], color=C[2])
+    ax[1].axvline(2.5, color="gray", ls="--", lw=1, label="guia visual: $t=3$")
+    ax[1].set_xlabel(r"qubits emitidos $t$"); ax[1].set_ylabel(r"$I(L':R_t)$ (bits)")
+    ax[1].set_title(r"(b) Informação mútua: salto em $t=3$ (exato, $N=1$)"); ax[1].legend()
+    fig.savefig(OUT / "fig4_evaporation_timeline.png"); plt.close(fig)
+
+
 if __name__ == "__main__":
-    fig_petz(); fig_five_qubit(); fig_page_time()
+    fig_petz(); fig_five_qubit(); fig_page_time(); fig_evaporation()
     print("figuras em", OUT)

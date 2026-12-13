@@ -14,3 +14,5 @@ public import Horizon.Quantum.ReconstructionUnique
 public import Horizon.Quantum.HarlowStructure
 public import Horizon.Codes.CincoQubits
 public import Horizon.Quantum.ApproxBlind
+public import Horizon.Quantum.Evaporation
+public import Horizon.Codes.EvaporacaoCincoQubits

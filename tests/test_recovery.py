@@ -189,3 +189,41 @@ def test_hs_duality_of_blindness_and_knill_laflamme_defects():
     Vb, r, e = _blind_isometry(2, 2, 2, 3, rng)       # cego exato ⇒ defeitos nulos (ω = 𝒩ᶜ(1/l))
     ec, ek, _, _ = rc.hs_defect_norms(Vb, r, e)
     assert ec < 1e-9 and ek < 1e-9
+
+
+def test_evaporation_step_commutes_with_complementary_channel():
+    """EV1 (chanC_step): chanC(stepV) = Σ_j K_j chanC(V) K_j†  (numérico, V e U aleatórios)."""
+    rng = np.random.default_rng(31)
+    l, r, e, rp, ep = 2, 3, 4, 2, 2           # U : B(e=4) → R'(2) ⊗ B'(2)
+    V = rc.haar_isometry(l, r, e, rng)
+    U = unitary_group.rvs(rp * ep, random_state=rng)
+    V2 = rc.evaporation_step_V(V, U, r, rp, ep)
+    assert np.allclose(V2.conj().T @ V2, np.eye(l))                  # EV3: ainda isometria
+    rho = np.array([[0.7, 0.2 - 0.1j], [0.2 + 0.1j, 0.3]])
+    cE = rc.complementary(V, r, e, rho)
+    cE2 = rc.complementary(V2, r * rp, ep, rho)
+    K = [U.reshape(rp, ep, e)[j] for j in range(rp)]
+    assert np.allclose(cE2, sum(k @ cE @ k.conj().T for k in K), atol=1e-10)
+
+
+def test_five_qubit_timeline_page_step():
+    """ET1: I(L':R_t)=0 para t≤2 e =2 para t≥3; defeito de KL nulo ⇔ t≥3."""
+    rows = rc.five_qubit_timeline()
+    for row in rows:
+        assert abs(row["I"] - (0.0 if row["t"] <= 2 else 2.0)) < 1e-9
+        assert (row["kl"] < 1e-9) == (row["t"] >= 3)
+
+
+def test_evaporation_step_strict_isometry():
+    """EV1/EV3 com U : B(e=2) → R'(2)⊗B'(2) isometria estrita (e < rp·ep)."""
+    rng = np.random.default_rng(32)
+    l, r, e, rp, ep = 2, 3, 2, 2, 2
+    V = rc.haar_isometry(l, r, e, rng)
+    U = unitary_group.rvs(rp * ep, random_state=rng)[:, :e]
+    assert np.allclose(U.conj().T @ U, np.eye(e))
+    V2 = rc.evaporation_step_V(V, U, r, rp, ep)
+    assert np.allclose(V2.conj().T @ V2, np.eye(l))
+    rho = np.array([[0.6, 0.1j], [-0.1j, 0.4]])
+    K = [U.reshape(rp, ep, e)[j] for j in range(rp)]
+    cE = rc.complementary(V, r, e, rho)
+    assert np.allclose(rc.complementary(V2, r * rp, ep, rho), sum(k @ cE @ k.conj().T for k in K), atol=1e-10)

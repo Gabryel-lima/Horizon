@@ -486,6 +486,37 @@ Norma de Hilbert–Schmidt (Frobenius) $\lVert A\rVert_F=\sqrt{\operatorname{Tr}
 * **Não** há recuperação aproximada aqui. Falta a fase 2 (Uhlmann), que **não** foi feita.
 * $\omega$ foi tomado hermitiana como hipótese; não provei que a melhor $\omega$ é $\mathcal N^c(\mathbb 1/l)$ nem otimizei $\varepsilon$ em $\omega$.
 
+### 6.13 Modelo discreto de evaporação — `Horizon/Quantum/Evaporation.lean`, `Horizon/Codes/EvaporacaoCincoQubits.lean`
+
+**Modelo.** Após $t$ passos o estado é $V_t:L\to R_t\otimes B_t$ (isometria; $R_t$ = radiação já emitida, $B_t$ = buraco negro restante, que faz o papel do "ambiente" $E$ da seção 6). Um passo aplica uma isometria $U:B_t\to R'\otimes B_{t+1}$ (um quantum emitido $R'$ e o buraco negro que sobra):
+$$V_{t+1}=(\mathbb 1_{R_t}\otimes U)\,V_t:\ L\to(R_t\otimes R')\otimes B_{t+1}.$$
+Em Lean: `stepV V U`, `stepU U` (a isometria $\mathbb 1\otimes U$), `emitK U j` (os operadores de Kraus $(K_j)_{ba}=U_{(j,b),a}$ do canal $B_t\to B_{t+1}$ que descarta o quantum emitido).
+
+| ID | Enunciado | Lean | Etiqueta |
+|---|---|---|---|
+| EV0 | $V_{t+1}=(\mathbb 1\otimes U)V_t$ | `stepV_eq` | `THEOREM` |
+| EV1 | $\mathcal N^c_{t+1}(\rho)=\sum_jK_j\,\mathcal N^c_t(\rho)\,K_j^\dagger$ (o complemento evolui pelo canal de emissão) | `chanC_step` | `THEOREM` |
+| EV2 | se $\mathcal N_t^c$ é cego com resíduo $\omega$, então $\mathcal N_{t+1}^c$ é cego com resíduo $\sum_jK_j\omega K_j^\dagger$ | `blind_step` | `THEOREM` |
+| EV3 | $U^\dagger U=\mathbb 1\Rightarrow V_{t+1}$ é isometria | `stepU_gram`, `stepV_isometry` | `THEOREM` |
+| EV4 | com $V_t$, $U$ isometrias: cego em $t$ ⇒ recuperação exata em $t+1$ (a informação **permanece** recuperável) | `recovery_persists` | `THEOREM` |
+| ET1 | no $[[5,1,3]]$ com $R_t$ = primeiros $t$ qubits: $B_t$ cego $\iff t\ge3$ | `five_qubit_timeline` | `THEOREM` |
+
+**Prova de EV1.** $\mathcal N^c_{t+1}(\rho)=\operatorname{Tr}_{R_t R'}\big[(\mathbb 1\otimes U)V\rho V^\dagger(\mathbb 1\otimes U)^\dagger\big]$. Como $\mathbb 1_{R_t}\otimes U$ age só em $B_t$, o traço em $R_t$ passa por dentro: $\operatorname{Tr}_{R_t}$ dá $\mathcal N^c_t(\rho)$, e o que resta é $\operatorname{Tr}_{R'}[U\,\mathcal N_t^c(\rho)\,U^\dagger]=\sum_jK_j\mathcal N_t^c(\rho)K_j^\dagger$. EV2 segue: $\mathcal N^c_t(\rho)=\operatorname{Tr}(\rho)\omega$ e linearidade. EV4 é EV2 + EV3 + Teorema 1 (cego ⇒ recuperável).
+
+**ET1** é decidível: `blind_iff_gramScalar` reduz "existe $\omega$ cego" ao critério de Gram escalar (Knill–Laflamme) e `fin_cases t <;> decide` percorre os 6 cortes.
+
+![Figura 4](figuras/fig4_evaporation_timeline.png)
+
+**Figura 4.** Código $[[5,1,3]]$ com $L'$ maximamente emaranhado ao qubit lógico. (a) $S(R_t)$ e $S(L'R_t)$: curva de Page em degrau (exata, $N=1$, sem barras de erro: cálculo determinístico). (b) $I(L':R_t)=S(L')+S(R_t)-S(L'R_t)$ salta de $0$ para $2$ bits em $t=3$ (guia vertical é visual). Coerente com ET1 (`five_qubit_timeline`, `test_five_qubit_timeline_page_step`) e EV1 (`test_evaporation_step_commutes_with_complementary_channel`).
+
+**Leitura física.** A "curva de Page" aparece como uma transição de fase da cegueira do complemento: enquanto o buraco negro restante $B_t$ é grande, $R_t$ não sabe nada ($I=0$); quando $B_t$ fica pequeno o bastante, $B_t$ fica cego e $R_t$ reconstrói tudo. EV2/EV4 dizem que, uma vez cego, **continua** cego após cada emissão (por indução em EV2 para vários passos — a indução **não** foi formalizada). No modelo, $U$ age só em $B_t$ (sem interação com a radiação já emitida), então EV2 é puro processamento de dados.
+
+**Limitações (leia antes de citar).**
+* Só **cortes de cauda** do $[[5,1,3]]$ foram decididos; **não** formalizei que o corte $t+1$ é `stepV` do corte $t$ para um $U$ específico (há consistência com EV2, não uma identificação em Lean). Tampouco o "qubit emitido" é aleatório: aqui a ordem dos qubits é fixa.
+* EV2/EV4 são sobre cegueira **exata**. Para isometrias de Haar a cegueira é só **aproximada** (seção 6.12, fase 2 pendente); a curva de Haar é o modelo `MODEL` da seção 7.1.
+* A entropia de Page, $I(L':R_t)$ e as figuras são `MODEL`/numéricas; a entropia **não** foi formalizada em Lean.
+* Em ET1 a "transição" em $t=3$ é uma propriedade deste código (distância 3), não uma previsão para buracos negros reais.
+
 ---
 
 ## 7. Modelos numéricos e semiclássicos (Python)
@@ -593,6 +624,7 @@ Petz P4 (Lean)             ──►  petz_kraus: F_e = 1 em código cego (testa
 | ST1–ST4 | teorema de estrutura (isometria parcial) e recíproca | `kraus_eq_sum_rot`, `harlowData_of_blind`, `blind_of_harlowData`, `structure_operator_reconstruction`, `structure_agrees_on_range` | `Quantum/HarlowStructure.lean` | `THEOREM` |
 | FQ1–FQ6 | código [[5,1,3]]: isometria, cego para cauda de 1–2 qubits, recuperação, reconstrução, não cego para 3 | `fiveV_*`, `five_tail1/2`, `five_qubit_exact_recovery`, `five_qubit_reconstruction`, `five_tail3_not_blind` | `Codes/CincoQubits.lean` | `THEOREM` |
 | AK0–AK3 | KL aproximado, fase 1 (Hilbert–Schmidt): adjunção, dualidade ε↔ε, caso ε=0 | `defect_adjoint`, `approxBlind_iff_approxKL`, `approxBlind_zero_iff` | `Quantum/ApproxBlind.lean` | `THEOREM` |
+| EV0–EV4, ET1 | modelo discreto de evaporação: complemento evolui por Kraus, cegueira e recuperação persistem; linha do tempo do $[[5,1,3]]$ | `stepV_eq`, `chanC_step`, `blind_step`, `stepV_isometry`, `recovery_persists`, `five_qubit_timeline` | `Quantum/Evaporation.lean`, `Codes/EvaporacaoCincoQubits.lean` | `THEOREM` |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
 | N1–N5 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits | — | `experiments/…` | `MODEL` / numérico |
 

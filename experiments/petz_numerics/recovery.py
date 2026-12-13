@@ -256,6 +256,38 @@ def five_qubit_blindness() -> dict[tuple[int, ...], float]:
     return out
 
 
+def _entropy_bits(rho: np.ndarray) -> float:
+    w = np.linalg.eigvalsh(rho)
+    w = w[w > 1e-12]
+    return float(-(w * np.log2(w)).sum())
+
+
+def evaporation_step_V(V: np.ndarray, U: np.ndarray, r: int, rp: int, ep: int) -> np.ndarray:
+    """V_{t+1} = (1_r ⊗ U) V : (R ⊗ B) → (R ⊗ R') ⊗ B', com U : B → R' ⊗ B' (índices (j,b) ↔ j·ep+b)."""
+    assert U.shape == (rp * ep, V.shape[0] // r)
+    return np.kron(np.eye(r), U) @ V
+
+
+def five_qubit_timeline() -> list[dict[str, float]]:
+    """Linha do tempo de evaporação do [[5,1,3]]: R_t = t primeiros qubits, B_t = restantes.
+    Entrada maximamente emaranhada com L'. Devolve S(R_t), S(L'R_t), I(L':R_t) e o defeito de KL (ambiente B_t)."""
+    V = five_qubit_code()
+    psi = sum(np.kron(np.eye(2)[m], V[:, m]) for m in range(2)) / np.sqrt(2)   # L' ⊗ (qubits)
+    T = psi.reshape([2] + [2] * 5)
+    rows = []
+    for t in range(6):
+        Mr = T.reshape(2, 2 ** t, 2 ** (5 - t))
+        # ρ_{L'R}: traça B
+        A = Mr.reshape(2 * 2 ** t, 2 ** (5 - t))
+        rho_LR = A @ A.conj().T
+        B = np.transpose(Mr, (1, 0, 2)).reshape(2 ** t, 2 * 2 ** (5 - t))
+        rho_R = B @ B.conj().T
+        S_R, S_LR, S_L = _entropy_bits(rho_R), _entropy_bits(rho_LR), 1.0
+        kl = knill_laflamme_defect(V, 2 ** t, 2 ** (5 - t))
+        rows.append({"t": t, "S_R": S_R, "S_LR": S_LR, "I": S_L + S_R - S_LR, "kl": kl})
+    return rows
+
+
 if __name__ == "__main__":
     rng = np.random.default_rng(0)
     print("== código [[5,1,3]]: defeito de Knill–Laflamme por tamanho de E ==")
