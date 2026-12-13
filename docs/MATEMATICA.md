@@ -1539,6 +1539,26 @@ $b',b''$ os outros dois. Daí $F_e(\mathrm{Petz})=\frac14\bigl(1+\sum_{b\ne0}\La
 
 **O que NÃO foi provado.** A ordem acima; por que $\varphi\approx0{,}87$ em Haar $d=1$ e $\approx0{,}98$ em $d=2$; que Petz esteja no segmento $\sigma_E\to\omega^*$ (nem testei).
 
+### 7.43 A folga $B-F_e(\mathrm{Petz})$ até $n=8$ (H38, numérica)
+
+`MODEL`. §7.32 mediu a folga até $n_B=5$ ($n=6$). Aqui estendo a $n_B=6,7$ ($n=7,8$; $|R|=2^{n_B+1}$, $|E|=2^{n_B}$), Haar, $k=1$, $d=1$, 8 códigos por ponto, semente 1414. Só Petz e a cota $B$ (sem otimização), então escala.
+
+> **H38 (formulada antes de rodar).** A folga fica em $[0{,}125;\,0{,}140]$ em $n_B=6,7$ (crescimento lento, sem passar de $0{,}15$) e não cai abaixo de $0{,}1244$ (valor de §7.32 em $n_B=5$). Refutação: média fora de $[0{,}125;0{,}14]$ ou queda abaixo de $0{,}1244$.
+
+**Resultado:**
+
+| $n_B$ | $n$ | $F_e(\mathrm{Petz})$ | $B$ | folga $\pm$ dp |
+|---|---|---|---|---|
+| 5 | 6 | $0{,}7647$ | $0{,}8881$ | $0{,}1234\pm0{,}0020$ |
+| 6 | 7 | $0{,}7660$ | $0{,}8905$ | $0{,}1245\pm0{,}0014$ |
+| 7 | 8 | $0{,}7647$ | $0{,}8906$ | $0{,}1259\pm0{,}0004$ |
+
+**H38 refutada pelo critério declarado, por margem mínima:** em $n_B=6$ a média ($0{,}1245$) fica $0{,}0005$ abaixo do meu limite inferior ($0{,}125$), do tamanho do erro padrão da média ($0{,}0014/\sqrt8\approx0{,}0005$). O limite era apertado demais; **não o ajusto depois**. Substantivamente: $F_e(\mathrm{Petz})\approx0{,}765$ **constante** de $n=6$ a $n=8$ (coerente com H14: $1-F_e$ depende de $d$, não de $n_B$) e a folga é plana a menos de $\sim0{,}002$ ($+0{,}0013$ por qubit, menor que o desvio de amostra). O dp cai com $n$ (concentração de medida).
+
+**O que isso diz e não diz.** (i) A **cota** $\Lambda_{bb}\le F$ (§7.30) é estrutural, vale para qualquer $n$; aqui só se verificou que $B>F_e$ em todos os códigos (mín da folga $>0{,}12$). (ii) A **estabilização** da folga é numérica, até $n=8$, uma família (Haar, $d=1$): não prova nada para $n\to\infty$. (iii) Folga $\ne$ subotimalidade: §7.34 mostrou que $B$ é frouxa por $\sim0{,}11$ e Petz está a $\sim6\times10^{-4}$ do ótimo em $n=4$; **não** repeti o ótimo em $n=8$ (custo), então não sei se Petz continua quase ótimo ali.
+
+**O que NÃO foi provado.** Qualquer coisa em $n\to\infty$; a quase-otimalidade de Petz em $n\ge6$; outras famílias (Clifford, $k\ge2$) em $n\ge7$.
+
 
 ---
 
@@ -1568,6 +1588,7 @@ $b',b''$ os outros dois. Daí $F_e(\mathrm{Petz})=\frac14\bigl(1+\sum_{b\ne0}\La
 | EF1–EF6 | fidelidade de emaranhamento: produto tensorial, $F_e\le1$, desfasamento em $m$ setores ($\ge1/m$, $=1/m$ com postos iguais), apagamento $1/l^2$, desfasamento $\otimes$ apagamento $=1/(m\,l'^2)$ | `entFid_kron`, `entFid_le_one`, `one_div_card_le_entFid`, `entFid_dephase`, `entFid_erase`, `entFid_dephase_kron_erase` | `Quantum/EntanglementFidelity.lean` | `THEOREM` (aritmética dos canais-modelo; a ponte para Petz em estabilizadores é **conjectura**, §7.26) |
 | SD1–SD3 | dualidade simplética sobre $\mathbb F_2$: forma não degenerada, $\lvert S\rvert\cdot\lvert S^\perp\rvert=4^k$, $\lvert S^\perp\rvert/4^k=1/\lvert S\rvert$ | `sympForm_nondegenerate`, `card_mul_card_orthogonal`, `card_orthogonal_div` | `Codes/SymplecticDuality.lean` | `THEOREM` (só a contagem; a ponte para Petz é H17, numérica, §7.28) |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
+| H38 | folga $B-F_e(\mathrm{Petz})$ e $F_e(\mathrm{Petz})\approx0{,}765$ estáveis até $n=8$ (Haar, $k=1$, $d=1$): $0{,}1234\to0{,}1245\to0{,}1259$ — H38 refutada por $0{,}0005$ (limite apertado), plano substantivamente (§7.43) | — | `experiments/petz_numerics/recovery.py` | numérico, refutada por margem mínima |
 | H36/H37 | $\varphi$ (fração de $g_1$ recuperada por Petz): Haar concentrado ($0{,}86\pm0{,}03$, $d=1$; $0{,}98$, $d=2$), mas Clifford perturbado varia ($0{,}89\pm0{,}20$): constância em Haar é concentração de medida (§7.42) | — | `experiments/petz_numerics/recovery.py` | numérico; H37 prevista e confirmada |
 | H35/H35b | $g_1=F^2(\omega^*)-F^2(\sigma_E)\propto\delta^2$ entre códigos — **refutadas** (inclinação 1,68 e 1,66); dentro de um código $\propto t^2$ (inclinação 1,97–1,99) (§7.41) | — | `experiments/petz_numerics/recovery.py` | refutadas (numérico); escala local confirmada |
 | H33/H34 | H33 ($F_e$(Petz) $=F^2$ em $\omega=\sigma_E$) **refutada**; H34: $F_e$ ótima $=\max_\omega F(J_c,\mathbb 1/l\otimes\omega)^2$ (21 códigos, $7\times10^{-9}$; prova por Uhlmann); H31 deduzida no papel: $F_e(\mathrm{Petz})=\frac14(\sum\sqrt{p_j})^2$ ótimo em $V_p$ (§7.40) | — | `experiments/petz_numerics/recovery.py` | dedução no papel (Opus) + numérico |

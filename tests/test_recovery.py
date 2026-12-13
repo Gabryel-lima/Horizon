@@ -749,3 +749,11 @@ def test_h36_h37_phi_in_unit_interval_and_not_constant_across_families():
     phis = np.array(phis)
     assert phis.min() > -1e-6 and phis.max() < 1 + 1e-6
     assert phis.std(ddof=1) > 0.05
+
+
+def test_h38_gap_and_petz_fe_stable_up_to_n7_haar_d1():
+    """Haar k=1 d=1: F_e(Petz)≈0,765 e a folga B−F_e≈0,12 estáveis de n_B=4 a 6 (n=7); §7.43."""
+    t = rc.fe_gap_nb_table(1, (4, 6), 6, 1414)
+    assert all(v[4] > 0 for v in t.values())
+    assert abs(t[6][0] - 0.765) < 0.01 and abs(t[4][0] - 0.765) < 0.015
+    assert abs(t[6][2] - t[4][2]) < 0.01 and 0.115 < t[6][2] < 0.135
