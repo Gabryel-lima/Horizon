@@ -291,3 +291,17 @@ def test_dual_recovery_split_bound_is_valid_and_linear_term_is_small():
         err, delta, lin_bound, split = rc.dual_recovery_split(V, r, e)
         assert err <= split + 1e-9
         assert delta < 0.5 * lin_bound            # o termo linear NÃO satura a cota ε‖ω‖
+
+
+def test_dual_recovery_trace_preservation_condition():
+    """DR7 (dual_tp_iff/dual_tp_card): τ⁻¹𝒩† é TP ⇔ τ⁻¹𝒩(1)=1; |L|=τ|R| é necessária."""
+    Vr, r, e = rc.split_qubits(rc.five_qubit_code(), 5, (3, 4))     # 2 qubits no ambiente
+    defect, tau, card = rc.dual_tp_defect(Vr, r, e)
+    assert defect < 1e-9 and abs(card - 1) < 1e-9                    # aqui o recuperador dual É um canal
+    Vr, r, e = rc.split_qubits(rc.five_qubit_code(), 5, (4,))        # 1 qubit: recuperação exata, mas NÃO TP
+    defect, tau, card = rc.dual_tp_defect(Vr, r, e)
+    assert defect > 1 and abs(card - 1) > 0.5
+    assert rc.dual_recovery_check(Vr, r, e)[0] < 1e-9                # ...mesmo sendo 𝒩†𝒩 = τ·id
+    rng = np.random.default_rng(12)
+    V = rc.haar_isometry(2, 32, 2, rng)
+    assert rc.dual_tp_defect(V, 32, 2)[0] > 1                        # Haar: longe de TP
