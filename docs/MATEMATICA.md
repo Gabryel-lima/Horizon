@@ -484,7 +484,7 @@ Norma de Hilbert–Schmidt (Frobenius) $\lVert A\rVert_F=\sqrt{\operatorname{Tr}
 **Limitações (leia antes de citar).**
 * A norma é a de **Frobenius**, não a de **traço**/diamante. Elas se relacionam por $\lVert X\rVert_F\le\lVert X\rVert_1\le\sqrt{d}\,\lVert X\rVert_F$, então **converter perde um fator $\sqrt d$** (informalmente, não provado aqui): de HS→HS para traço→traço perde-se $\sqrt{|E|}$ (a dimensão de saída); para a norma diamante, $\sqrt{|E|\,|L|}$; no sentido inverso, $\sqrt{|L|}$. Nada aqui é uma cota em traço.
 * A hipótese $\omega^\dagger=\omega$ é usada em AK1/AK2, mas **AK2′ a elimina**: trocando $Y\mapsto Y^\dagger$ a adjunção vira $\operatorname{Tr}(Y^\dagger D_C(\rho))=\operatorname{Tr}(\rho\,D_{KL}(Y^\dagger))$ (prova: CH2 e $\operatorname{Tr}(Y^\dagger\omega)\operatorname{Tr}\rho=\operatorname{Tr}(\rho\,\operatorname{Tr}(Y^\dagger\omega)\mathbb 1)$), e Cauchy–Schwarz com $\lVert A^\dagger\rVert_F=\lVert A\rVert_F$ dá a mesma $\varepsilon$. A adjunção AK1 em si (matrizes $M_{KL}=M_C^\dagger$) **continua falsa** para $\omega$ não hermitiana (teste numérico); o que vale é a igualdade das normas. Isso importa fisicamente: em um buraco negro $d$ é exponencialmente grande.
-* **Não** há recuperação aproximada aqui. Falta a fase 2 (Uhlmann), que **não** foi feita. O que o Mathlib oferece para ela (e o que falta: norma de traço, SVD matricial, fidelidade) está em `docs/auditoria_mathlib_fase2.md`.
+* **Não** há recuperação aproximada nesta seção; uma versão em HS (pelo canal dual, com constantes dependentes de $|E|$) está em §6.14. A fase 2 em traço (Uhlmann) **não** foi feita. O que o Mathlib oferece para ela (e o que falta: norma de traço, SVD matricial, fidelidade) está em `docs/auditoria_mathlib_fase2.md`.
 * $\omega$ foi tomado hermitiana como hipótese; não provei que a melhor $\omega$ é $\mathcal N^c(\mathbb 1/l)$ nem otimizei $\varepsilon$ em $\omega$.
 
 ### 6.13 Modelo discreto de evaporação — `Horizon/Quantum/Evaporation.lean`, `Horizon/Codes/EvaporacaoCincoQubits.lean`
@@ -524,6 +524,47 @@ Em Lean: `stepV V U`, `stepU U` (a isometria $\mathbb 1\otimes U$), `emitK U j` 
 * EV2/EV4 são sobre cegueira **exata**. Para isometrias de Haar a cegueira é só **aproximada** (seção 6.12, fase 2 pendente); a curva de Haar é o modelo `MODEL` da seção 7.1.
 * A entropia de Page, $I(L':R_t)$ e as figuras são `MODEL`/numéricas; a entropia **não** foi formalizada em Lean.
 * Em ET1 a "transição" em $t=3$ é uma propriedade deste código (distância 3), não uma previsão para buracos negros reais.
+
+### 6.14 Recuperação aproximada pelo canal dual (HS) — `Horizon/Quantum/ApproxRecovery.lean`
+
+**Ideia.** Em vez do mapa de Petz (que exige $\mathcal N(\sigma)^{-1/2}$, cuja perturbação precisa de gap espectral), usa-se o **canal dual** $\mathcal N^\dagger(Y)=\sum_aK_a^\dagger YK_a$. Com Gram exato $K_p^\dagger K_q=\omega_{qp}\mathbb 1$:
+$$\mathcal N^\dagger\mathcal N(\rho)=\sum_{a,b}K_a^\dagger K_b\,\rho\,K_b^\dagger K_a=\sum_{a,b}|\omega_{ba}|^2\rho=\lVert\omega\rVert_F^2\,\rho .$$
+Nenhuma raiz inversa: o recuperador é $\tau^{-1}\mathcal N^\dagger$, $\tau=\lVert\omega\rVert_F^2$.
+
+| ID | Enunciado | Lean | Etiqueta |
+|---|---|---|---|
+| DR1 | $K_a^\dagger K_b=\omega_{ba}\mathbb 1+D_{KL}(E_{ab})$ (matriz-unidade $E_{ab}$) | `gram_eq_defect` | `THEOREM` |
+| DR2 | `ApproxKL V ω ε` $\Rightarrow\ \lVert\mathcal N^\dagger\mathcal N(\rho)-\tau\rho\rVert_F\le(2S\varepsilon+\lvert E\rvert^2\varepsilon^2)\lVert\rho\rVert_F$, $S=\sum_{ij}\lvert\omega_{ij}\rvert$ | `dual_recovery_approx` | `THEOREM` |
+| DR3 | $\varepsilon=0\Rightarrow\mathcal N^\dagger\mathcal N=\tau\,\mathrm{id}$ | `dual_recovery_exact` | `THEOREM` |
+| DR4 | $\tau>0$: $\lVert\tau^{-1}\mathcal N^\dagger\mathcal N(\rho)-\rho\rVert_F\le\frac{2S\varepsilon+\lvert E\rvert^2\varepsilon^2}{\tau}\lVert\rho\rVert_F$ | `dual_recovery_scaled` | `THEOREM` |
+| DR0 | submultiplicatividade HS, desigualdade triangular, homogeneidade, $\lVert\cdot\rVert_F$ = norma de Frobenius do Mathlib | `hsNorm_mul_le`, `hsNorm_add_le`, `hsNorm_smul`, `hsNorm_sum_le`, `hsNorm_eq_frobenius` | `THEOREM` |
+
+**Prova de DR2.** Pela expansão acima, com $G_{ab}=K_a^\dagger K_b=z\mathbb 1+\Delta$, $z=\omega_{ba}$, $\Delta=D_{KL}(E_{ab})$ e $\lVert\Delta\rVert_F\le\varepsilon\lVert E_{ab}\rVert_F=\varepsilon$ (`hsNorm_single`):
+$$G\rho G^\dagger-\lvert z\rvert^2\rho=z\,\rho\Delta^\dagger+\bar z\,\Delta\rho+\Delta\rho\Delta^\dagger .$$
+Por $\lVert AB\rVert_F\le\lVert A\rVert_F\lVert B\rVert_F$ e $\lVert\Delta^\dagger\rVert_F=\lVert\Delta\rVert_F$, a parcela tem norma $\le(2\lvert z\rvert\varepsilon+\varepsilon^2)\lVert\rho\rVert_F$ (`term_bound`). Somando em $(a,b)$ (triangular) e usando $\sum_{a,b}\lvert\omega_{ba}\rvert^2=\lVert\omega\rVert_F^2$ (`hsNorm_sq`) sai DR2. DR4 divide por $\tau$.
+
+**Evidência numérica** (`dual_recovery_check`; Haar, $\lvert L\rvert=2$, $\omega=\mathcal N^c(\mathbb 1/\lvert L\rvert)$, $N=10$, semente 2026, média ± desvio-padrão amostral): erro real $\lVert\tau^{-1}\mathcal N^\dagger\mathcal N-\mathrm{id}\rVert_{HS\to HS}$ e cota de DR4.
+
+| $\lvert E\rvert$ | $\lvert R\rvert$ | erro real | cota DR4 | razão mínima cota/erro |
+|---|---|---|---|---|
+| 2 | 16 | $0{,}174\pm0{,}064$ | $2{,}36\pm0{,}51$ | 9,8 |
+| 2 | 32 | $0{,}084\pm0{,}040$ | $1{,}31\pm0{,}50$ | 11,9 |
+| 2 | 64 | $0{,}051\pm0{,}024$ | $0{,}98\pm0{,}34$ | 16,2 |
+| 2 | 128 | $0{,}023\pm0{,}011$ | $0{,}51\pm0{,}17$ | 17,7 |
+| 4 | 16 | $0{,}331\pm0{,}058$ | $8{,}20\pm1{,}30$ | 22,2 |
+| 4 | 32 | $0{,}178\pm0{,}030$ | $4{,}86\pm0{,}74$ | 23,1 |
+| 4 | 64 | $0{,}086\pm0{,}016$ | $2{,}95\pm0{,}62$ | 28,9 |
+| 4 | 128 | $0{,}046\pm0{,}012$ | $1{,}69\pm0{,}34$ | 29,9 |
+
+No $[[5,1,3]]$ com $\lvert E\rvert=2$ (cego exato): erro $=0$ e $\varepsilon=0$ (DR3).
+
+**Leitura física.** Para Haar o erro real cai como $\sim\lvert R\rvert^{-1/2}$ (como $\varepsilon_{\rm HS}$, §7.7) e **não** é medido por um fator $\sqrt d$: a cota é válida mas **frouxa por 10–30×** (cresce com $\lvert E\rvert$, como o termo $\lvert E\rvert^2\varepsilon^2$ prevê). Isto é uma garantia **quantitativa e formal** de que cegueira aproximada ($\varepsilon$ pequeno) dá recuperação aproximada, sem Uhlmann.
+
+**Limitações (leia antes de citar).**
+* A norma é **HS→HS**, não traço/diamante; o erro real medido é a norma de operador HS→HS do mapa $\rho\mapsto\tau^{-1}\mathcal N^\dagger\mathcal N(\rho)-\rho$, **não** a infidelidade de emaranhamento, e não foi convertido para traço (perde-se $\sqrt d$, §6.12).
+* O recuperador $\tau^{-1}\mathcal N^\dagger$ é **completamente positivo mas não é trace-preserving** em geral (não provei em que condições o é). **Não** foi provado que existe um recuperador CPTP com erro $O(\varepsilon)$ nem $O(\sqrt\varepsilon)$; isso continua dependendo de Uhlmann/Petz.
+* As constantes dependem de $\lvert E\rvert$: a cota só é útil se $\lvert E\rvert\varepsilon\ll\tau^{1/2}$ aproximadamente; ela é **mais fraca** que KSW/Bény–Oreshkov.
+* $\tau=\lVert\omega\rVert_F^2$ é a pureza de $\omega$ quando $\omega$ é estado (então $\tau\ge1/\lvert E\rvert$); com $\omega$ geral $\tau$ pode ser 0 (e DR4 não se aplica).
 
 ---
 
@@ -657,6 +698,7 @@ Petz P4 (Lean)             ──►  petz_kraus: F_e = 1 em código cego (testa
 | FQ1–FQ6 | código [[5,1,3]]: isometria, cego para cauda de 1–2 qubits, recuperação, reconstrução, não cego para 3 | `fiveV_*`, `five_tail1/2`, `five_qubit_exact_recovery`, `five_qubit_reconstruction`, `five_tail3_not_blind` | `Codes/CincoQubits.lean` | `THEOREM` |
 | AK0–AK3 | KL aproximado, fase 1 (Hilbert–Schmidt): adjunção, dualidade ε↔ε (também sem ω hermitiana), caso ε=0 | `defect_adjoint`, `approxBlind_iff_approxKL`, `approxBlind_iff_approxKL'`, `approxBlind_zero_iff` | `Quantum/ApproxBlind.lean` | `THEOREM` |
 | EV0–EV4, ET1–ET3 | modelo discreto de evaporação: complemento evolui por Kraus, cegueira e recuperação persistem; linha do tempo do $[[5,1,3]]$ | `stepV_eq`, `chanC_step`, `blind_step`, `stepV_isometry`, `recovery_persists`, `five_qubit_timeline`, `five_qubit_recovery_timeline`, `emitU_isometry`, `stepV_fiveV` | `Quantum/Evaporation.lean`, `Codes/EvaporacaoCincoQubits.lean` | `THEOREM` |
+| DR0–DR4 | recuperação aproximada pelo canal dual (HS): $\lVert\mathcal N^\dagger\mathcal N-\tau\,\mathrm{id}\rVert\le(2S\varepsilon+\lvert E\rvert^2\varepsilon^2)$; caso exato $\mathcal N^\dagger\mathcal N=\tau\,\mathrm{id}$ | `dual_recovery_approx`, `dual_recovery_exact`, `dual_recovery_scaled`, `gram_eq_defect` | `Quantum/ApproxRecovery.lean` | `THEOREM` |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
 | N1–N7 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits, escala $\varepsilon_{\rm HS}\sim|R|^{-1/2}$ (Haar, §7.7), dependência em $|E|,|L|$ (§7.8) | — | `experiments/…` | `MODEL` / numérico |
 
