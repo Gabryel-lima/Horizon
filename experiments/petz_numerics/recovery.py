@@ -305,6 +305,40 @@ def loglog_slope(xs, ys) -> float:
     return float(np.polyfit(np.log(xs), np.log(ys), 1)[0])
 
 
+def dual_recovery_check(V: np.ndarray, r: int, e: int):
+    """Espelho de `dual_recovery_approx` (ApproxRecovery.lean). Com ω = 𝒩ᶜ(1/l):
+    devolve (erro_real, cota, ε, τ) onde erro_real = ‖ρ ↦ τ⁻¹ 𝒩†𝒩(ρ) − ρ‖ (norma de operador HS→HS)
+    e cota = (2 S ε + e² ε²)/τ, com S = Σ|ω_ij|, τ = ‖ω‖_F²."""
+    l = V.shape[1]
+    ks = kraus_ops(V, r, e)
+    omega = complementary(V, r, e, np.eye(l) / l)
+    eps = hs_defect_norms(V, r, e)[1]
+    tau = float(np.linalg.norm(omega) ** 2)
+    S = float(np.abs(omega).sum())
+    M = np.zeros((l * l, l * l), dtype=complex)
+    for i in range(l):
+        for j in range(l):
+            rho = np.zeros((l, l), dtype=complex); rho[i, j] = 1
+            out = sum(Ka.conj().T @ sum(Kb @ rho @ Kb.conj().T for Kb in ks) @ Ka for Ka in ks)
+            M[:, i * l + j] = (out / tau - rho).reshape(-1)
+    return float(np.linalg.norm(M, 2)), (2 * S * eps + e * e * eps * eps) / tau, eps, tau
+
+
+def dual_recovery_table(l: int, es, rs, N: int, seed: int):
+    """Tabela da §6.14: {(e, r): (erro_med, erro_dp, cota_med, cota_dp, razão_mín)} (ddof=1)."""
+    rng = np.random.default_rng(seed)
+    out = {}
+    for e in es:
+        for r in rs:
+            a, b = [], []
+            for _ in range(N):
+                x = dual_recovery_check(haar_isometry(l, r, e, rng), r, e)
+                a.append(x[0]); b.append(x[1])
+            out[(e, r)] = (float(np.mean(a)), float(np.std(a, ddof=1)), float(np.mean(b)),
+                           float(np.std(b, ddof=1)), min(bb / aa for aa, bb in zip(a, b)))
+    return out
+
+
 if __name__ == "__main__":
     rng = np.random.default_rng(0)
     print("== código [[5,1,3]]: defeito de Knill–Laflamme por tamanho de E ==")

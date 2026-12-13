@@ -16,3 +16,4 @@ public import Horizon.Codes.CincoQubits
 public import Horizon.Quantum.ApproxBlind
 public import Horizon.Quantum.Evaporation
 public import Horizon.Codes.EvaporacaoCincoQubits
+public import Horizon.Quantum.ApproxRecovery

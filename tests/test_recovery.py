@@ -257,3 +257,15 @@ def test_hs_duality_holds_without_hermitian_omega():
         ec, ek, MC, MK = rc.hs_defect_norms(V, r, e, omega=W)
         assert abs(ec - ek) < 1e-9 * max(1.0, ec)
         assert np.linalg.norm(MK - MC.conj().T) > 1e-3
+
+
+def test_dual_recovery_bound_holds_and_exact_case():
+    """DR1–DR3 (ApproxRecovery.lean): erro real ≤ (2Sε+|E|²ε²)/τ; e = 0 no caso exato ([[5,1,3]], 2 qubits no ambiente, dim E = 4)."""
+    rng = np.random.default_rng(8)
+    for (l, r, e) in [(2, 16, 2), (2, 32, 2), (2, 16, 4), (3, 24, 2)]:
+        V = rc.haar_isometry(l, r, e, rng)
+        err, bound, eps, tau = rc.dual_recovery_check(V, r, e)
+        assert err <= bound + 1e-9 and eps > 1e-3 and tau > 0
+    Vr, r, e = rc.split_qubits(rc.five_qubit_code(), 5, (3, 4))
+    err, bound, eps, tau = rc.dual_recovery_check(Vr, r, e)
+    assert err < 1e-9 and eps < 1e-9           # recuperação exata: 𝒩†𝒩 = τ·id
