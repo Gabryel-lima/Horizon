@@ -501,8 +501,13 @@ Em Lean: `stepV V U`, `stepU U` (a isometria $\mathbb 1\otimes U$), `emitK U j` 
 | EV4 | com $V_t$, $U$ isometrias: cego em $t$ ⇒ recuperação exata em $t+1$ (a informação **permanece** recuperável) | `recovery_persists` | `THEOREM` |
 | ET1 | no $[[5,1,3]]$ com $R_t$ = primeiros $t$ qubits: $B_t$ cego $\iff t\ge3$ | `five_qubit_timeline` | `THEOREM` |
 | ET2 | cada corte é isometria; o qubit lógico é exatamente recuperável de $R_t$ $\iff t\ge3$ (ET1 + isometria + Teorema 1) | `fiveCut_isometry`, `five_qubit_recovery_timeline` | `THEOREM` |
+| ET3 | **o corte $t{+}1$ é o passo de evaporação do corte $t$**: $\mathrm{stepV}(V_{\rho,2n},U_n)_{((i,j),b),m}=V_{2\rho,n}\big((j+2i,b),m\big)$, com $U_n$ a reindexação $a=b+nj$ (isometria) | `emitU`, `emitU_isometry`, `splitInt_emit`, `stepV_fiveV` | `THEOREM` |
 
 **Prova de EV1.** $\mathcal N^c_{t+1}(\rho)=\operatorname{Tr}_{R_t R'}\big[(\mathbb 1\otimes U)V\rho V^\dagger(\mathbb 1\otimes U)^\dagger\big]$. Como $\mathbb 1_{R_t}\otimes U$ age só em $B_t$, o traço em $R_t$ passa por dentro: $\operatorname{Tr}_{R_t}$ dá $\mathcal N^c_t(\rho)$, e o que resta é $\operatorname{Tr}_{R'}[U\,\mathcal N_t^c(\rho)\,U^\dagger]=\sum_jK_j\mathcal N_t^c(\rho)K_j^\dagger$. EV2 segue: $\mathcal N^c_t(\rho)=\operatorname{Tr}(\rho)\omega$ e linearidade. EV4 é EV2 + EV3 + Teorema 1 (cego ⇒ recuperável).
+
+**Legenda de ET3.** $V_{\rho,\varepsilon}$ = `fiveV ρ ε` (o código particionado, $x=a+\varepsilon i$, $i\in R$, $a\in B$); $n$ = dimensão de $B_{t+1}$ (então $\varepsilon=2n$); $U_n$ = `emitU n`, $(U_n)_{(j,b),a}=[a=b+nj]$ ($j$ = qubit emitido, bit mais significativo de $a$); $j+2i$ = índice de $R_{t+1}$ (o qubit emitido é o bit menos significativo).
+
+**Prova de ET3.** (i) $U_n^\dagger U_n=\mathbb 1$: $a\mapsto(\lfloor a/n\rfloor,a\bmod n)$ é bijeção $\{0..2n{-}1\}\to\{0,1\}\times\{0..n{-}1\}$ (`Nat.div_add_mod`), logo $\sum_{(j,b)}[a=b+nj][a'=b+nj]=\delta_{aa'}$; para $n=0$ o tipo é vazio. (ii) $\mathrm{stepV}(V,U)_{((i,j),b),m}=\sum_aU_{(j,b),a}V_{(i,a),m}$ colapsa no único $a=b+nj$ (`Finset.sum_eq_single`). (iii) $V_{\rho,2n}((i,b+nj),m)$ usa $x=(b+nj)+2n\,i=b+n(j+2i)$, que é o índice de $V_{2\rho,n}((j+2i,b),m)$ (`splitInt_emit`, `ring`).
 
 **ET1** é decidível: `blind_iff_gramScalar` reduz "existe $\omega$ cego" ao critério de Gram escalar (Knill–Laflamme) e `fin_cases t <;> decide` percorre os 6 cortes.
 
@@ -514,7 +519,7 @@ Em Lean: `stepV V U`, `stepU U` (a isometria $\mathbb 1\otimes U$), `emitK U j` 
 
 **Limitações (leia antes de citar).**
 * ET2 fecha a lacuna "cegueira vs. recuperabilidade" para os 6 cortes. Continuam **não** formalizadas: a indução de EV2 em vários passos.
-* Só **cortes de cauda** do $[[5,1,3]]$ foram decididos; **não** formalizei que o corte $t+1$ é `stepV` do corte $t$ para um $U$ específico (há consistência com EV2, não uma identificação em Lean). Tampouco o "qubit emitido" é aleatório: aqui a ordem dos qubits é fixa.
+* ET3 vale para todo $\rho,n$ com $\rho\cdot2n=32$ (o corte $t$ é $\rho=2^t$, $n=2^{4-t}$); **não** reescrevi a igualdade como equação de matrizes para os 5 cortes (o ajuste de tipos `Fin (2*2^(4-t))` vs `Fin (2^(5-t))` é por instanciação, não feito). A identificação vale **entrada a entrada**, com o qubit emitido sendo o menos significativo do novo $R$. Só **cortes de cauda** do $[[5,1,3]]$ foram decididos. Tampouco o "qubit emitido" é aleatório: aqui a ordem dos qubits é fixa.
 * EV2/EV4 são sobre cegueira **exata**. Para isometrias de Haar a cegueira é só **aproximada** (seção 6.12, fase 2 pendente); a curva de Haar é o modelo `MODEL` da seção 7.1.
 * A entropia de Page, $I(L':R_t)$ e as figuras são `MODEL`/numéricas; a entropia **não** foi formalizada em Lean.
 * Em ET1 a "transição" em $t=3$ é uma propriedade deste código (distância 3), não uma previsão para buracos negros reais.
@@ -626,7 +631,7 @@ Petz P4 (Lean)             ──►  petz_kraus: F_e = 1 em código cego (testa
 | ST1–ST4 | teorema de estrutura (isometria parcial) e recíproca | `kraus_eq_sum_rot`, `harlowData_of_blind`, `blind_of_harlowData`, `structure_operator_reconstruction`, `structure_agrees_on_range` | `Quantum/HarlowStructure.lean` | `THEOREM` |
 | FQ1–FQ6 | código [[5,1,3]]: isometria, cego para cauda de 1–2 qubits, recuperação, reconstrução, não cego para 3 | `fiveV_*`, `five_tail1/2`, `five_qubit_exact_recovery`, `five_qubit_reconstruction`, `five_tail3_not_blind` | `Codes/CincoQubits.lean` | `THEOREM` |
 | AK0–AK3 | KL aproximado, fase 1 (Hilbert–Schmidt): adjunção, dualidade ε↔ε, caso ε=0 | `defect_adjoint`, `approxBlind_iff_approxKL`, `approxBlind_zero_iff` | `Quantum/ApproxBlind.lean` | `THEOREM` |
-| EV0–EV4, ET1 | modelo discreto de evaporação: complemento evolui por Kraus, cegueira e recuperação persistem; linha do tempo do $[[5,1,3]]$ | `stepV_eq`, `chanC_step`, `blind_step`, `stepV_isometry`, `recovery_persists`, `five_qubit_timeline`, `five_qubit_recovery_timeline` | `Quantum/Evaporation.lean`, `Codes/EvaporacaoCincoQubits.lean` | `THEOREM` |
+| EV0–EV4, ET1–ET3 | modelo discreto de evaporação: complemento evolui por Kraus, cegueira e recuperação persistem; linha do tempo do $[[5,1,3]]$ | `stepV_eq`, `chanC_step`, `blind_step`, `stepV_isometry`, `recovery_persists`, `five_qubit_timeline`, `five_qubit_recovery_timeline`, `emitU_isometry`, `stepV_fiveV` | `Quantum/Evaporation.lean`, `Codes/EvaporacaoCincoQubits.lean` | `THEOREM` |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
 | N1–N5 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits | — | `experiments/…` | `MODEL` / numérico |
 
