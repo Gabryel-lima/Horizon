@@ -18,7 +18,7 @@ um fator escalar, com erro explícito:
 
 No caso exato (`ε = 0`) é `𝒩†∘𝒩 = ‖ω‖_F² · id` — a recuperação **não precisa** da raiz inversa de
 Petz. **O que isto NÃO é:** um recuperador CPTP, nem uma cota em norma de traço, nem uma cota
-ótima: as constantes dependem de `|E|` (perde-se um fator `|E|` em relação a Petz/Uhlmann), e só
+ótima: as constantes dependem de `|E|` (não foi comparado formalmente com Petz/Uhlmann), e só
 é útil quando `|E| ε ≪ 1` e `‖ω‖_F` não é pequeno.
 -/
 

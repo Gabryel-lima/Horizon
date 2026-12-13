@@ -260,7 +260,7 @@ def test_hs_duality_holds_without_hermitian_omega():
 
 
 def test_dual_recovery_bound_holds_and_exact_case():
-    """DR1–DR3 (ApproxRecovery.lean): erro real ≤ (2Sε+|E|²ε²)/τ; e = 0 no caso exato ([[5,1,3]], |E|=2)."""
+    """DR1–DR3 (ApproxRecovery.lean): erro real ≤ (2Sε+|E|²ε²)/τ; e = 0 no caso exato ([[5,1,3]], 2 qubits no ambiente, dim E = 4)."""
     rng = np.random.default_rng(8)
     for (l, r, e) in [(2, 16, 2), (2, 32, 2), (2, 16, 4), (3, 24, 2)]:
         V = rc.haar_isometry(l, r, e, rng)

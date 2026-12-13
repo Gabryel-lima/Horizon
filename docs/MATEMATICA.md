@@ -543,7 +543,7 @@ Nenhuma raiz inversa: o recuperador é $\tau^{-1}\mathcal N^\dagger$, $\tau=\lVe
 $$G\rho G^\dagger-\lvert z\rvert^2\rho=z\,\rho\Delta^\dagger+\bar z\,\Delta\rho+\Delta\rho\Delta^\dagger .$$
 Por $\lVert AB\rVert_F\le\lVert A\rVert_F\lVert B\rVert_F$ e $\lVert\Delta^\dagger\rVert_F=\lVert\Delta\rVert_F$, a parcela tem norma $\le(2\lvert z\rvert\varepsilon+\varepsilon^2)\lVert\rho\rVert_F$ (`term_bound`). Somando em $(a,b)$ (triangular) e usando $\sum_{a,b}\lvert\omega_{ba}\rvert^2=\lVert\omega\rVert_F^2$ (`hsNorm_sq`) sai DR2. DR4 divide por $\tau$.
 
-**Evidência numérica** (`dual_recovery_check`; Haar, $\lvert L\rvert=2$, $\omega=\mathcal N^c(\mathbb 1/\lvert L\rvert)$, $N=10$, semente 2026, média ± desvio-padrão amostral): erro real $\lVert\tau^{-1}\mathcal N^\dagger\mathcal N-\mathrm{id}\rVert_{HS\to HS}$ e cota de DR4.
+**Evidência numérica** (`dual_recovery_table(2, (2, 4), (16, 32, 64, 128), 10, 2026)`, que usa `dual_recovery_check`; Haar, $\lvert L\rvert=2$, $\omega=\mathcal N^c(\mathbb 1/\lvert L\rvert)$, $N=10$, semente 2026, média ± desvio-padrão amostral): erro real $\lVert\tau^{-1}\mathcal N^\dagger\mathcal N-\mathrm{id}\rVert_{HS\to HS}$ e cota de DR4.
 
 | $\lvert E\rvert$ | $\lvert R\rvert$ | erro real | cota DR4 | razão mínima cota/erro |
 |---|---|---|---|---|
@@ -556,14 +556,15 @@ Por $\lVert AB\rVert_F\le\lVert A\rVert_F\lVert B\rVert_F$ e $\lVert\Delta^\dagg
 | 4 | 64 | $0{,}086\pm0{,}016$ | $2{,}95\pm0{,}62$ | 28,9 |
 | 4 | 128 | $0{,}046\pm0{,}012$ | $1{,}69\pm0{,}34$ | 29,9 |
 
-No $[[5,1,3]]$ com $\lvert E\rvert=2$ (cego exato): erro $=0$ e $\varepsilon=0$ (DR3).
+No $[[5,1,3]]$ com 2 qubits no ambiente ($\dim E=4$, cego exato): erro $=0$ e $\varepsilon=0$ (DR3).
 
-**Leitura física.** Para Haar o erro real cai como $\sim\lvert R\rvert^{-1/2}$ (como $\varepsilon_{\rm HS}$, §7.7) e **não** é medido por um fator $\sqrt d$: a cota é válida mas **frouxa por 10–30×** (cresce com $\lvert E\rvert$, como o termo $\lvert E\rvert^2\varepsilon^2$ prevê). Isto é uma garantia **quantitativa e formal** de que cegueira aproximada ($\varepsilon$ pequeno) dá recuperação aproximada, sem Uhlmann.
+**Leitura física.** Para Haar o erro real da tabela cai aproximadamente como $\lvert R\rvert^{-1}$ (inclinação log–log $\approx-0{,}96$ nos dois valores de $\lvert E\rvert$, ajuste empírico sobre 4 pontos), isto é, como $\varepsilon^2$ (já que $\varepsilon_{\rm HS}\sim\lvert R\rvert^{-1/2}$, §7.7), e não como $\varepsilon$; a cota de DR4 é linear em $\varepsilon$ no termo dominante e por isso é **válida mas frouxa por 10–30×**, razão que cresce com $\lvert R\rvert$ e com $\lvert E\rvert$. Uma cota de 1ª ordem mais apertada ($2\sqrt\tau\,\varepsilon$ no lugar de $2S\varepsilon$, por linearidade de $D_{KL}$) existe mas **não** foi formalizada. Isto é uma garantia **quantitativa e formal** de que cegueira aproximada ($\varepsilon$ pequeno) dá recuperação aproximada, sem Uhlmann.
 
 **Limitações (leia antes de citar).**
 * A norma é **HS→HS**, não traço/diamante; o erro real medido é a norma de operador HS→HS do mapa $\rho\mapsto\tau^{-1}\mathcal N^\dagger\mathcal N(\rho)-\rho$, **não** a infidelidade de emaranhamento, e não foi convertido para traço (perde-se $\sqrt d$, §6.12).
 * O recuperador $\tau^{-1}\mathcal N^\dagger$ é **completamente positivo mas não é trace-preserving** em geral (não provei em que condições o é). **Não** foi provado que existe um recuperador CPTP com erro $O(\varepsilon)$ nem $O(\sqrt\varepsilon)$; isso continua dependendo de Uhlmann/Petz.
-* As constantes dependem de $\lvert E\rvert$: a cota só é útil se $\lvert E\rvert\varepsilon\ll\tau^{1/2}$ aproximadamente; ela é **mais fraca** que KSW/Bény–Oreshkov.
+* As constantes dependem de $\lvert E\rvert$: a cota só é útil se $\lvert E\rvert\varepsilon\ll\tau^{1/2}$ aproximadamente. Não comparei formalmente com KSW/Bény–Oreshkov (estas usam outras normas; a expectativa é que sejam mais fortes, mas isso é opinião).
+* A complete positividade de $\tau^{-1}\mathcal N^\dagger$ é evidente pela forma de Kraus, mas **não** foi enunciada em Lean.
 * $\tau=\lVert\omega\rVert_F^2$ é a pureza de $\omega$ quando $\omega$ é estado (então $\tau\ge1/\lvert E\rvert$); com $\omega$ geral $\tau$ pode ser 0 (e DR4 não se aplica).
 
 ---
