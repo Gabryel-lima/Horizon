@@ -677,10 +677,20 @@ if __name__ == "__main__":
         print(f"  dim R={r:3d}: F_e(Petz∘N) = {np.mean(Fs):.4f},  KL-defeito = {np.mean(KL):.3e}")
 
 
+def hp_code_from_unitary(U: np.ndarray, k: int, n_b: int, d: int):
+    """Código de HP V|m> = (U ⊗ 1_{R_e})(|m> ⊗ |Φ>_{B R_e}) para uma unitária U (2^{k+n_B} × 2^{k+n_B}),
+    saída (D, Z) com D = d primeiros qubits. Devolve (V, r, e) com R = D ⊗ R_e, E = Z."""
+    n = k + n_b
+    T = U.reshape(2**d, 2 ** (n - d), 2**k, 2**n_b) / np.sqrt(2**n_b)
+    T = np.transpose(T, (0, 3, 1, 2))            # (D, e, Z, m)
+    r, e = 2 ** (d + n_b), 2 ** (n - d)
+    return T.reshape(r * e, 2**k), r, e
+
+
 def hp_code_isometry(k: int, n_b: int, d: int, rng: np.random.Generator, kind: str = "haar",
                      depth: int | None = None):
     """Hayden–Preskill como código (hipótese H7): V : ℂ^{2^k} → (D ⊗ R_e) ⊗ Z,
-    V|m> = (U ⊗ 1_{R_e})(|m> ⊗ |Φ>_{B,R_e}), com U Haar ou circuito Clifford (H,S,CNOT) em k+n_B qubits.
+    V|m> = (U ⊗ 1_{R_e})(|m> ⊗ |Φ>_{B R_e}), com U Haar ou circuito Clifford (H,S,CNOT) em k+n_B qubits.
     R = D ⊗ R_e (radiação coletada, |R| = 2^{d+n_B}), E = Z (resto do buraco negro, |E| = 2^{k+n_B−d}).
     Devolve (V, r, e). Usa `clifford_unitary` de experiments/hayden_preskill."""
     import sys
@@ -689,11 +699,15 @@ def hp_code_isometry(k: int, n_b: int, d: int, rng: np.random.Generator, kind: s
     from hayden_preskill import clifford_unitary
     n = k + n_b
     U = unitary_group.rvs(2**n, random_state=rng) if kind == "haar" else clifford_unitary(n, rng, depth)
-    # U[(D,Z),(m,b)] → T[D,e=b,Z,m] = U / √|B|
-    T = U.reshape(2**d, 2 ** (n - d), 2**k, 2**n_b) / np.sqrt(2**n_b)
-    T = np.transpose(T, (0, 3, 1, 2))            # (D, e, Z, m)
-    r, e = 2 ** (d + n_b), 2 ** (n - d)
-    return T.reshape(r * e, 2**k), r, e
+    return hp_code_from_unitary(U, k, n_b, d)
+
+
+def zz_gate(n: int, a: int, b: int, theta: float) -> np.ndarray:
+    """exp(−iθ Z_a Z_b) em n qubits (qubit 0 = bit mais significativo): porta não-Clifford para θ ∉ (π/4)ℤ."""
+    idx = np.arange(2**n)
+    za = 1 - 2 * ((idx >> (n - 1 - a)) & 1)
+    zb = 1 - 2 * ((idx >> (n - 1 - b)) & 1)
+    return np.diag(np.exp(-1j * theta * za * zb))
 
 
 def hp_trace_blindness(V: np.ndarray, r: int, e: int, n_states: int, seed: int) -> float:
@@ -782,3 +796,35 @@ def petz_ptm(V: np.ndarray, r: int, e: int, k: int):
         for a, Pa in enumerate(Ps):
             ptm[a, b] = np.trace(Pa.conj().T @ out) / l
     return labs, ptm
+
+
+def _psd_sqrt(A: np.ndarray) -> np.ndarray:
+    w, v = np.linalg.eigh((A + A.conj().T) / 2)
+    return (v * np.sqrt(np.clip(w, 0.0, None))) @ v.conj().T
+
+
+def env_fidelity_bound_pairs(V: np.ndarray, r: int, e: int):
+    """H18 (k=1): para cada par (b, a) de Paulis lógicos que anticomutam devolve
+    (Λ_bb(Petz∘N), F_a), com F_a = F(σ_+, σ_-) = ‖√σ_+ √σ_-‖₁ e σ_± o estado do ambiente
+    quando a entrada é o autoestado ±1 de P_a. H18: Λ_bb ≤ F_a (coerência vs. fidelidade
+    dos estados do ambiente)."""
+    labs, ptm = petz_ptm(V, r, e, 1)
+    diag = np.real(np.diag(ptm))
+    Vt = V.reshape(r, e, 2)
+    paulis = [logical_pauli(*lab) for lab in labs]
+    F = {}
+    for a, Pa in enumerate(paulis):
+        if a == 0:
+            continue                                   # identidade
+        _, vec = np.linalg.eigh(Pa)
+        sig = []
+        for j in (0, 1):
+            psi = Vt @ vec[:, j]
+            sig.append(psi.T @ psi.conj())             # Tr_R
+        F[a] = float(np.linalg.svd(_psd_sqrt(sig[0]) @ _psd_sqrt(sig[1]), compute_uv=False).sum())
+    out = []
+    for b in range(1, len(paulis)):
+        for a in F:
+            if np.allclose(paulis[a] @ paulis[b], -paulis[b] @ paulis[a]):
+                out.append((float(diag[b]), F[a]))
+    return out

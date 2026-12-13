@@ -1302,6 +1302,21 @@ Petz P4 (Lean)             ──►  petz_kraus: F_e = 1 em código cego (testa
                                    Haar: F_e < 1, cresce com dim R (modelo)
 ```
 
+### 7.29 Códigos aproximados: o ambiente mede $s$ só parcialmente (`env_fidelity_bound_pairs`, H18, numérica — **refutada**)
+
+`MODEL`. Pergunta (“próximo nível” de §7.28): se o ambiente mede o Pauli lógico $s$ só aproximadamente, o que acontece com $\Lambda_{bb}$ (diagonal do PTM de $\mathrm{Petz}\circ\mathcal N$) para $P_b$ que anticomuta com $s$? Perturbei circuitos Clifford com $|S|=2$, $k=1$, $n_B=3$, $d=2$, $n=4$, por $e^{-i\theta P_a\otimes P_b}$ (Pauli–Pauli em dois qubits) e por $e^{-i\theta G}$ ($G$ hermitiana aleatória, $\lVert G\rVert=1$).
+
+**Rodada exploratória (hipótese NÃO declarada antes; declarado aqui).** Observei $\Lambda_{\rm anti}\approx\sin2\theta$ em poucos casos e propus $\Lambda_{\rm anti}=\sqrt{1-c^2}$, com $c=\max_O\lvert\operatorname{Tr}(s^\dagger V^\dagger(\mathbb 1\otimes O)V)\rvert/l$. Numa rodada nova (60 casos, semente 777): em 35 casos $c=1$ (perturbação não toca $s$; trivial), nos 25 restantes a fórmula valeu em 20 e falhou em 5 (em 4, $\Lambda=0$ com $c<1$). **Refutada** como lei geral: $c$ vê só uma correlação de Pauli em $E$.
+
+> **H18 (formulada antes de rodar, critério declarado).** Sejam $\sigma_\pm$ os estados de $E$ quando a entrada é o autoestado $\pm1$ de $P_a$ e $F_a=F(\sigma_+,\sigma_-)=\lVert\sqrt{\sigma_+}\sqrt{\sigma_-}\rVert_1$. Então $\Lambda_{bb}\le F_a$ para todo $P_b$ que anticomuta com $P_a$. Refutação: qualquer violação $>10^{-9}$.
+
+**Resultado.** (i) Versão com $s$ fixo (o Pauli que vaza): 300 casos (Pauli–Pauli e unitária aleatória), **0 violações**; nos 98 casos Pauli–Pauli não triviais ($F<1$) a cota satura em 94. (ii) Versão **geral, todos os pares** $(a,b)$ anticomutantes (semente 909; 8 Cliffords exatos + 16 perturbados): **violada**, $\max(\Lambda_{bb}-F_a)=1{,}9\times10^{-3}$ (outra violação de $5\times10^{-5}$). **H18 refutada** (testes: `test_h18_refuted_env_fidelity_bound_all_pairs`; validação: `h_env_fidelity_bound`).
+
+**Por que a cota não é teorema.** $\Lambda_{bb}=\tfrac12\operatorname{Tr}(P_b\Lambda(P_b))$ e, na base de $P_a$, $P_b$ é soma de $\lvert+\rangle\langle-\rvert$ e $\lvert-\rangle\langle+\rvert$ (com fase). Os termos “diretos” $\lvert+\rangle\langle-\rvert\to\lvert+\rangle\langle-\rvert$ são limitados por $F_a$ (coerência vs. fidelidade do ambiente); os termos **cruzados** $\lvert+\rangle\langle-\rvert\to\lvert-\rangle\langle+\rvert$ não são, e podem contribuir com uma recuperação que não é ótima. A versão com $s$ fixo não viola, mas $s$ foi escolhido **depois** de ver o código (seleção a posteriori), então não prova nada.
+
+**O que NÃO foi provado.** Qualquer cota para códigos aproximados; que $\sqrt{1-c^2}$ ou $F_a$ seja a quantidade certa; nada além de $n=4$, $k=1$. A quantidade candidata melhor, não testada: norma de diamante entre $\mathrm{chan}^c$ restrita ao par $\{1,s\}$ e um canal constante.
+
+
 ---
 
 ## 9. Índice de resultados
@@ -1330,6 +1345,7 @@ Petz P4 (Lean)             ──►  petz_kraus: F_e = 1 em código cego (testa
 | EF1–EF6 | fidelidade de emaranhamento: produto tensorial, $F_e\le1$, desfasamento em $m$ setores ($\ge1/m$, $=1/m$ com postos iguais), apagamento $1/l^2$, desfasamento $\otimes$ apagamento $=1/(m\,l'^2)$ | `entFid_kron`, `entFid_le_one`, `one_div_card_le_entFid`, `entFid_dephase`, `entFid_erase`, `entFid_dephase_kron_erase` | `Quantum/EntanglementFidelity.lean` | `THEOREM` (aritmética dos canais-modelo; a ponte para Petz em estabilizadores é **conjectura**, §7.26) |
 | SD1–SD3 | dualidade simplética sobre $\mathbb F_2$: forma não degenerada, $\lvert S\rvert\cdot\lvert S^\perp\rvert=4^k$, $\lvert S^\perp\rvert/4^k=1/\lvert S\rvert$ | `sympForm_nondegenerate`, `card_mul_card_orthogonal`, `card_orthogonal_div` | `Codes/SymplecticDuality.lean` | `THEOREM` (só a contagem; a ponte para Petz é H17, numérica, §7.28) |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
+| H18 | cota $\Lambda_{bb}\le F(\sigma_+,\sigma_-)$ em códigos aproximados — **refutada** (§7.29) | — | `experiments/petz_numerics/recovery.py` | refutada (numérica) |
 | N1–N9 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits, escala $\varepsilon_{\rm HS}\sim|R|^{-1/2}$ (Haar, §7.7), dependência em $|E|,|L|$ (§7.8), Petz vs. dual (§7.9), $\delta/\varepsilon^2$ vs. $|L|$ (§7.10), $\varepsilon'/\varepsilon$ num passo de emissão (§7.11), norma do canal de emissão em traço nulo (§7.12), Haar vs. pior caso (§7.13), saturação de $\sqrt{\lvert R'\rvert}$ (§7.14), código explícito saturante (§7.15), cegueira em norma de traço (§7.16), conferência da cota em traço do dual (§7.17), completamento CPTP e teste de $\mathcal N(\mathbb 1)\le\tau\mathbb 1$ (§7.18), escala de $\varepsilon_1$ em Haar com $\lvert E\rvert$ crescente (§7.19), $\delta/\varepsilon^2$ com $\lvert E\rvert,\lvert L\rvert$ maiores (§7.20), norma em traço nulo para $\lvert E\rvert=7,8,9$ (§7.21), Hayden–Preskill como código, Haar contra Clifford em traço (§7.22), profundidade do circuito Clifford (§7.23), HP com estabilizadores: contagem exata, independência de $n_B$, scrambling (§7.24), decodificação explícita de Petz em HP (§7.25), HP com $k=2$: $1-F_e=1-1/\lvert S\rvert$ (§7.26), síntese da linha Hayden–Preskill (§7.27), PTM de Petz∘N = projeção no comutante (§7.28) | — | `experiments/…` | `MODEL` / numérico |
 
 **Como verificar tudo.**
