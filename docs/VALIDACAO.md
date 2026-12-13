@@ -19,6 +19,7 @@ Este documento prepara a etapa de **validação com dados**: separa o que já é
 | H5 | $c=\tau^{-1}$ **não** é admissível em Haar: $\lambda_{\max}(\mathcal N(\mathbb 1))>\tau$ (resultado negativo, §7.18) | observação numérica | `h_cptp_hyp` | $\lambda_{\max}/\tau\le1$ em Haar com $\lvert R\rvert$ grande |
 | H6 | $\varepsilon_1$ (norma de **traço**) de Haar cai como $\lvert R\rvert^{-1/2}$ para $\lvert E\rvert\le8$ (critério fixado **antes** de rodar: inclinação log–log em $[-0{,}65,-0{,}35]$; refutada se $>-0{,}25$) | observação numérica, **limite inferior** de $\varepsilon_1$ (§7.19) | `h_trace_scaling` | inclinação $>-0{,}25$ ou $\varepsilon_1$ estagnando em $\lvert R\rvert$ crescente |
 | H7 | Hayden–Preskill como código ($k=1$, $n_B=3$): em Haar $\varepsilon_1$ concentrado; em Clifford **bimodal** em $\{0,1\}$ (critério fixado depois de uma rodada exploratória; confirmada em semente nova) | observação numérica, cota inferior (§7.22) | `h_clifford_bimodal` | Clifford com desvio $\le$ Haar ou sem amostras perto de 0 |
+| H8 | HP Clifford ($n=4$, $d=2$): $\varepsilon_1\in\{0,1\}$ em toda profundidade; $f_0\ge0{,}9$ para depth $\le8$ e patamar em $[0{,}7;0{,}9]$ para depth $\ge32$ (critério depois de rodada exploratória; testado com semente nova) | observação numérica, cota inferior (§7.23) | `h_depth_plateau` | valor em $(0{,}05;0{,}95)$ ou $f_0$ fora das faixas |
 | H4 | cegueira em HS pequena **não** implica cegueira em traço | demonstrado por **contraexemplo** (cálculo no papel + §7.15–7.16) | `h_trace_vs_hs` | (contraexemplo; é um fato) |
 
 ## 2. O que ainda precisa de dados (ordem de prioridade)
@@ -26,7 +27,7 @@ Este documento prepara a etapa de **validação com dados**: separa o que já é
 1. **Escala de $\varepsilon_1$ (traço) em Haar com $\lvert E\rvert$ grande** (§7.16 só tem $\lvert E\rvert=2$): testa a condição de Page $\lvert R\rvert\gg\lvert E\rvert\lvert L\rvert$ em norma de traço. *Falsifica H1 como critério de recuperação se $\varepsilon_1$ não cai como $\varepsilon_{\rm HS}$.*
 2. **H2 com $\lvert E\rvert>2$ e $\lvert L\rvert>4$**, $N\ge30$ (hoje $N=8$, barras 30–110%).
 3. **H3 para $\lvert E\rvert=7,8$** e $\lvert R'\rvert\ne\lvert E'\rvert$ com mais reinícios.
-4. ~~Dados de circuito (Hayden–Preskill Clifford vs Haar)~~ — feito para $k=1,n_B=3$ (H7, §7.22). Pendente: $k\ge2$, circuito de profundidade finita (scrambling), erro de decodificação explícito.
+4. ~~Dados de circuito (Hayden–Preskill Clifford vs Haar)~~ — feito para $k=1,n_B=3$ (H7, §7.22). Profundidade finita em $n=4$: H8 (§7.23). Pendente: $k\ge2$, $n>4$ (transição de scrambling), erro de decodificação explícito.
 5. **Dados externos/reais** (quando houver): simuladores ruidosos ou hardware (M8 do plano) — o roteiro acima é o ponto de entrada; trocar `haar_isometry` pelo canal medido.
 
 ## 3. Itens teóricos ainda abertos (não são validáveis com dados)

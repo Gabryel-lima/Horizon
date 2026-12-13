@@ -116,6 +116,12 @@ def h_clifford_bimodal(N: int) -> tuple[bool, str]:
     return ok, f"d=2: Haar ε₁={h[2]:.2f}±{h[3]:.2f}; Clifford ε₁={c[2]:.2f}±{c[3]:.2f}, frac(ε₁<0,05)={c[4]:.2f}"
 
 
+def h_depth_plateau(N: int) -> tuple[bool, str]:
+    t = rc.hp_depth_table(1, 3, 2, (0, 8, 64), max(N, 30) * 2, 10, SEED + 2)
+    ok = all(v[4] == 1.0 for v in t.values()) and t[8][2] >= 0.85 and 0.65 <= t[64][2] <= 0.95
+    return ok, "; ".join(f"depth={k}: f0={v[2]:.2f}, em {{0,1}}={v[4]:.2f}" for k, v in t.items())
+
+
 def h_traceless(N: int) -> tuple[bool, str]:
     out = []
     ok = True
@@ -145,6 +151,7 @@ CHECKS = [
     ("H", "δ/ε² < 0,5 (termo linear de DR6)", h_delta),
     ("H", "H6: ε₁ (traço) ~ |R|^{-1/2}", h_trace_scaling),
     ("H", "H7: Clifford bimodal vs Haar concentrado (HP)", h_clifford_bimodal),
+    ("H", "H8: Clifford HP, patamar em profundidade", h_depth_plateau),
     ("H", "norma em traço nulo = √(⌊e²/2⌋/e)", h_traceless),
     ("H", "HS engana: ε_HS→0 mas ε₁≥1", h_trace_vs_hs),
     ("H", "c=τ⁻¹ inadmissível em Haar (λmax(Q)>τ)", h_cptp_hyp),

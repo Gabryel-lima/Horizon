@@ -677,7 +677,8 @@ if __name__ == "__main__":
         print(f"  dim R={r:3d}: F_e(Petz∘N) = {np.mean(Fs):.4f},  KL-defeito = {np.mean(KL):.3e}")
 
 
-def hp_code_isometry(k: int, n_b: int, d: int, rng: np.random.Generator, kind: str = "haar"):
+def hp_code_isometry(k: int, n_b: int, d: int, rng: np.random.Generator, kind: str = "haar",
+                     depth: int | None = None):
     """Hayden–Preskill como código (hipótese H7): V : ℂ^{2^k} → (D ⊗ R_e) ⊗ Z,
     V|m> = (U ⊗ 1_{R_e})(|m> ⊗ |Φ>_{B,R_e}), com U Haar ou circuito Clifford (H,S,CNOT) em k+n_B qubits.
     R = D ⊗ R_e (radiação coletada, |R| = 2^{d+n_B}), E = Z (resto do buraco negro, |E| = 2^{k+n_B−d}).
@@ -687,7 +688,7 @@ def hp_code_isometry(k: int, n_b: int, d: int, rng: np.random.Generator, kind: s
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "hayden_preskill"))
     from hayden_preskill import clifford_unitary
     n = k + n_b
-    U = unitary_group.rvs(2**n, random_state=rng) if kind == "haar" else clifford_unitary(n, rng)
+    U = unitary_group.rvs(2**n, random_state=rng) if kind == "haar" else clifford_unitary(n, rng, depth)
     # U[(D,Z),(m,b)] → T[D,e=b,Z,m] = U / √|B|
     T = U.reshape(2**d, 2 ** (n - d), 2**k, 2**n_b) / np.sqrt(2**n_b)
     T = np.transpose(T, (0, 3, 1, 2))            # (D, e, Z, m)
@@ -722,4 +723,17 @@ def hp_clifford_vs_haar_table(k: int, n_b: int, ds, N: int, n_states: int, seed:
             b = np.array(b)
             out[(kind, d)] = (float(np.mean(a)), float(np.std(a, ddof=1)), float(b.mean()),
                               float(b.std(ddof=1)), float(np.mean(b < 0.05)))
+    return out
+
+
+def hp_depth_table(k: int, n_b: int, d: int, depths, N: int, n_states: int, seed: int):
+    """Hipótese H8: {depth: (ε₁ média, dp, fração com ε₁ < 0,05, N, fração com ε₁ ∉ (0,05; 0,95))} para circuito Clifford (H,S,CNOT)
+    de `depth` portas (ddof=1; um default_rng(seed) na ordem dos laços). depth=0 ⇒ U = 1."""
+    rng = np.random.default_rng(seed)
+    out = {}
+    for dep in depths:
+        b = np.array([hp_trace_blindness(*hp_code_isometry(k, n_b, d, rng, "clifford", dep), n_states,
+                                         int(rng.integers(1 << 30))) for _ in range(N)])
+        out[dep] = (float(b.mean()), float(b.std(ddof=1)), float(np.mean(b < 0.05)), N,
+                    float(np.mean((b < 0.05) | (b > 0.95))))
     return out

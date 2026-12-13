@@ -1075,6 +1075,29 @@ $N=40$, média ± desvio-padrão amostral ($\mathrm{ddof}=1$); $d=0$ ($\varepsil
 
 **Limitações.** $\varepsilon_1$ é cota inferior (amostragem + 3 Pauli); $k=1$, $n_B=3$ apenas; circuito Clifford não uniforme; não prova nada sobre buracos negros reais.
 
+### 7.23 Profundidade do circuito Clifford em Hayden–Preskill (`hp_depth_table`, hipótese H8)
+
+`MODEL`. Mesmo código da §7.22 ($k=1$, $n_B=3$, $d=2$, $\lvert E\rvert=4$), com circuito Clifford de $\text{depth}$ portas aleatórias (H, S, CNOT); $\text{depth}=0$ é $U=\mathbb 1$ (o diário já está nos qubits de $D$).
+
+**H8 (critério, fixado depois de uma rodada exploratória de $N=60$, semente 2028, e testado numa rodada nova $N=100$, semente 2029, 20 estados + 3 eixos de Pauli):** (i) $\varepsilon_1\in\{0,1\}$ em **toda** profundidade; (ii) a fração $f_0$ de circuitos com $\varepsilon_1<0{,}05$ é $\ge0{,}9$ para $\text{depth}\le8$ e estabiliza num patamar em $[0{,}7;0{,}9]$ para $\text{depth}\ge32$. **Refutada** se algum valor cair em $(0{,}05;0{,}95)$ ou se $f_0$ ficar fora dessas faixas.
+
+| depth | $\varepsilon_1$ média | desvio ($\mathrm{ddof}=1$) | $f_0$ | frac. em $\{0,1\}$ |
+|---|---|---|---|---|
+| 0 | $0{,}00$ | $0{,}00$ | $1{,}00$ | $1{,}00$ |
+| 8 | $0{,}04$ | $0{,}20$ | $0{,}96$ | $1{,}00$ |
+| 32 | $0{,}13$ | $0{,}34$ | $0{,}87$ | $1{,}00$ |
+| 64 | $0{,}12$ | $0{,}33$ | $0{,}88$ | $1{,}00$ |
+| 160 | $0{,}19$ | $0{,}39$ | $0{,}81$ | $1{,}00$ |
+| 400 | $0{,}10$ | $0{,}30$ | $0{,}90$ | $1{,}00$ |
+
+$N=100$; erro-padrão binomial de $f_0\approx0{,}03$–$0{,}04$.
+
+**Resultado.** H8 **não refutada**: a bimodalidade vale em toda profundidade (inclusive nas profundidades baixas), e $f_0$ cai de $1$ para um patamar $\approx0{,}8$–$0{,}9$ a partir de $\approx32$ portas ($\approx2n^2$ com $n=4$). A diferença entre patamares ($0{,}81$ vs $0{,}90$) e contra os $0{,}75$ da §7.22 está no nível de $1$–$2$ erros-padrão; **não** afirmo valor assintótico, só o intervalo.
+
+**Leitura.** Não há tempo de scrambling visível nesta escala: $f_0$ não oscila nem cruza uma transição nítida; com $n=4$ qubits o patamar chega em dezenas de portas. Para ver uma transição de fase de recuperação é preciso $n$ maior (custo $4^n$ no simulador atual).
+
+**Limitações.** $n=4$ qubits; um $d$; $\varepsilon_1$ é cota inferior (mas em $\{0,1\}$ a cota amostrada com Paulis é suficiente nos casos vistos: um valor $0$ significaria o supremo não detectado pelos Paulis amostrados — **não** provado que é $0$ exato); circuito não uniforme.
+
 ---
 
 ## 8. Ligação entre as camadas
@@ -1115,7 +1138,7 @@ Petz P4 (Lean)             ──►  petz_kraus: F_e = 1 em código cego (testa
 | DT1–DT2 | recuperação aproximada em **norma de traço** pelo dual reescalado, com fator $\sqrt{\lvert L\rvert}$; caso exato | `dual_recovery_trace`, `dual_recovery_trace_exact` | `Quantum/ApproxRecoveryTrace.lean` | `THEOREM` |
 | CP1–CP2 | completamento CPTP do dual escalado (Kraus explícita) e recuperação aproximada **por canal** em norma de traço, condicional em $\mathbb 1-cQ\succeq0$ | `exists_cptp_completion`, `approx_recovery_cptp_trace` | `Quantum/ApproxRecoveryCPTP.lean` | `THEOREM` (condicional) |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
-| N1–N9 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits, escala $\varepsilon_{\rm HS}\sim|R|^{-1/2}$ (Haar, §7.7), dependência em $|E|,|L|$ (§7.8), Petz vs. dual (§7.9), $\delta/\varepsilon^2$ vs. $|L|$ (§7.10), $\varepsilon'/\varepsilon$ num passo de emissão (§7.11), norma do canal de emissão em traço nulo (§7.12), Haar vs. pior caso (§7.13), saturação de $\sqrt{\lvert R'\rvert}$ (§7.14), código explícito saturante (§7.15), cegueira em norma de traço (§7.16), conferência da cota em traço do dual (§7.17), completamento CPTP e teste de $\mathcal N(\mathbb 1)\le\tau\mathbb 1$ (§7.18), escala de $\varepsilon_1$ em Haar com $\lvert E\rvert$ crescente (§7.19), $\delta/\varepsilon^2$ com $\lvert E\rvert,\lvert L\rvert$ maiores (§7.20), norma em traço nulo para $\lvert E\rvert=7,8,9$ (§7.21), Hayden–Preskill como código, Haar contra Clifford em traço (§7.22) | — | `experiments/…` | `MODEL` / numérico |
+| N1–N9 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits, escala $\varepsilon_{\rm HS}\sim|R|^{-1/2}$ (Haar, §7.7), dependência em $|E|,|L|$ (§7.8), Petz vs. dual (§7.9), $\delta/\varepsilon^2$ vs. $|L|$ (§7.10), $\varepsilon'/\varepsilon$ num passo de emissão (§7.11), norma do canal de emissão em traço nulo (§7.12), Haar vs. pior caso (§7.13), saturação de $\sqrt{\lvert R'\rvert}$ (§7.14), código explícito saturante (§7.15), cegueira em norma de traço (§7.16), conferência da cota em traço do dual (§7.17), completamento CPTP e teste de $\mathcal N(\mathbb 1)\le\tau\mathbb 1$ (§7.18), escala de $\varepsilon_1$ em Haar com $\lvert E\rvert$ crescente (§7.19), $\delta/\varepsilon^2$ com $\lvert E\rvert,\lvert L\rvert$ maiores (§7.20), norma em traço nulo para $\lvert E\rvert=7,8,9$ (§7.21), Hayden–Preskill como código, Haar contra Clifford em traço (§7.22), profundidade do circuito Clifford (§7.23) | — | `experiments/…` | `MODEL` / numérico |
 
 **Como verificar tudo.**
 
