@@ -480,3 +480,16 @@ def test_petz_infidelity_clifford_formula_and_haar_independence():
     assert abs(sum(p) - 1) < 1e-12 and abs(p[0] - (1 - sh.uniform_leak_prob_exact(3, 2))) < 1e-12
     t = rc.hp_haar_nb_table(1, (2, 3), 1, 4, 5)
     assert t[3][0] < t[2][0]
+
+
+def test_petz_infidelity_subgroup_formula_k2():
+    import stabilizer_hp as sh
+    rng = np.random.default_rng(21)
+    for d in (1, 2):
+        seed = int(rng.integers(1 << 30))
+        x, z = sh.clifford_images(5, 2, np.random.default_rng(seed), 100)
+        V, r, e = rc.hp_code_isometry(2, 3, d, np.random.default_rng(seed), "clifford", 100)
+        S = sh.leak_group_size(x, z, d)
+        assert abs(rc.hp_petz_infidelity(V, r, e) - (1 - 1 / S)) < 1e-8
+    pr = sh.leak_size_probs(6, 2, 2, 150, 300, 1)
+    assert abs(sum(p for p, _ in pr.values()) - 1) < 1e-12
