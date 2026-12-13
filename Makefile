@@ -125,6 +125,13 @@ check: ## Compila um arquivo avulso: make check FILE=Horizon/.../X.lean
 	$(call say,Verificando $(FILE))
 	$(LAKE) env lean "$(FILE)"
 
+.PHONY: bh-data
+bh-data: ## Evaporação passo a passo em lote (CPU paralela), salva JSON: make bh-data NBS="3 4 5" TAUS="10" N=20 OUT=data/bh_sim/h59.json
+	$(call say,Simulador de evaporação (bh_run.py) -> $(or $(OUT),data/bh_sim/run.json))
+	cd experiments/bh_sim && OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=../petz_numerics $(PYTHON) bh_run.py \
+	  --nbs $(or $(NBS),3 4 5) --taus $(or $(TAUS),10) --n $(or $(N),20) \
+	  --seed $(or $(SEED),5911) --workers $(or $(WORKERS),0) --out ../../$(or $(OUT),data/bh_sim/run.json)
+
 .PHONY: sorries
 sorries: ## Lista `sorry` restantes no código Lean
 	@grep -rn --include='*.lean' -E '\bsorry\b' Horizon Horizon.lean \

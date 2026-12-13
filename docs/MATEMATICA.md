@@ -1545,6 +1545,37 @@ Em Clifford exato $F_a\in\{0,1\}$ ($F_a=0\iff a\in S$) e $B(V)=\lvert S^\perp\rv
 
 **O que NÃO foi provado.** (a) $N=10$ Majoranas, $n=5$ qubits, só dois $(k,n_B,d)$, $N=20$ instâncias, $J=1$ fixo; nenhum limite de $N$ grande. (b) **Não** medi o tempo de scrambling nem seu escalonamento com $n$ (só dois valores de $(k,n_B)$ com mesmo $n$). (c) “Satura em Haar” é só a média de $F_e$ (e um desvio-padrão); não comparei distribuições nem espectro (não verifiquei estatística de níveis tipo GUE/GOE). (d) SYK é um modelo, não gravidade; a evaporação passo a passo (emissão contínua) ainda não foi simulada. (e) Nada em Lean.
 
+### 7.59 Simulador, fase 3: evaporação passo a passo (pré-registro H57–H58)
+
+`MODEL`. Fases 1–2 (§7.57–7.58) usavam **um** embaralhamento $U$ e emitiam $d$ qubits de uma vez. Agora a emissão é **passo a passo**: o diário $m$ ($k$ qubits) entra num buraco negro $B$ ($n_B$ qubits) já maximamente emaranhado com a radiação antiga $R_e$ (buraco “velho”, como em Hayden–Preskill, §6.28). Em cada etapa $s=0,\dots,d-1$: um SYK$_4$ de tempo $\tau$ (§7.58, instância nova por etapa) age nos $n-s$ qubits que restam, e o primeiro deles é emitido. O isométrico resultante é $V_d=\text{hp\_code\_from\_unitary}(U_d)$ com $U_d=\prod_{s<d}(\mathbb 1_{2^s}\otimes W_s)$, radiação coletada $R=R_e\otimes D_d$ e ambiente $E$ = qubits restantes. Mede-se $F_e(d)$ do Petz ($\sigma=\mathbb 1/l$) e $B(V_d)$ (§7.56). **Limite declarado:** $n\le7$ qubits; SYK$_4$ de $2m$ Majoranas em cada etapa; isto é um modelo de recuperação do diário, **não** de gravidade.
+
+> **H57 (tempo de Hayden–Preskill).** Para $k=1$, $n_B\in\{3,4,5,6\}$, $\tau=2$: o menor $d$ com $\bar F_e(d)\ge0{,}99$ satisfaz $d^*\le k+3=4$ para todo $n_B$. *Refutação:* $d^*>4$ (ou $\bar F_e(4)<0{,}99$) para algum $n_B$ (média de $N=20$ instâncias).
+> **H58 (passo a passo $\approx$ um só embaralhamento).** Com $\tau=2$ e $n_B=4$, $k=1$: $\lvert\bar F_e^{\rm passo}(d)-\bar F_e^{\rm Haar}(d)\rvert\le0{,}05$ para $d=1,\dots,4$, onde Haar é um $U$ de Haar em $n$ qubits (mesmo $d$, $N=20$). *Refutação:* desvio $>0{,}05$ em algum $d$.
+
+**Protocolo (fixado antes de rodar).** $N=20$ instâncias por $(n_B,d)$ (semente 5901), Haar $N=20$ (semente 5902), $d\in\{1,\dots,5\}$. Registro $\bar F_e(d)$, desvio-padrão amostral e $\overline{B-F_e}$. Também registro, como controle, $\tau=0{,}5$ (não pré-registrado como hipótese).
+
+**Resultado da rodada com $\tau\in\{2;0{,}5\}$ (executada; $1020$ casos, $\max(F_e-B)=-5\times10^{-12}$, sem violação de $B$).** **H58 refutada:** em $n_B=4$, $d=1$: passo a passo $\bar F_e=0{,}980$ contra Haar $0{,}766$ (desvio $0{,}21>0{,}05$); desvios $0{,}044;\,0{,}011;\,0{,}002$ para $d=2,3,4$ (só $d=1$ falha). **H57 passou, mas por razão trivial:** $\bar F_e(d)\ge0{,}99$ já em $d=2$ ($n_B=3,4,5,6$). **Meu erro de protocolo:** $\tau=2$ está **abaixo do tempo de scrambling** ($F_e\approx$ saturação só em $t\sim5$–$10$, §7.58): o diário ainda está (quase) no primeiro qubit emitido e “recuperar” é ler esse qubit; com $\tau=0{,}5$, $F_e=1{,}000$ (diário nunca embaralhado). Logo H57 **não** é evidência de recuperação física; a pergunta de verdade exige $\tau$ **pós-scrambling**.
+
+**H59 (pré-registrada depois de ver o resultado acima, antes de rodar $\tau=10$; refaz H57/H58 num regime embaralhado).** Com $\tau=10$ por etapa, $k=1$, $N=20$ (sementes 5911/5912): (i) $\lvert\bar F_e^{\rm passo}(d)-\bar F_e^{\rm Haar}(d)\rvert\le0{,}05$ para $d=1,\dots,4$ em $n_B=4$; (ii) $\bar F_e(4)\ge0{,}99$ para $n_B\in\{3,4,5\}$. *Refutação:* qualquer uma falha.
+
+**Resultado de H59 ($\tau=10$; `make bh-data`, dados em `experiments/bh_sim/results/h59.json`; 480 linhas; $\max(F_e-B)=-8\times10^{-6}$, sem violação de $B$).** $\bar F_e(d)$, $N=20$ instâncias por ponto (desvio-padrão amostral entre parênteses):
+
+| $n_B$ | $d=1$ | $d=2$ | $d=3$ | $d=4$ | $d=5$ |
+|---|---|---|---|---|---|
+| 3 passo | 0,785 (0,031) | 0,950 (0,013) | 0,990 (0,006) | — | — |
+| 4 passo | 0,767 (0,025) | 0,952 (0,008) | 0,988 (0,005) | 0,9976 (0,0016) | — |
+| 4 Haar | 0,764 (0,009) | 0,952 (0,004) | 0,989 (0,003) | 0,9982 (0,0010) | — |
+| 5 passo | 0,768 (0,010) | 0,953 (0,004) | 0,989 (0,002) | 0,9972 (0,0009) | 0,9995 (0,0003) |
+| 5 Haar | 0,764 (0,004) | 0,950 (0,003) | 0,988 (0,001) | 0,9973 (0,0005) | 0,9994 (0,0002) |
+
+* **H59 (i) não refutada:** em $n_B=4$, $\lvert\bar F_e^{\rm passo}-\bar F_e^{\rm Haar}\rvert=0{,}0026;\,0{,}0001;\,0{,}0009;\,0{,}0005$ para $d=1,\dots,4$ (critério $0{,}05$). Com scrambling completo por etapa, emitir um qubit por vez equivale (em $F_e$ médio) a um único Haar.
+* **H59 (ii) mal definida para $n_B=3$:** $F_e(4)\ge0{,}99$ vale para $n_B=4$ ($0{,}9976$) e $5$ ($0{,}9972$); para $n_B=3$ ($n=4$) não existe $d=4$ com $d\le n-1$ (**meu erro de protocolo**) e em $d=3$ dá $0{,}9898$, a $10^{-4}$ do limiar. Não refutada onde é testável; **inconclusiva** para $n_B=3$.
+* **Observação exploratória (não pré-registrada).** $1-\bar F_e(d)$ para $n_B=4,5$: $0{,}23;\ 0{,}048;\ 0{,}011;\ 0{,}0027$: razão $\approx4$ por qubit emitido, **independente de $n_B$** (idem Haar). É a assinatura esperada de Hayden–Preskill (informação recuperada com $\sim k+O(1)$ qubits, erro $\sim4^{-d}$), mas só $k=1$ e $n\le6$; **não** estimei a lei de potência com barras de erro.
+* **Lição de método.** A rodada $\tau\in\{2;0{,}5\}$ era “boa demais” justamente porque o diário ainda não tinha sido embaralhado; H57 e H58 mediam isso, não recuperação. O regime relevante é $\tau\gtrsim$ tempo de scrambling.
+* **Operação.** Comando `make bh-data NBS="3 4 5" TAUS="10" N=20 OUT=data/bh_sim/x.json` (paralelo em CPU, uma semente por instância, resultado independente do número de processos; `data/bh_sim/` está no `.gitignore`). **Sem GPU** neste ambiente (4 CPUs); não escrevi código GPU não testável. Medido: com BLAS multi-thread por processo (4 processos $\times$ 4 threads) a mesma execução passou de 25 min sem terminar para **18 s** com `OMP_NUM_THREADS=1`.
+
+**O que NÃO foi provado.** (a) $n\le6$ qubits, $k=1$, $N=20$, $\tau$ fixo por etapa (não varri $\tau$ entre scrambling parcial e total). (b) A lei $1-F_e\sim4^{-d}$ é observação, não ajuste nem prova. (c) “Buraco velho” = $n_B$ qubits **perfeitamente** emaranhados com $R_e$ (o mesmo Bell de HP); um buraco com emaranhamento parcial com a radiação antiga não foi simulado. (d) SYK por etapa, instância independente a cada passo (não um Hamiltoniano único contínuo). (e) $d$ limitado a $n-1$. (f) Nada em Lean.
+
 ## 8. Ligação entre as camadas
 
 ```text
@@ -2017,6 +2048,7 @@ e $\Lambda_b\le F_a$ (H20, §7.30) é, neste modelo, **Cauchy–Schwarz**. A igu
 | H17-PHYS | forma física $V=(\mathbb 1_{R_e}\otimes W)(\lvert\Phi\rangle\otimes\lvert m\rangle)$: $F_e=1/\lvert S\rvert$ para $W$ Clifford em $(B,m)$ | `idKron_isCl`, `entFid_hp_physical` | `Codes/HPPhysical.lean` | `THEOREM` (§6.31) |
 | H17-TP | Petz completado a canal TP tem $F_e=1/\lvert S\rvert$ exato | `tpPetz_tp`, `entFid_tpPetz` | `Codes/StabilizerPetzTP.lean` | `THEOREM` condicional a `StabIso` (§6.32) |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
+| H57–H59 | evaporação passo a passo: H58 (τ=2) refutada e H57 trivial; H59 (τ=10): passo a passo = Haar a $\le0{,}003$; $1-F_e\sim4^{-d}$ (§7.59) | — | `experiments/bh_sim/bh_sim.py`, `bh_run.py` | H59(i) não refutada; (ii) inconclusiva em $n_B=3$ |
 | H55–H56 | simulador fase 2: $F_e\le B$ em SYK$_4$ ($N=10$ Majoranas; 360 casos, $1{,}4\times10^{-15}$); $F_e(t\!=\!50)$ = Haar a $\le0{,}006$ (§7.58) | — | `experiments/bh_sim/bh_sim.py` | não refutadas |
 | H52–H54 | simulador fase 1: $F_e\le B$ em circuitos locais com $T$ (120 casos, $4\times10^{-15}$); H53 (folga cresce com $\tau$) refutada; Page validada ($\le0{,}071$ bit) (§7.57) | — | `experiments/bh_sim/bh_sim.py` | H52, H54 não refutadas; H53 refutada |
 | H51 | cota $F_e\le B(V)$ (HP não Clifford): 96 casos, $\max(F_e-B)=1{,}1\times10^{-15}$; justa em Clifford, frouxa em Haar (§7.56) | — | `experiments/petz_numerics/h44_h45.py` | não refutada (numérico) |
