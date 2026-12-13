@@ -176,6 +176,45 @@ def fig_emission_step() -> None:
     fig.savefig(OUT / "fig7_emission_step.png"); plt.close(fig)
 
 
+def fig_stabilizer_hp() -> None:
+    import stabilizer_hp as sh
+    fig, ax = plt.subplots(1, 3, figsize=(13, 3.8), gridspec_kw={"wspace": 0.38})
+    S = 1500
+    for i, n_b in enumerate((4, 8, 16, 32, 64)):
+        n = 1 + n_b; T = int(30 * n * np.log(n))
+        cps = sorted(set(int(v) for v in np.geomspace(1, T, 40)))
+        c = sh.leak_curve(n_b, 1, 2, cps, S, 200 + n_b)
+        ax[0].errorbar(cps, [c[x][0] for x in cps], yerr=[c[x][1] for x in cps], fmt="-", lw=1, capsize=0,
+                       color=plt.cm.viridis(i / 4), label=rf"$n_B={n_b}$")
+    ax[0].set_xscale("log"); ax[0].set_xlabel("profundidade (nº de portas)")
+    ax[0].set_ylabel(r"$P(\varepsilon_1=1)$"); ax[0].legend(fontsize=7)
+    ax[0].set_title(rf"(a) $k=1,d=2$; barras: erro-padrão binomial ($S={S}$)", fontsize=9)
+    ds = np.arange(1, 7)
+    for k, col in zip((1, 2), C):
+        pe = []
+        for d in ds:
+            nb = 12; n = k + nb; T = int(30 * n * np.log(n))
+            pe.append(sh.leak_curve(nb, k, int(d), (T,), 3000, 300 + 10 * k + int(d))[T][:2])
+        ax[1].errorbar(ds, [v[0] for v in pe], yerr=[v[1] for v in pe], fmt="o", color=col, capsize=2,
+                       label=rf"circuito, $k={k}$ ($n_B=12$)")
+        ax[1].plot(ds, [(4**k - 1) * 4.0 ** (-int(d)) for d in ds], "--", color=col, lw=1, label=rf"cota da união $k={k}$")
+    ax[1].set_yscale("log"); ax[1].set_xlabel(r"$d$ (qubits de radiação coletados)"); ax[1].set_ylabel(r"$P(\varepsilon_1=1)$")
+    ax[1].set_ylim(3e-4, 2); ax[1].set_title("(b) patamar vs cota da união (guia, não ajuste)", fontsize=9); ax[1].legend(fontsize=7)
+    ts, ns = [], []
+    for n_b in (4, 8, 16, 32, 64):
+        n = 1 + n_b; T = int(30 * n * np.log(n))
+        cps = sorted(set(int(v) for v in np.geomspace(1, T, 45)))
+        c = sh.leak_curve(n_b, 1, 2, cps, S, 200 + n_b)
+        plat = np.mean([c[x][0] for x in cps[-8:]])
+        ts.append(next(x for x in cps if c[x][0] >= 0.5 * plat)); ns.append(n)
+    ax[2].loglog(ns, ts, "o-", color=C[2], label=r"$t^*$ (metade do patamar)")
+    ax[2].loglog(ns, np.array(ns) * np.log(ns), "k:", label=r"guia visual $n\ln n$ (escala livre)")
+    ax[2].loglog(ns, np.array(ns) * 2.0, "k--", lw=1, label=r"guia visual $\propto n$")
+    ax[2].set_xticks(ns); ax[2].set_xticklabels([str(v) for v in ns]); ax[2].minorticks_off(); ax[2].set_xlabel(r"$n=k+n_B$"); ax[2].set_ylabel(r"$t^*$ (portas)"); ax[2].legend(fontsize=7)
+    ax[2].set_title(f"(c) tempo de scrambling; $S={S}$ por ponto", fontsize=9)
+    fig.savefig(OUT / "fig8_stabilizer_hp.png"); plt.close(fig)
+
+
 if __name__ == "__main__":
-    fig_petz(); fig_five_qubit(); fig_page_time(); fig_evaporation(); fig_haar_scaling(); fig_haar_l_e(); fig_emission_step()
+    fig_petz(); fig_five_qubit(); fig_page_time(); fig_evaporation(); fig_haar_scaling(); fig_haar_l_e(); fig_emission_step(); fig_stabilizer_hp()
     print("figuras em", OUT)

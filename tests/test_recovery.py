@@ -430,3 +430,22 @@ def test_hp_depth_zero_is_blind_and_bimodal():
     t = rc.hp_depth_table(1, 2, 1, (0, 20), 8, 5, 3)
     assert t[0][0] < 1e-9 and t[0][2] == 1.0       # U = 1: o diário está em D
     assert all(0.0 <= v[4] <= 1.0 for v in t.values())
+
+
+def test_stabilizer_tableau_matches_unitary_and_exact_count():
+    import stabilizer_hp as sh
+    k, nb = 1, 3
+    for seed in range(8):
+        for d, dep in ((1, 30), (2, 120)):
+            r1, r2 = np.random.default_rng(seed), np.random.default_rng(seed)
+            x, z = sh.clifford_images(k + nb, k, r1, dep)
+            V, r, e = rc.hp_code_isometry(k, nb, d, r2, "clifford", dep)
+            eps = rc.hp_trace_blindness(V, r, e, 15, 1)
+            assert (eps < 0.05) or (eps > 0.95)
+            assert sh.leaks(x, z, d) == (eps > 0.5)
+    # contagem exata (U uniforme): n=3,d=2 → 0,1369…; limites triviais
+    assert abs(sh.uniform_leak_prob_exact(3, 2) - 0.13690) < 1e-4
+    assert sh.uniform_leak_prob_exact(3, 3) == 0.0
+    assert sh.union_bound(1, 3, 2) >= sh.uniform_leak_prob_exact(3, 2)
+    c = sh.leak_curve(3, 1, 2, (0, 200), 500, 1)
+    assert c[0][0] == 0.0 and 0.08 < c[200][0] < 0.26

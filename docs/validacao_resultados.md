@@ -9,11 +9,15 @@ Semente 2026, N=6. FAIL tipo T = bug; FAIL tipo H = hipótese refutada/N insufic
 | T | approxBlind_step (min(\|E\|,√\|R'\|)) | PASS | max(ε'/(min(\|E\|,√\|R'\|)ε))=0.574 |
 | T | approx_recovery_cptp_trace (canal CPTP, c=1/λmax) | PASS | max(erro/cota)=0.229 |
 | T | traceNorm ≤ √n·‖·‖_F (TN4) | PASS | max(‖A‖₁/(√n‖A‖_F))=0.949 |
+| T | tableau simplético = unitária (HP Clifford) | PASS | tableau F₂ = unitária (ε₁∈{0,1}): 20/20 circuitos |
 | H | ε_HS(Haar) ~ \|R\|^{-1/2} | PASS | inclinação log–log de ε_HS vs \|R\| = -0.455 (esperado ≈ −0,5) |
 | H | δ/ε² < 0,5 (termo linear de DR6) | PASS | max média δ/ε² = 0.279 (esperado < 0,5) |
 | H | H6: ε₁ (traço) ~ \|R\|^{-1/2} | PASS | inclinação de ε₁ (traço, cota inf.) vs \|R\|, \|E\|=4: -0.496 (critério [−0,65, −0,35]) |
 | H | H7: Clifford bimodal vs Haar concentrado (HP) | PASS | d=2: Haar ε₁=0.26±0.02; Clifford ε₁=0.20±0.41, frac(ε₁<0,05)=0.80 |
 | H | H8: Clifford HP, patamar em profundidade | PASS | depth=0: f0=1.00, em {0,1}=1.00; depth=8: f0=0.93, em {0,1}=1.00; depth=64: f0=0.83, em {0,1}=1.00 |
+| H | H9: vazamento Clifford independe de n_B; = contagem exata | PASS | H9 (exato n=4: 0.1691) n_B=3: 0.171; n_B=12: 0.178; n_B=48: 0.177 |
+| H | H10: tempo de scrambling t*(n) | PASS | H10: inclinação de t*(n): 1.28 (critério [0,8; 1,5]); t*=[16, 36, 73, 185] |
+| H | H11: patamar ≤ cota da união | PASS | H11: k=1,d=3: 0.041 ≤ 0.047; k=2,d=4: 0.057 ≤ 0.059 |
 | H | norma em traço nulo = √(⌊e²/2⌋/e) | PASS | \|E\|=2: 1.0000 vs 1.0000; \|E\|=3: 1.1547 vs 1.1547; \|E\|=7: 1.8516 vs 1.8516 |
 | H | HS engana: ε_HS→0 mas ε₁≥1 | PASS | ε_HS=0.354, ε₁≥1.000 (HS engana) |
 | H | c=τ⁻¹ inadmissível em Haar (λmax(Q)>τ) | PASS | λ_max(Q)/τ médio=1.322 (>1: c=τ⁻¹ NÃO é admissível em Haar) |
