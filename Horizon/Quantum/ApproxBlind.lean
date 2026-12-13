@@ -151,6 +151,71 @@ theorem approxBlind_iff_approxKL (V : Matrix (r × e) l ℂ) {ω : Matrix e e �
     · have hp : 0 < hsNorm X := lt_of_le_of_ne (hsNorm_nonneg _) (Ne.symm h0)
       nlinarith [h3, hsNorm_nonneg ρ]
 
+/-- `‖Aᴴ‖_F = ‖A‖_F`. -/
+lemma hsNorm_conjTranspose {m n : Type*} [Fintype m] [Fintype n] (A : Matrix m n ℂ) :
+    hsNorm Aᴴ = hsNorm A := by
+  have h : ((hsNorm Aᴴ ^ 2 : ℝ) : ℂ) = ((hsNorm A ^ 2 : ℝ) : ℂ) := by
+    rw [hsNorm_sq_eq_trace, hsNorm_sq_eq_trace, Matrix.conjTranspose_conjTranspose,
+      Matrix.trace_mul_comm]
+  have h' : hsNorm Aᴴ ^ 2 = hsNorm A ^ 2 := by exact_mod_cast h
+  exact (sq_eq_sq₀ (hsNorm_nonneg _) (hsNorm_nonneg _)).mp h'
+
+/-- **Adjunção sem hipótese sobre `ω`:** `Tr(Y† D_C(ρ)) = Tr(ρ D_KL(Y†))`. -/
+lemma defect_adjoint' (V : Matrix (r × e) l ℂ) (ω : Matrix e e ℂ)
+    (Y : Matrix e e ℂ) (ρ : Matrix l l ℂ) :
+    (Yᴴ * defectC V ω ρ).trace = (ρ * defectKL V ω Yᴴ).trace := by
+  unfold defectC defectKL
+  have h1 : (Yᴴ * chanC V ρ).trace = (ρ * (Vᴴ * ((1 : Matrix r r ℂ) ⊗ₖ Yᴴ) * V)).trace := by
+    rw [trace_mul_chanC, Matrix.trace_mul_comm]
+  have h2 : (Yᴴ * (ρ.trace • ω)).trace = (ρ * ((Yᴴ * ω).trace • (1 : Matrix l l ℂ))).trace := by
+    rw [Matrix.mul_smul, Matrix.trace_smul, Matrix.mul_smul, Matrix.mul_one, Matrix.trace_smul,
+      smul_eq_mul, smul_eq_mul, mul_comm]
+  rw [Matrix.mul_sub, Matrix.trace_sub, h1, h2, Matrix.mul_sub, Matrix.trace_sub]
+
+/-- **Dualidade ε ↔ ε sem exigir `ω` hermitiana.** -/
+theorem approxBlind_iff_approxKL' (V : Matrix (r × e) l ℂ) (ω : Matrix e e ℂ)
+    {ε : ℝ} (hε : 0 ≤ ε) : ApproxBlind V ω ε ↔ ApproxKL V ω ε := by
+  constructor
+  · intro h Y
+    set D := defectKL V ω Y with hD
+    have key : ((hsNorm D ^ 2 : ℝ) : ℂ) = (Y * defectC V ω Dᴴ).trace := by
+      have := defect_adjoint' V ω Yᴴ Dᴴ
+      simp only [Matrix.conjTranspose_conjTranspose] at this
+      rw [this, ← hD, hsNorm_sq_eq_trace D]
+    have h3 : hsNorm D ^ 2 ≤ hsNorm Y * (ε * hsNorm D) := by
+      calc hsNorm D ^ 2 = ‖((hsNorm D ^ 2 : ℝ) : ℂ)‖ := by
+            rw [Complex.norm_real, Real.norm_of_nonneg (sq_nonneg _)]
+        _ = ‖((Yᴴ)ᴴ * defectC V ω Dᴴ).trace‖ := by
+            rw [key, Matrix.conjTranspose_conjTranspose]
+        _ ≤ hsNorm Yᴴ * hsNorm (defectC V ω Dᴴ) := norm_trace_conjTranspose_mul_le _ _
+        _ ≤ hsNorm Y * (ε * hsNorm D) := by
+            have := h Dᴴ
+            rw [hsNorm_conjTranspose] at this ⊢
+            exact mul_le_mul_of_nonneg_left this (hsNorm_nonneg _)
+    by_cases h0 : hsNorm D = 0
+    · rw [h0]; exact mul_nonneg hε (hsNorm_nonneg _)
+    · have hp : 0 < hsNorm D := lt_of_le_of_ne (hsNorm_nonneg _) (Ne.symm h0)
+      nlinarith [h3, hsNorm_nonneg Y]
+  · intro h ρ
+    set X := defectC V ω ρ with hX
+    have key : ((hsNorm X ^ 2 : ℝ) : ℂ) = (ρ * defectKL V ω Xᴴ).trace := by
+      rw [← defect_adjoint', ← hX]; exact hsNorm_sq_eq_trace X
+    have h3 : hsNorm X ^ 2 ≤ (ε * hsNorm X) * hsNorm ρ := by
+      calc hsNorm X ^ 2 = ‖((hsNorm X ^ 2 : ℝ) : ℂ)‖ := by
+            rw [Complex.norm_real, Real.norm_of_nonneg (sq_nonneg _)]
+        _ = ‖(((defectKL V ω Xᴴ)ᴴ)ᴴ * ρ).trace‖ := by
+            rw [key, Matrix.conjTranspose_conjTranspose, Matrix.trace_mul_comm]
+        _ ≤ hsNorm ((defectKL V ω Xᴴ)ᴴ) * hsNorm ρ := norm_trace_conjTranspose_mul_le _ _
+        _ ≤ (ε * hsNorm X) * hsNorm ρ := by
+            have := h Xᴴ
+            rw [hsNorm_conjTranspose] at this
+            rw [hsNorm_conjTranspose]
+            exact mul_le_mul_of_nonneg_right this (hsNorm_nonneg _)
+    by_cases h0 : hsNorm X = 0
+    · rw [h0]; exact mul_nonneg hε (hsNorm_nonneg _)
+    · have hp : 0 < hsNorm X := lt_of_le_of_ne (hsNorm_nonneg _) (Ne.symm h0)
+      nlinarith [h3, hsNorm_nonneg ρ]
+
 /-- `ε = 0`: recupera a definição exata. -/
 theorem approxBlind_zero_iff (V : Matrix (r × e) l ℂ) (ω : Matrix e e ℂ) :
     ApproxBlind V ω 0 ↔ IsBlind V ω := by
@@ -169,3 +234,4 @@ end Horizon
 
 #print axioms Horizon.approxBlind_iff_approxKL
 #print axioms Horizon.approxBlind_zero_iff
+#print axioms Horizon.approxBlind_iff_approxKL'
