@@ -1365,6 +1365,27 @@ Diferenças $\text{folga}(5)-\text{folga}(3)$: $0{,}009$ ($d=1$) e $0{,}005$ ($d
 
 **O que NÃO foi provado.** Estabilização para $n_B\to\infty$; qualquer relação entre $B$ e a recuperação ótima; $k\ge2$.
 
+### 7.33 A folga $B-F_e(\mathrm{Petz})$ em função de $d$ tem pico em $d=1$ (H23, numérica)
+
+`MODEL`. §7.32 sugeriu que o que importa é $d$ (qubits de Hawking já coletados), não $n_B$. Teste: $k=1$, $n_B=3$, Haar, $d=0,1,2,3$ (com $|R|=2^{d+n_B}$, $|E|=2^{k+n_B-d}$).
+
+> **H23 (formulada antes de rodar).** $d=0$: $|E|>|R|$, $E$ “vê” tudo, $F_a\approx0$, $B\approx F_e\approx\frac14$, folga $\approx0$. $d=3$: $|E|=2$, quase cego, $F_e\approx B\approx1$, folga pequena. A folga **não é monótona**: máxima em $d=1$. Refutação: folga($d{=}0$)$\ge0{,}05$, ou folga($d{=}3$)$\ge0{,}05$, ou folga($d{=}1$) não ser a maior.
+
+**Resultado** ($N=20$ por $d$, semente 3333; `fe_gap_d_table`):
+
+| $d$ | $\lvert R\rvert$ | $\lvert E\rvert$ | $F_e$ (Petz) | $B$ | folga $\pm$ dp |
+|---|---|---|---|---|---|
+| 0 | 8 | 16 | $0{,}2500$ | $0{,}2500$ | $0{,}0000\pm0{,}0000$ |
+| 1 | 16 | 8 | $0{,}7655$ | $0{,}8833$ | $0{,}118\pm0{,}009$ |
+| 2 | 32 | 4 | $0{,}9559$ | $0{,}9738$ | $0{,}018\pm0{,}004$ |
+| 3 | 64 | 2 | $0{,}9916$ | $0{,}9940$ | $0{,}0024\pm0{,}0008$ |
+
+**H23 não refutada.** Em $d=0$, $F_e=B=\frac14$ (só a identidade lógica passa; a cota é exata e Petz é ótimo). A cota é, portanto, **exata nos dois extremos** ($d=0$ e, em Clifford, §7.31) e frouxa (ou Petz subótimo) no regime intermediário.
+
+**Leitura (inferência, não testada).** O pico em $d=1$ ocorre onde $\lvert R\rvert/\lvert E\rvert=2^{2d-k}$ passa de $<1$ ($d=0$) para $>1$ ($d=2$), isto é, perto da transição em que $R$ e $E$ têm dimensões comparáveis (análogo a Page); com $d=1$ temos $\lvert R\rvert/\lvert E\rvert=2$. Só quatro valores de $d$ e um $n_B$: **não distingue** “pico na transição $\lvert R\rvert\approx\lvert E\rvert$” de “pico em $d=1$ porque sim”. Testar $k=2$ (transição em $d=1,5$) ou outro $n_B$ separaria as duas leituras.
+
+**O que NÃO foi provado.** Que Petz é ou não ótimo em $d=1$ (a folga $0{,}12$ pode ser frouxidão de $B$); nada de $k\ge2$; a localização do pico.
+
 
 ---
 
@@ -1394,6 +1415,7 @@ Diferenças $\text{folga}(5)-\text{folga}(3)$: $0{,}009$ ($d=1$) e $0{,}005$ ($d
 | EF1–EF6 | fidelidade de emaranhamento: produto tensorial, $F_e\le1$, desfasamento em $m$ setores ($\ge1/m$, $=1/m$ com postos iguais), apagamento $1/l^2$, desfasamento $\otimes$ apagamento $=1/(m\,l'^2)$ | `entFid_kron`, `entFid_le_one`, `one_div_card_le_entFid`, `entFid_dephase`, `entFid_erase`, `entFid_dephase_kron_erase` | `Quantum/EntanglementFidelity.lean` | `THEOREM` (aritmética dos canais-modelo; a ponte para Petz em estabilizadores é **conjectura**, §7.26) |
 | SD1–SD3 | dualidade simplética sobre $\mathbb F_2$: forma não degenerada, $\lvert S\rvert\cdot\lvert S^\perp\rvert=4^k$, $\lvert S^\perp\rvert/4^k=1/\lvert S\rvert$ | `sympForm_nondegenerate`, `card_mul_card_orthogonal`, `card_orthogonal_div` | `Codes/SymplecticDuality.lean` | `THEOREM` (só a contagem; a ponte para Petz é H17, numérica, §7.28) |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
+| H23 | folga $B-F_e(\mathrm{Petz})$ em Haar ($k=1$, $n_B=3$) em função de $d$: nula em $d=0$ ($F_e=B=\frac14$), pico em $d=1$ ($0{,}12$), $0{,}018$ em $d=2$, $0{,}002$ em $d=3$ (§7.33) | — | `experiments/petz_numerics/recovery.py` | numérico, hipótese não refutada |
 | H22 | folga $B-F_e(\mathrm{Petz})$ em Haar ($k=1$): estabiliza em $n_B$ ($d=1\approx0{,}12$, $d=2\approx0{,}024$) (§7.32) | — | `experiments/petz_numerics/recovery.py` | numérico, hipótese não refutada |
 | H21 | $F_e(\mathcal R\circ\mathcal N)\le\frac14(1+\sum_b\min_{a\perp b}F_a)$, $k=1$; saturada em Clifford, folga $\le0{,}032$ para Petz (§7.31) | — | `experiments/petz_numerics/recovery.py` | dedução no papel + numérico |
 | H20 | $\lVert\Lambda(|+\rangle\langle-|)\rVert_1\le F(\sigma_+,\sigma_-)$ e $\Lambda_{bb}\le F$ para **toda** recuperação ($k=1$): dedução no papel (lema de purificações + monotonia de $F$), revisada pelo Opus; 960+960 checagens numéricas (§7.30) | — | `experiments/petz_numerics/recovery.py` | dedução no papel (não Lean) |

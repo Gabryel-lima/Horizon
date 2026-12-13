@@ -584,3 +584,10 @@ def test_h22_fe_gap_haar_nb_stable_and_nonnegative():
     assert abs(t[4][2] - t[3][2]) < 0.05                          # folga estabiliza em n_B (d=1: ~0,12)
     t2 = rc.fe_gap_nb_table(2, (2, 3, 4), 6, 2222)
     assert max(v[2] for v in t2.values()) < 0.05 < min(v[2] for v in t.values())   # d=2 ≪ d=1
+
+
+def test_h23_fe_gap_peaks_at_d1():
+    t = rc.fe_gap_d_table(3, (0, 1, 2, 3), 6, 3333)
+    assert all(v[4] > -1e-9 for v in t.values())
+    assert abs(t[0][0] - 0.25) < 1e-6 and t[0][2] < 1e-6      # d=0: só a identidade passa, B=F_e=1/4
+    assert t[3][2] < 0.05 and t[1][2] == max(v[2] for v in t.values())

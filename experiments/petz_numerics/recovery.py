@@ -884,3 +884,19 @@ def fe_gap_nb_table(d: int, n_bs, N: int, seed: int):
         g = np.array(bs) - np.array(fes)
         out[nb] = (float(np.mean(fes)), float(np.mean(bs)), float(g.mean()), float(g.std(ddof=1)), float(g.min()))
     return out
+
+
+def fe_gap_d_table(n_b: int, ds, N: int, seed: int):
+    """H23 (Haar, k=1): {d: (F_e média, B média, folga média, dp (ddof=1), mín folga, |R|, |E|)}.
+    n_b fixo; um default_rng(seed) na ordem dos laços."""
+    rng = np.random.default_rng(seed)
+    out = {}
+    for d in ds:
+        fes, bs = [], []
+        for _ in range(N):
+            V, r, e = hp_code_isometry(1, n_b, d, rng, "haar")
+            fes.append(entanglement_fidelity(V, r, e, petz_kraus(V, r, e)))
+            bs.append(fe_bound_three_paulis(V, r, e))
+        g = np.array(bs) - np.array(fes)
+        out[d] = (float(np.mean(fes)), float(np.mean(bs)), float(g.mean()), float(g.std(ddof=1)), float(g.min()), r, e)
+    return out
