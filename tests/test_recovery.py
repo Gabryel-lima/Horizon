@@ -884,3 +884,13 @@ def test_h48_refuted_sigma_generic():
     assert len(big) >= 3
     assert all(r[6] > 1e-3 for r in big)
     assert all(r[6] < 1e-8 for r in rows if r[3] == 1)
+
+
+def test_h49_lower_bound_sigma_generic():
+    """H49 (§7.54): F_e(σ) >= F_pred(σ) em 40 códigos × 5 σ (não refutada); |S|>1 em dezenas de pares."""
+    import h44_h45 as h
+    rows = h.h49()
+    assert len(rows) == 200
+    big = [r for r in rows if r[3] > 1]
+    assert len(big) >= 100
+    assert all(r[4] - r[5] > -1e-9 for r in rows)

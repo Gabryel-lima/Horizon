@@ -1459,6 +1459,20 @@ $$F_e(\mathcal R\circ\mathcal N)=\frac{1}{4^k}\sum_a\Lambda_{aa}\ \le\ \frac{\lv
 
 **O que NÃO foi provado.** (a) Só 8 códigos, $k\le3$, $n_B\le4$, uma $\sigma$ por código (Wishart). (b) Refutei **uma** fórmula candidata; não classifiquei $F_e(\sigma)$. (c) Nada em Lean.
 
+### 7.54 H49: cobertura ampliada e cota inferior $F_e(\sigma)\ge F_{\rm pred}(\sigma)$ (pré-registro)
+
+`MODEL`. Resposta ao item (a) de §7.53 (“só 8 códigos, uma $\sigma$ por código”). Além de ampliar a cobertura, testo uma **conjectura nova**, motivada pela única regularidade vista em H48 ($F_e>F_{\rm pred}$ em 4/4 casos com $\lvert S\rvert>1$).
+
+> **H49 (formulada antes de rodar).** Para todo código HP–Clifford e toda $\sigma$ de posto cheio, $F_e(\sigma)\ge F_{\rm pred}(\sigma)=\frac1{\lvert S\rvert}\sum_{s\in S}\lvert\operatorname{Tr}(\sigma P_s)\rvert^2$.
+
+**Critério de refutação (fixado antes de rodar).** $\ge40$ códigos: $(k,n_B,d)\in\{(1,3,2),(2,3,2),(2,3,3),(3,3,2),(2,4,2),(2,4,3),(3,4,2),(3,5,2)\}$, 5 sementes cada, circuito de profundidade 150; para cada código, $5$ matrizes $\sigma$: Wishart de posto cheio com $G$ quadrada, Wishart com $G$ $l\times 2l$ (mais bem condicionada), diagonal aleatória na base computacional, $\mathbb 1/l$ perturbada por $10^{-1}$ e por $10^{-2}$ (Hermitiana, positiva). **H49 é refutada** se $F_e(\sigma)-F_{\rm pred}(\sigma)<-10^{-9}$ em algum par (código, $\sigma$) com $\lvert S\rvert>1$. Registro também a razão $F_e/F_{\rm pred}$ e o número de casos com $\lvert S\rvert>1$.
+
+**Resultado (`h49` em `experiments/petz_numerics/h44_h45.py`, semente 4901; teste `test_h49_*`).** **H49 não foi refutada.** 200 pares (código, $\sigma$) em 40 códigos; 125 com $\lvert S\rvert>1$. Nesses 125: $\min(F_e-F_{\rm pred})=3{,}2\times10^{-6}>0$ (o mínimo ocorre nos $\sigma$ quase uniformes, perturbação $10^{-2}$); razão $F_e/F_{\rm pred}$: mín. $1{,}000006$, mediana $1{,}12$, máx. $1{,}74$. Em todos os 200 pares $\min(F_e-F_{\rm pred})=-1{,}2\times10^{-14}$ (ruído numérico, casos $\lvert S\rvert=1$). Também confirma H48 em escala maior: $F_e>F_{\rm pred}$ **estritamente** nos 125 casos.
+
+**Leitura (inferência).** A desigualdade é estrita e a folga cresce com a distância de $\sigma$ a $\mathbb 1/l$; é compatível com “o Petz com $\sigma$ genérico recupera pelo menos o que o twirl prevê”, mas **não** é prova. Não há fórmula fechada para $F_e(\sigma)$.
+
+**O que NÃO foi provado.** (a) H49 é conjectura numérica: 200 pares, $k\le3$, $n_B\le5$, circuitos aleatórios de profundidade 150, cinco famílias de $\sigma$ (nenhuma adversarial: não procurei $\sigma$ que minimize $F_e-F_{\rm pred}$). (b) Não provei a desigualdade nem a estrita; (c) a cobertura continua longe de “todos os Cliffords”; (d) nada em Lean.
+
 ## 8. Ligação entre as camadas
 
 ```text
@@ -1931,6 +1945,7 @@ e $\Lambda_b\le F_a$ (H20, §7.30) é, neste modelo, **Cauchy–Schwarz**. A igu
 | H17-PHYS | forma física $V=(\mathbb 1_{R_e}\otimes W)(\lvert\Phi\rangle\otimes\lvert m\rangle)$: $F_e=1/\lvert S\rvert$ para $W$ Clifford em $(B,m)$ | `idKron_isCl`, `entFid_hp_physical` | `Codes/HPPhysical.lean` | `THEOREM` (§6.31) |
 | H17-TP | Petz completado a canal TP tem $F_e=1/\lvert S\rvert$ exato | `tpPetz_tp`, `entFid_tpPetz` | `Codes/StabilizerPetzTP.lean` | `THEOREM` condicional a `StabIso` (§6.32) |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
+| H49 | cota inferior $F_e(\sigma)\ge F_{\rm pred}(\sigma)$: 200 pares, 125 com $\lvert S\rvert>1$, folga mín. $3{,}2\times10^{-6}$ (§7.54) | — | `experiments/petz_numerics/h44_h45.py` | não refutada (numérico) |
 | H48 | $F_e(\sigma)$ do Petz com $\sigma$ genérico $\ne\frac1{\lvert S\rvert}\sum_{s\in S}\lvert\operatorname{Tr}(\sigma P_s)\rvert^2$: erro $0{,}11$–$0{,}22$ em 4/4 casos com $\lvert S\rvert>1$ (§7.53) | — | `experiments/petz_numerics/h44_h45.py` | refutada (numérico) |
 | H43 | em $V_p$ ($k=1$, $\lvert E\rvert=2$): $\Lambda_b=F_a\cos\alpha_{ab}$ (Cauchy–Schwarz, $7\times10^{-16}$); folga $B-F_e=\frac14\sum_b(\min_{a\ne b}F_a-\Lambda_b)$, zero em uniforme/puro/$(\frac12,\frac12,0,0)$, média $0{,}026$ genérica (§7.48) | — | `experiments/petz_numerics/recovery.py` | dedução no papel + numérico (confirmada) |
 | H41/H42 | gradiente de $F^2$ em $\omega=\mathbb 1/e$: H41 ($\gamma\propto e^{-0{,}5}$) refutada ($+1{,}49$); H42 ($\kappa$ constante em $e$, $d=2$) refutada (17%); $\kappa\approx0{,}078$ ($d=1$) vs $0{,}013$ ($d=2$) (§7.46) | — | `experiments/petz_numerics/recovery.py` | refutadas (numérico) |
