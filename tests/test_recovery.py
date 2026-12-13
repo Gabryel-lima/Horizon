@@ -628,3 +628,16 @@ def test_h27_spectral_dispersion_limits():
     V, r, e = rc.hp_code_isometry(1, 3, 1, rng, "haar")
     q = rc.env_spectral_dispersion(V, r, e)
     assert 0.1 < q < 0.25                                            # Haar: longe de ambos os extremos
+
+
+def test_h29_petz_exactly_optimal_when_env_dim_2_k1():
+    rng = np.random.default_rng(1212)
+    for nb in (2, 3):
+        for _ in range(3):
+            V, r, e = rc.hp_code_isometry(1, nb, nb, rng, "haar")          # d = n_B  ⇒ |E| = 2
+            assert e == 2
+            pe = rc.entanglement_fidelity(V, r, e, rc.petz_kraus(V, r, e))
+            assert abs(rc.optimal_recovery_fe(V, r, e, restarts=1, iters=300, seed=3, m=8) - pe) < 1e-10
+    V, r, e = rc.hp_code_isometry(1, 3, 2, rng, "haar")                   # controle: |E| = 4 ⇒ gap > 0
+    pe = rc.entanglement_fidelity(V, r, e, rc.petz_kraus(V, r, e))
+    assert rc.optimal_recovery_fe(V, r, e, restarts=1, iters=300, seed=3, m=16) - pe > 1e-8
