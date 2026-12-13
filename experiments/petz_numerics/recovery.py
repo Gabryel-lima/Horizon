@@ -1033,3 +1033,33 @@ def fe_opt_by_fidelity(V: np.ndarray, r: int, e: int, starts: int = 3, seed: int
         res = so.minimize(f, rng.normal(size=2 * e * e), method="L-BFGS-B", options={"maxiter": 400})
         best = max(best, -res.fun)
     return float(best)
+
+
+def optimal_omega(V: np.ndarray, r: int, e: int, seed: int = 0):
+    """ω* que maximiza F(J_c, 1_L/l ⊗ ω)² (H34) e os valores (F²(ω*), F²(σ_E)), com σ_E = 𝒩^c(1/l).
+    Início perturbado em √σ_E mais dois aleatórios; devolve (ω*, F²(ω*), F²(σ_E))."""
+    import scipy.optimize as so
+    l = V.shape[1]
+    sJ = _psd_sqrt(choi_complementary(V, r, e))
+    Vt = V.reshape(r, e, l)
+    sE = np.einsum("rei,rfi->ef", Vt, Vt.conj()) / l
+    rng = np.random.default_rng(seed)
+
+    def F2(w):
+        return np.linalg.svd(sJ @ _psd_sqrt(np.kron(np.eye(l) / l, w)), compute_uv=False).sum() ** 2
+
+    def to_w(x):
+        A = (x[: e * e] + 1j * x[e * e:]).reshape(e, e)
+        w = A @ A.conj().T
+        return w / np.trace(w).real
+
+    s0 = _psd_sqrt(sE)
+    starts = [np.concatenate([s0.real.ravel(), s0.imag.ravel()]) + 1e-3 * rng.normal(size=2 * e * e)]
+    starts += [rng.normal(size=2 * e * e) for _ in range(2)]
+    best = None
+    for x0 in starts:
+        res = so.minimize(lambda x: -F2(to_w(x)), x0, method="L-BFGS-B",
+                          options={"maxiter": 3000, "ftol": 1e-16, "gtol": 1e-13})
+        if best is None or res.fun < best.fun:
+            best = res
+    return to_w(best.x), float(-best.fun), float(F2(sE))

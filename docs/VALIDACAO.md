@@ -44,6 +44,7 @@ Este documento prepara a etapa de **validação com dados**: separa o que já é
 | H32 | $k=1$, $\lvert E\rvert=2$ HP Haar tem o mesmo $F_e$(Petz) que $V_p$ ($p$ dos valores singulares com sinal de $M$) | numérico (§7.39): 20 códigos, diferença $2\times10^{-15}$; a redução de papel (1)–(4) não foi revisada pelo Opus | `h_pauli_family` | diferença $\ge10^{-8}$ ou $p<-10^{-10}$ |
 | H33 | $F_e$(Petz) $=F(J_c,\frac{\mathbb 1}{l}\otimes\mathcal N^c(\frac{\mathbb 1}{l}))^2$ | **refutada** (§7.40): diferença até $5{,}3\times10^{-3}$ em Haar $\lvert E\rvert=8$; vale só em casos simétricos | `test_h33_*` | diferença $>10^{-8}$ |
 | H34 | $F_e$ ótima $=\max_\omega F(J_c,\frac{\mathbb 1}{l}\otimes\omega)^2$ (tipo Bény–Oreshkov) | numérico (§7.40): 21 códigos $k=1,2$, $\max\lvert\Delta\rvert=7\times10^{-9}$ + esboço por Uhlmann (Opus); referência não conferida | `h_opt_fidelity_identity` | diferença $>10^{-6}$ |
+| H35 | $g_1=F^2(\omega^*)-F^2(\sigma_E)\propto\delta^p$, $p\in[1{,}8;2{,}2]$, entre códigos (Haar $d=1$ e Clifford perturbado) | **refutadas** (§7.41): $p=1{,}68$ e $1{,}66$; **diagnóstico pós-hoc:** dentro de um código a escala em $t$ é $1{,}97$–$1{,}99$; a curvatura varia entre códigos | `test_h35_*` (escala local, Petz entre os dois) | $p$ fora de $[1{,}8;2{,}2]$ |
 | H4 | cegueira em HS pequena **não** implica cegueira em traço | demonstrado por **contraexemplo** (cálculo no papel + §7.15–7.16) | `h_trace_vs_hs` | (contraexemplo; é um fato) |
 
 ## 2. O que ainda precisa de dados (ordem de prioridade)

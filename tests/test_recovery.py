@@ -708,3 +708,21 @@ def test_pauli_family_closed_form_petz_and_fidelity():
         for nme, i in idx.items():
             assert abs(lam[i] - pred[nme]) < 1e-10
         assert abs(rc.fe_opt_by_fidelity(V, r, e) - pe) < 1e-6          # máx em ω=1/2 (simetria + concavidade)
+
+
+def test_h35_omega_star_local_quadratic_and_petz_between():
+    """Dentro de um código, F²(ω*) − F²(ω*+t(σ_E−ω*)) ∝ t² (inclinação ≈ 2); Petz fica entre F²(σ_E) e o ótimo."""
+    rng = np.random.default_rng(8484)
+    for _ in range(2):
+        V, r, e = rc.hp_code_isometry(1, 3, 1, rng, "haar", 100)
+        l = 2
+        w, fs, fsE = rc.optimal_omega(V, r, e)
+        sJ = rc._psd_sqrt(rc.choi_complementary(V, r, e))
+        Vt = V.reshape(r, e, l)
+        sE = np.einsum("rei,rfi->ef", Vt, Vt.conj()) / l
+        ts = np.array([0.05, 0.1, 0.2, 0.4])
+        g = np.array([fs - np.linalg.svd(sJ @ rc._psd_sqrt(np.kron(np.eye(l) / l, w + t * (sE - w))),
+                                         compute_uv=False).sum() ** 2 for t in ts])
+        assert 1.85 < np.polyfit(np.log(ts), np.log(g), 1)[0] < 2.1
+        pe = rc.entanglement_fidelity(V, r, e, rc.petz_kraus(V, r, e))
+        assert fsE - 1e-9 <= pe <= fs + 1e-8
