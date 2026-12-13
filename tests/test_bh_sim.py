@@ -48,3 +48,15 @@ def test_h55_h56_syk():
         syk = np.mean([r[5] for r in rows if r[0] == "syk" and r[1:4] == case and r[4] == 50.0])
         haar = np.mean([r[5] for r in rows if r[0] == "haar" and r[1:4] == case])
         assert abs(syk - haar) < 0.1
+
+
+def test_stepwise_unitary_and_batch_runner():
+    U = b.stepwise_unitaries(4, 2, 2.0, np.random.default_rng(0))
+    assert set(U) == {1, 2}
+    for u in U.values():
+        assert np.allclose(u.conj().T @ u, np.eye(16), atol=1e-9)
+    import bh_run
+    rows = bh_run._one(("passo", 3, 10.0, 1, 7, 2))
+    assert len(rows) == 2 and all(r[4] - r[5] < 1e-9 for r in rows)      # B vale
+    # reprodutibilidade: mesma semente, mesmo resultado
+    assert bh_run._one(("passo", 3, 10.0, 1, 7, 2)) == rows
