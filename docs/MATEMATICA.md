@@ -1039,6 +1039,20 @@ Inclinações log–log (3 pontos, $\lvert R\rvert=16,64,256$): $\varepsilon_{\r
 
 **Limitações.** Média, não máximo: realizações isoladas excedem a média; $\lvert L\rvert\le8$, $\lvert E\rvert\le8$; só Haar. Observação numérica — não é cota.
 
+### 7.21 Norma em traço nulo para $\lvert E\rvert=7,8,9$ (extensão da §7.12, conjectura $\sqrt{\lfloor\lvert E\rvert^2/2\rfloor/\lvert E\rvert}$)
+
+`MODEL`. Mesma busca da §7.12 (L-BFGS, $\lvert R'\rvert=\lvert E'\rvert=\lvert E\rvert$, 4 reinícios, semente 2026), agora fora da faixa em que a fórmula foi ajustada ($\lvert E\rvert\le6$). **Critério fixado antes de rodar:** a conjectura é **refutada** se o máximo encontrado **exceder** a fórmula (um valor acima dela é um contraexemplo, pois o máximo numérico é cota inferior do supremo); um valor abaixo é inconclusivo (otimização local pode falhar).
+
+| $\lvert E\rvert$ | máx. encontrado | fórmula | diferença | dp entre reinícios |
+|---|---|---|---|---|
+| 7 | $1{,}85164$ | $1{,}85164$ | $-6\times10^{-7}$ | $1{,}4\times10^{-6}$ |
+| 8 | $1{,}99999$ | $2{,}00000$ | $-3\times10^{-6}$ | $0{,}029$ |
+| 9 | $2{,}10695$ | $2{,}10819$ | $-1{,}2\times10^{-3}$ | $0{,}034$ |
+
+**Resultado.** Nenhum valor excede a fórmula: **conjectura não refutada** até $\lvert E\rvert=9$. Para $\lvert E\rvert=7,8$ há coincidência a $\sim10^{-6}$. Para $\lvert E\rvert=9$ o ótimo ficou $1{,}2\times10^{-3}$ **abaixo**, e o desvio entre reinícios é grande ($0{,}03$ para $\lvert E\rvert=8,9$: parte dos reinícios parou em ótimos locais piores); portanto $\lvert E\rvert=9$ é **consistente, mas não confirma** a igualdade — pode ser falha de otimização (4 reinícios, 500 iterações) ou a fórmula pode não valer exatamente.
+
+**Limitações.** Cota inferior por otimização local; 4 reinícios; sem prova de que o supremo é atingido por algum $U$ — a conjectura continua **não provada** em Lean e a cota de `approxBlind_step` segue $\min(\lvert E\rvert,\sqrt{\lvert R'\rvert})$.
+
 ---
 
 ## 8. Ligação entre as camadas
@@ -1079,7 +1093,7 @@ Petz P4 (Lean)             ──►  petz_kraus: F_e = 1 em código cego (testa
 | DT1–DT2 | recuperação aproximada em **norma de traço** pelo dual reescalado, com fator $\sqrt{\lvert L\rvert}$; caso exato | `dual_recovery_trace`, `dual_recovery_trace_exact` | `Quantum/ApproxRecoveryTrace.lean` | `THEOREM` |
 | CP1–CP2 | completamento CPTP do dual escalado (Kraus explícita) e recuperação aproximada **por canal** em norma de traço, condicional em $\mathbb 1-cQ\succeq0$ | `exists_cptp_completion`, `approx_recovery_cptp_trace` | `Quantum/ApproxRecoveryCPTP.lean` | `THEOREM` (condicional) |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
-| N1–N9 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits, escala $\varepsilon_{\rm HS}\sim|R|^{-1/2}$ (Haar, §7.7), dependência em $|E|,|L|$ (§7.8), Petz vs. dual (§7.9), $\delta/\varepsilon^2$ vs. $|L|$ (§7.10), $\varepsilon'/\varepsilon$ num passo de emissão (§7.11), norma do canal de emissão em traço nulo (§7.12), Haar vs. pior caso (§7.13), saturação de $\sqrt{\lvert R'\rvert}$ (§7.14), código explícito saturante (§7.15), cegueira em norma de traço (§7.16), conferência da cota em traço do dual (§7.17), completamento CPTP e teste de $\mathcal N(\mathbb 1)\le\tau\mathbb 1$ (§7.18), escala de $\varepsilon_1$ em Haar com $\lvert E\rvert$ crescente (§7.19), $\delta/\varepsilon^2$ com $\lvert E\rvert,\lvert L\rvert$ maiores (§7.20) | — | `experiments/…` | `MODEL` / numérico |
+| N1–N9 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits, escala $\varepsilon_{\rm HS}\sim|R|^{-1/2}$ (Haar, §7.7), dependência em $|E|,|L|$ (§7.8), Petz vs. dual (§7.9), $\delta/\varepsilon^2$ vs. $|L|$ (§7.10), $\varepsilon'/\varepsilon$ num passo de emissão (§7.11), norma do canal de emissão em traço nulo (§7.12), Haar vs. pior caso (§7.13), saturação de $\sqrt{\lvert R'\rvert}$ (§7.14), código explícito saturante (§7.15), cegueira em norma de traço (§7.16), conferência da cota em traço do dual (§7.17), completamento CPTP e teste de $\mathcal N(\mathbb 1)\le\tau\mathbb 1$ (§7.18), escala de $\varepsilon_1$ em Haar com $\lvert E\rvert$ crescente (§7.19), $\delta/\varepsilon^2$ com $\lvert E\rvert,\lvert L\rvert$ maiores (§7.20), norma em traço nulo para $\lvert E\rvert=7,8,9$ (§7.21) | — | `experiments/…` | `MODEL` / numérico |
 
 **Como verificar tudo.**
 

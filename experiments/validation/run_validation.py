@@ -112,10 +112,10 @@ def h_trace_scaling(N: int) -> tuple[bool, str]:
 def h_traceless(N: int) -> tuple[bool, str]:
     out = []
     ok = True
-    for e in (2, 3):
-        m, _ = rc.max_traceless_norm(e, e, e, 4, SEED)
+    for e in (2, 3, 7):
+        m, _ = rc.max_traceless_norm(e, e, e, 2 if e == 7 else 4, SEED)
         pred = (np.floor(e * e / 2) / e) ** 0.5
-        ok &= abs(m - pred) < 1e-4
+        ok &= abs(m - pred) < 1e-4  # e=7: fora da faixa do ajuste (§7.21)
         out.append(f"|E|={e}: {m:.4f} vs {pred:.4f}")
     return ok, "; ".join(out)
 
