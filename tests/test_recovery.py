@@ -227,3 +227,13 @@ def test_evaporation_step_strict_isometry():
     K = [U.reshape(rp, ep, e)[j] for j in range(rp)]
     cE = rc.complementary(V, r, e, rho)
     assert np.allclose(rc.complementary(V2, r * rp, ep, rho), sum(k @ cE @ k.conj().T for k in K), atol=1e-10)
+
+
+def test_haar_hs_defect_decays_like_inverse_sqrt_r():
+    """Empírico (não é teorema): ε_HS ~ r^{-1/2} para l=2, quase independente de |E|."""
+    rs = (4, 8, 16, 32, 64)
+    d = rc.haar_hs_scaling(2, (2, 8), rs, N=12, seed=5)
+    for e in (2, 8):
+        m = [d[(e, r)][0] for r in rs]
+        assert all(a > b for a, b in zip(m, m[1:]))              # decresce com |R|
+        assert -0.65 < rc.loglog_slope(rs, m) < -0.35

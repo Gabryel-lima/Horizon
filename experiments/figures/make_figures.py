@@ -108,6 +108,23 @@ def fig_evaporation() -> None:
     fig.savefig(OUT / "fig4_evaporation_timeline.png"); plt.close(fig)
 
 
+def fig_haar_scaling() -> None:
+    l, es, rs, Nn = 2, (2, 4, 8), (2, 4, 8, 16, 32, 64), 20
+    d = rc.haar_hs_scaling(l, es, rs, Nn, 2026)
+    fig, ax = plt.subplots(figsize=(4.8, 3.6))
+    for c, e in zip(C, es):
+        m = np.array([d[(e, r)][0] for r in rs]); sd = np.array([d[(e, r)][1] for r in rs])
+        ax.errorbar(rs, m, yerr=sd, fmt="o-", color=c, capsize=2,
+                    label=rf"$|E|={e}$, ajuste $|R|^{{{rc.loglog_slope(rs, m):.2f}}}$")
+    rr = np.array(rs, float)
+    ax.plot(rr, 1.2 * rr ** -0.5, "k:", label=r"guia visual $\propto|R|^{-1/2}$")
+    ax.set_xscale("log"); ax.set_yscale("log")
+    ax.set_xticks(rs); ax.set_xticklabels([str(r) for r in rs]); ax.minorticks_off()
+    ax.set_xlabel(r"$|R|$"); ax.set_ylabel(r"$\varepsilon_{\rm HS}$ (norma HS$\to$HS)")
+    ax.set_title(rf"Haar, $|L|={l}$, $N={Nn}$ (média $\pm$ desvio-padrão)"); ax.legend(fontsize=7)
+    fig.savefig(OUT / "fig5_haar_hs_scaling.png"); plt.close(fig)
+
+
 if __name__ == "__main__":
-    fig_petz(); fig_five_qubit(); fig_page_time(); fig_evaporation()
+    fig_petz(); fig_five_qubit(); fig_page_time(); fig_evaporation(); fig_haar_scaling()
     print("figuras em", OUT)
