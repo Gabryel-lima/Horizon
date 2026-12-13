@@ -20,7 +20,7 @@ lineares). Provamos aqui, sem `sorry`:
 * `traceNorm_le_sqrt_card_mul_hsNorm`: **`‖A‖₁ ≤ √n · ‖A‖_F`** — a conversão HS→traço, em Lean,
   com o fator `√d` que carrega a física de Page (docs/MATEMATICA.md, seções 6.12 e 7.16).
 
-**O que isto NÃO é:** não provamos que `‖A‖₁ = Σ σ_i(A)` (ou `Tr|A|`), nem `‖A‖_F ≤ ‖A‖₁`, nem
+**O que isto NÃO é:** `traceNorm` está provada apenas **seminorma** (falta `‖A‖₁ = 0 → A = 0`) e só para matrizes **quadradas**; não provamos que `‖A‖₁ = Σ σ_i(A)` (ou `Tr|A|`), nem `‖A‖_F ≤ ‖A‖₁`, nem
 Hölder `|Tr(AB)| ≤ ‖A‖₁‖B‖_op`; a definição é a dual e só essas propriedades estão provadas.
 -/
 
