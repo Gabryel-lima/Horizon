@@ -366,3 +366,11 @@ def test_saturating_code_attains_sqrt_Rprime():
         assert np.allclose(V.conj().T @ V, np.eye(2))
         eps, eps2, ratio = rc.saturating_code_ratio(n)
         assert abs(eps - n ** -0.5) < 1e-9 and abs(eps2 - 1) < 1e-9 and abs(ratio - n ** 0.5) < 1e-9
+
+
+def test_hs_blindness_misleading_vs_trace():
+    """Código saturante: ε_HS = n^{-1/2} → 0, mas ε_1 ≥ 1 (cota inferior por amostragem)."""
+    for n in (2, 4):
+        V = rc.saturating_code(n)
+        assert abs(rc.hs_defect_norms(V, n, 2 * n)[1] - n ** -0.5) < 1e-9
+        assert rc.trace_blindness_lower(V, n, 2 * n, 30, 1) > 0.99
