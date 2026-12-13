@@ -1019,6 +1019,26 @@ Inclinações log–log (3 pontos, $\lvert R\rvert=16,64,256$): $\varepsilon_{\r
 
 **Limitações.** 3 valores de $\lvert R\rvert$ ($16$–$256$) e inclinação por ajuste de 3 pontos (incerteza grande, sem erro padrão da inclinação); $\varepsilon_1$ é **cota inferior** — a conclusão "cai como $\lvert R\rvert^{-1/2}$" vale para o **limite inferior**, o supremo verdadeiro pode cair mais devagar; só $\lvert L\rvert=2$; $\lvert E\rvert=16$ com só 2 pontos e $N=4$.
 
+### 7.20 $\delta/\varepsilon^2$ com $\lvert E\rvert>2$ e $\lvert L\rvert>4$ (`delta_over_eps2_table`, $N=30$)
+
+`MODEL`. Hipótese (VALIDACAO H2): a média de $\delta/\varepsilon^2$ (termo quadrático/termo linear de DR6) fica $<0{,}5$. Critério fixado antes: refutada se alguma média $\ge0{,}5$. Haar, semente 2026, $N=30$, média ± desvio-padrão amostral ($\mathrm{ddof}=1$).
+
+| $\lvert E\rvert$ | $\lvert L\rvert$ | $\lvert R\rvert=32$ | $\lvert R\rvert=128$ |
+|---|---|---|---|
+| 2 | 2 | $0{,}29\pm0{,}21$ | $0{,}27\pm0{,}17$ |
+| 2 | 4 | $0{,}13\pm0{,}06$ | $0{,}12\pm0{,}05$ |
+| 2 | 8 | $0{,}05\pm0{,}02$ | $0{,}06\pm0{,}03$ |
+| 4 | 2 | $0{,}15\pm0{,}08$ | $0{,}22\pm0{,}08$ |
+| 4 | 4 | $0{,}14\pm0{,}04$ | $0{,}14\pm0{,}04$ |
+| 4 | 8 | $0{,}07\pm0{,}01$ | $0{,}08\pm0{,}02$ |
+| 8 | 2 | $0{,}12\pm0{,}04$ | $0{,}10\pm0{,}05$ |
+| 8 | 4 | $0{,}12\pm0{,}02$ | $0{,}12\pm0{,}03$ |
+| 8 | 8 | $0{,}10\pm0{,}01$ | $0{,}09\pm0{,}01$ |
+
+**Resultado.** Máximo das médias $=0{,}29$ ($\lvert E\rvert=\lvert L\rvert=2$): H2 **não refutada** nesta faixa. A razão **não** cresce com $\lvert E\rvert$ nem com $\lvert L\rvert$ (decresce com $\lvert L\rvert$ para $\lvert E\rvert$ pequeno); o desvio é grande para $\lvert L\rvert=2$ (coeficiente de variação $\approx0{,}7$), então valores individuais podem passar de $0{,}5$.
+
+**Limitações.** Média, não máximo: realizações isoladas excedem a média; $\lvert L\rvert\le8$, $\lvert E\rvert\le8$; só Haar. Observação numérica — não é cota.
+
 ---
 
 ## 8. Ligação entre as camadas
@@ -1059,7 +1079,7 @@ Petz P4 (Lean)             ──►  petz_kraus: F_e = 1 em código cego (testa
 | DT1–DT2 | recuperação aproximada em **norma de traço** pelo dual reescalado, com fator $\sqrt{\lvert L\rvert}$; caso exato | `dual_recovery_trace`, `dual_recovery_trace_exact` | `Quantum/ApproxRecoveryTrace.lean` | `THEOREM` |
 | CP1–CP2 | completamento CPTP do dual escalado (Kraus explícita) e recuperação aproximada **por canal** em norma de traço, condicional em $\mathbb 1-cQ\succeq0$ | `exists_cptp_completion`, `approx_recovery_cptp_trace` | `Quantum/ApproxRecoveryCPTP.lean` | `THEOREM` (condicional) |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
-| N1–N9 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits, escala $\varepsilon_{\rm HS}\sim|R|^{-1/2}$ (Haar, §7.7), dependência em $|E|,|L|$ (§7.8), Petz vs. dual (§7.9), $\delta/\varepsilon^2$ vs. $|L|$ (§7.10), $\varepsilon'/\varepsilon$ num passo de emissão (§7.11), norma do canal de emissão em traço nulo (§7.12), Haar vs. pior caso (§7.13), saturação de $\sqrt{\lvert R'\rvert}$ (§7.14), código explícito saturante (§7.15), cegueira em norma de traço (§7.16), conferência da cota em traço do dual (§7.17), completamento CPTP e teste de $\mathcal N(\mathbb 1)\le\tau\mathbb 1$ (§7.18), escala de $\varepsilon_1$ em Haar com $\lvert E\rvert$ crescente (§7.19) | — | `experiments/…` | `MODEL` / numérico |
+| N1–N9 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits, escala $\varepsilon_{\rm HS}\sim|R|^{-1/2}$ (Haar, §7.7), dependência em $|E|,|L|$ (§7.8), Petz vs. dual (§7.9), $\delta/\varepsilon^2$ vs. $|L|$ (§7.10), $\varepsilon'/\varepsilon$ num passo de emissão (§7.11), norma do canal de emissão em traço nulo (§7.12), Haar vs. pior caso (§7.13), saturação de $\sqrt{\lvert R'\rvert}$ (§7.14), código explícito saturante (§7.15), cegueira em norma de traço (§7.16), conferência da cota em traço do dual (§7.17), completamento CPTP e teste de $\mathcal N(\mathbb 1)\le\tau\mathbb 1$ (§7.18), escala de $\varepsilon_1$ em Haar com $\lvert E\rvert$ crescente (§7.19), $\delta/\varepsilon^2$ com $\lvert E\rvert,\lvert L\rvert$ maiores (§7.20) | — | `experiments/…` | `MODEL` / numérico |
 
 **Como verificar tudo.**
 
