@@ -1527,6 +1527,24 @@ Em Clifford exato $F_a\in\{0,1\}$ ($F_a=0\iff a\in S$) e $B(V)=\lvert S^\perp\rv
 
 **O que NÃO foi provado.** (a) $n\le8$ qubits, profundidade 8 fixa para H52/H53 (não varrida), $N=10$ sementes por $(\text{caso},\tau)$ e apenas dois $(k,n_B,d)$. (b) A não monotonicidade de $F_e$ em $\tau$ pode ser ruído; não testei. (c) “Realista” aqui = circuito caótico local, **não** SYK nem gravidade; a fase 2 (Hamiltoniano) ainda não existe. (d) A curva de Page validada é a de um estado puro aleatório, **não** da evaporação com emissão por passos (`evaporation_step_V` não foi usada nesta fase). (e) Nada em Lean.
 
+### 7.58 Simulador, fase 2: scrambler SYK pequeno (pré-registro H55–H56)
+
+`MODEL`. Fase 2 do §7.57: o scrambler é a evolução $U(t)=e^{-iHt}$ de um Hamiltoniano **SYK$_4$** de $2n$ Majoranas ($n=k+n_B$ qubits, Jordan–Wigner): $H=\sum_{i<j<k<l}J_{ijkl}\chi_i\chi_j\chi_k\chi_l$, $J_{ijkl}\sim\mathcal N(0,\,3!/N^3)$ com $N=2n$ ($J=1$), $\{\chi_i,\chi_j\}=\delta_{ij}$. É o modelo-brinquedo padrão de buraco negro quântico caótico (diagonalização exata; $n=5$, $N=10$). **Limite declarado:** $N=10$ Majoranas é minúsculo; isto **não** é o limite de $N$ grande/gravitacional, só testa se o comportamento de Haar/Clifford aparece num scrambler com Hamiltoniano local-em-Majoranas.
+
+> **H55.** $F_e(\text{Petz})\le B(V)$ (H51) em todo $t$ e instância SYK. *Refutação:* $F_e-B>10^{-9}$ em qualquer caso.
+> **H56.** Em tempo tardio ($t=50$), $F_e$ médio de SYK fica a $\le0{,}1$ do $F_e$ médio de Haar para o mesmo $(k,n_B,d)$ (mesmo $N$ de amostras). *Refutação:* $\lvert\bar F_e^{\rm SYK}(50)-\bar F_e^{\rm Haar}\rvert>0{,}1$ em algum dos dois $(k,n_B,d)$.
+
+**Protocolo (fixado antes de rodar).** $(k,n_B,d)\in\{(1,4,2),(2,3,2)\}$; $N=20$ instâncias SYK (semente base 5801) por caso; $t\in\{0;\,0{,}5;\,1;\,2;\,5;\,10;\,20;\,50\}$; $N=20$ unitárias de Haar (semente 5802) por caso como referência. Registro $\bar F_e(t)$, $\overline{B-F_e}(t)$ e desvio-padrão amostral.
+
+**Resultado (`h55_h56` em `experiments/bh_sim/bh_sim.py`; testes `tests/test_bh_sim.py`).** Sanidade: as $2n$ matrizes de Majorana satisfazem $\{\chi_i,\chi_j\}=\delta_{ij}$ e $H$ é hermitiano (testado).
+* **H55 não refutada:** 360 casos, $\max(F_e-B)=1{,}4\times10^{-15}$.
+* **H56 não refutada:** em $t=50$, $\lvert\bar F_e^{\rm SYK}-\bar F_e^{\rm Haar}\rvert=0{,}002$ para $(1,4,2)$ ($0{,}949$ contra $0{,}951$) e $0{,}0056$ para $(2,3,2)$ ($0{,}739$ contra $0{,}734$); critério $0{,}1$.
+* **Dinâmica de $\bar F_e(t)$** ($N=20$ instâncias; entre parênteses o desvio-padrão amostral) para $(2,3,2)$: $t=0$: $1{,}000$; $0{,}5$: $0{,}9998$; $1$: $0{,}997$; $2$: $0{,}963\,(0{,}007)$; $5$: $0{,}742\,(0{,}017)$; $10$: $0{,}734$; $20$: $0{,}734$; $50$: $0{,}739\,(0{,}023)$; Haar: $0{,}734\,(0{,}008)$. Para $(1,4,2)$: $1{,}000\to0{,}996$ ($t=2$) $\to0{,}961$ ($t=5$) $\to0{,}951$ (saturado a partir de $t\approx10$; Haar $0{,}951$). Ou seja, $F_e$ **cai** de $1$ e **satura no valor de Haar em $t\sim5$–$10$** (em unidades de $J=1$). A folga $\overline{B-F_e}$ vai de $0$ para $\approx0{,}22$ em $(2,3,2)$ e $\approx0{,}02$ em $(1,4,2)$, o mesmo que Haar: $B$ **é justa só enquanto o scrambler é quase trivial** e fica frouxa no regime caótico.
+
+**Leitura (inferência).** Em $N=10$ Majoranas, o SYK$_4$ atinge estatística de Haar para $F_e$ num tempo $O(5)$; o resultado exato Clifford ($F_e=1/\lvert S\rvert$) não descreve o regime caótico, e a cota $B$ também não. Isso é consistente com a visão de que Clifford é um caso especial de simetria, não o regime físico. Não testei se o tempo de saturação escala com $n$ (log $n$ de “scrambling time” seria a previsão; só tenho $n=5$).
+
+**O que NÃO foi provado.** (a) $N=10$ Majoranas, $n=5$ qubits, só dois $(k,n_B,d)$, $N=20$ instâncias, $J=1$ fixo; nenhum limite de $N$ grande. (b) **Não** medi o tempo de scrambling nem seu escalonamento com $n$ (só dois valores de $(k,n_B)$ com mesmo $n$). (c) “Satura em Haar” é só a média de $F_e$ (e um desvio-padrão); não comparei distribuições nem espectro (não verifiquei estatística de níveis tipo GUE/GOE). (d) SYK é um modelo, não gravidade; a evaporação passo a passo (emissão contínua) ainda não foi simulada. (e) Nada em Lean.
+
 ## 8. Ligação entre as camadas
 
 ```text
@@ -1999,6 +2017,7 @@ e $\Lambda_b\le F_a$ (H20, §7.30) é, neste modelo, **Cauchy–Schwarz**. A igu
 | H17-PHYS | forma física $V=(\mathbb 1_{R_e}\otimes W)(\lvert\Phi\rangle\otimes\lvert m\rangle)$: $F_e=1/\lvert S\rvert$ para $W$ Clifford em $(B,m)$ | `idKron_isCl`, `entFid_hp_physical` | `Codes/HPPhysical.lean` | `THEOREM` (§6.31) |
 | H17-TP | Petz completado a canal TP tem $F_e=1/\lvert S\rvert$ exato | `tpPetz_tp`, `entFid_tpPetz` | `Codes/StabilizerPetzTP.lean` | `THEOREM` condicional a `StabIso` (§6.32) |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
+| H55–H56 | simulador fase 2: $F_e\le B$ em SYK$_4$ ($N=10$ Majoranas; 360 casos, $1{,}4\times10^{-15}$); $F_e(t\!=\!50)$ = Haar a $\le0{,}006$ (§7.58) | — | `experiments/bh_sim/bh_sim.py` | não refutadas |
 | H52–H54 | simulador fase 1: $F_e\le B$ em circuitos locais com $T$ (120 casos, $4\times10^{-15}$); H53 (folga cresce com $\tau$) refutada; Page validada ($\le0{,}071$ bit) (§7.57) | — | `experiments/bh_sim/bh_sim.py` | H52, H54 não refutadas; H53 refutada |
 | H51 | cota $F_e\le B(V)$ (HP não Clifford): 96 casos, $\max(F_e-B)=1{,}1\times10^{-15}$; justa em Clifford, frouxa em Haar (§7.56) | — | `experiments/petz_numerics/h44_h45.py` | não refutada (numérico) |
 | H50 | simetria $F_e(\sigma)=F_e(P\sigma P^\dagger)$ para todo Pauli lógico: 1300 casos, $\max\lvert\Delta\rvert=3{,}7\times10^{-15}$ (§7.55) | prova no papel (covariância) | `experiments/petz_numerics/h44_h45.py` | teorema (papel) + numérica |
