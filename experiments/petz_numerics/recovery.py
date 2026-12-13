@@ -812,8 +812,9 @@ def env_fidelity_bound_pairs(V: np.ndarray, r: int, e: int):
     diag = np.real(np.diag(ptm))
     Vt = V.reshape(r, e, 2)
     paulis = [logical_pauli(*lab) for lab in labs]
+    herm = [P if np.allclose(P, P.conj().T) else 1j * P for P in paulis]   # XZ é anti-hermitiano
     F = {}
-    for a, Pa in enumerate(paulis):
+    for a, Pa in enumerate(herm):
         if a == 0:
             continue                                   # identidade
         _, vec = np.linalg.eigh(Pa)
@@ -828,3 +829,4 @@ def env_fidelity_bound_pairs(V: np.ndarray, r: int, e: int):
             if np.allclose(paulis[a] @ paulis[b], -paulis[b] @ paulis[a]):
                 out.append((float(diag[b]), F[a]))
     return out
+

@@ -512,7 +512,7 @@ def test_ptm_of_petz_is_projection_on_commutant_and_fe_from_ptm():
         assert abs(fe - np.trace(ptm).real / 4**k) < 1e-8       # F_e = (1/4^k) Σ Λ_aa
 
 
-def test_h18_refuted_env_fidelity_bound_all_pairs():
+def test_h18_env_fidelity_bound_all_pairs():
     import scipy.linalg as sl
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments" / "hayden_preskill"))
     from hayden_preskill import clifford_unitary
@@ -530,7 +530,6 @@ def test_h18_refuted_env_fidelity_bound_all_pairs():
         for lam, f in rc.env_fidelity_bound_pairs(V, r, e):
             worst = max(worst, lam - f)
             nontriv += int(f < 1 - 1e-6)
-    # H18 (todos os pares) REFUTADA: Λ_bb > F_a por até ~2e-3 (semente fixa); a violação é pequena
-    # mas real (>1e-6), e nunca grande (<1e-2). Ver docs/MATEMATICA.md §7.29.
-    assert 1e-6 < worst < 1e-2
+    # H18: Λ_bb ≤ F_a (a refutação do PR #61 era bug: XZ é anti-hermitiano e `eigh` o tratava como hermitiano)
+    assert worst < 1e-9
     assert nontriv > 0
