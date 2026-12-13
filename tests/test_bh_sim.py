@@ -96,3 +96,10 @@ def test_scale_instance_small():
     import bh_scale
     k, nb, seed, fe = bh_scale.one((1, 3, 5, 10.0))
     assert len(fe) == 3 and all(0.0 <= x <= 1.0 + 1e-9 for x in fe) and fe[-1] > fe[0]
+
+
+def test_h62_product_refuted_but_closer_than_min():
+    rows = b.h62(cases=((1, 4, 2),), N=4)
+    for fam, nb, d, dp, dm in rows:
+        assert dp > 1e-6          # H62 refutada: não é identidade
+        assert dp < dm            # mas o produto aproxima melhor que o mínimo
