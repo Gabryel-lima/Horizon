@@ -89,6 +89,17 @@ theorem approxBlind_step {V : Matrix (r × e) l ℂ} {ω : Matrix e e ℂ} {ε :
         mul_le_mul_of_nonneg_left (h ρ) (Nat.cast_nonneg _)
     _ = _ := by ring
 
+/-- Dois passos de emissão: a constante degrada por `|E|·|E'|` (cota grosseira, ver doc 6.15). -/
+theorem approxBlind_step_two {r'' e'' : Type*} [Fintype r''] [Fintype e''] [DecidableEq r'']
+    [DecidableEq e''] {V : Matrix (r × e) l ℂ} {ω : Matrix e e ℂ} {ε : ℝ}
+    (h : ApproxBlind V ω ε) {U : Matrix (r' × e') e ℂ} (hU : Uᴴ * U = 1)
+    {U' : Matrix (r'' × e'') e' ℂ} (hU' : U'ᴴ * U' = 1) :
+    ApproxBlind (stepV (stepV V U) U')
+      (∑ j, emitK U' j * (∑ k, emitK U k * ω * (emitK U k)ᴴ) * (emitK U' j)ᴴ)
+      ((Fintype.card e' : ℝ) * ((Fintype.card e : ℝ) * ε)) :=
+  approxBlind_step (approxBlind_step h hU) hU'
+
 end Horizon
 
 #print axioms Horizon.approxBlind_step
+#print axioms Horizon.approxBlind_step_two
