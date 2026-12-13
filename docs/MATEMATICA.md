@@ -773,6 +773,18 @@ $$\mathcal R_{\rm Petz}(\mathcal N(P))=P\qquad(\texttt{petz\_recovers\_of\_unita
 
 **O que NÃO está provado.** (a) Que num código estabilizador existe tal $h$ para todo $P\in S^\perp$ (L1, §7.50, ainda no papel). (b) Que $\mathcal R\circ\mathcal N$ anula $P\notin S^\perp$ (§7.28; ainda no papel). (c) Só $\sigma\propto\mathbb 1$.
 
+### 6.24 Álgebra de Paulis: produto, comutação, traço e completude — `Horizon/Quantum/PauliAlgebra.lean`
+
+`THEOREM` (Lean, sem `sorry`; axiomas padrão). Com $P_p=X^xZ^z$, $p=(x,z)\in\mathbb F_2^k\times\mathbb F_2^k$ (§6.22):
+$$P_pP_q=(-1)^{z\cdot x'}P_{p+q},\quad P_p^\dagger P_p=\mathbb 1,\quad P_pP_q=(-1)^{\omega(p,q)}P_qP_p,\quad \operatorname{Tr}P_p=2^k[p=0],\quad \sum_p\operatorname{Tr}(P_p^\dagger Y)\,P_p=2^k\,Y,$$
+com $q=(x',z')$ e $\omega(p,q)=x\cdot z'+z\cdot x'$ (`sympForm`, §6.20). Lean: `pauli_mul`, `pauli_unitary_left/right`, `pauli_comm`, `trace_pauli`, `pauli_complete`.
+
+**Prova (resumo).** Entradas: $(P_p)_{ij}=[i=j+x]\chi_z(j)$. Produto: $\chi_z(j+x')=\chi_z(j)\chi_z(x')$ e $\chi_z\chi_{z'}=\chi_{z+z'}$. Comutação: compare $P_pP_q$ e $P_qP_p$ ($\chi_z(x')\chi_{z'}(x)^{-1}=(-1)^\omega$). Traço: $\sum_j\chi_z(j)=2^k[z=0]$. Completude: $\sum_p\overline{(P_p)_{ba}}(P_p)_{ij}=2^k[a=j][b=i]$ (ortogonalidade de caracteres, §6.22).
+
+**Leitura física.** É a álgebra de Pauli: dois Paulis comutam ou anticomutam conforme a forma simplética, e os $4^k$ Paulis formam uma base ortogonal de matrizes — o que permite "ler" um operador pelos seus coeficientes de Pauli.
+
+**O que NÃO está provado.** Nada sobre códigos, canais ou Petz: é só álgebra de Pauli em $k$ qubits.
+
 ## 7. Modelos numéricos e semiclássicos (Python)
 
 Tudo aqui é `MODEL` ou verificação numérica. **Sucesso numérico não é prova.**
@@ -1802,6 +1814,7 @@ e $\Lambda_b\le F_a$ (H20, §7.30) é, neste modelo, **Cauchy–Schwarz**. A igu
 | FP3–FP4 | base de Pauli: $\sum_pP_p^\dagger XP_p=2^k\operatorname{Tr}(X)\mathbb 1$ e $F_e=\frac1{4^k}\sum_p\Lambda_{pp}$ | `sum_chi`, `pauli_twirl`, `entFid_eq_sum_pauli` | `Quantum/PauliBasis.lean` | `THEOREM` (§6.22) |
 | FP5 | PTM = indicador de $S^\perp$ ⇒ $F_e=1/\lvert S\rvert$ (condicional em H17) | `entFid_eq_inv_card_of_ptm` | `Quantum/PauliBasis.lean` | `THEOREM` (condicional, §6.22) |
 | PI1–PI3 | Petz fixa $P$ se $K_aP=hK_a$ ($h,P$ unitários): $h$ comuta com $\tau$ e $S$; suporte | `IsPinvSqrt.commute`, `proj_mul_kraus_s`, `petz_recovers_of_intertwine`, `petz_recovers_of_unitary_intertwine` | `Recovery/PetzIntertwine.lean` | `THEOREM` (§6.23) |
+| PA1–PA6 | álgebra de Pauli: produto, unitariedade, comutação $(-1)^\omega$, traço, completude | `pauli_mul`, `pauli_unitary_left`, `pauli_comm`, `trace_pauli`, `pauli_complete` | `Quantum/PauliAlgebra.lean` | `THEOREM` (§6.24) |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
 | H43 | em $V_p$ ($k=1$, $\lvert E\rvert=2$): $\Lambda_b=F_a\cos\alpha_{ab}$ (Cauchy–Schwarz, $7\times10^{-16}$); folga $B-F_e=\frac14\sum_b(\min_{a\ne b}F_a-\Lambda_b)$, zero em uniforme/puro/$(\frac12,\frac12,0,0)$, média $0{,}026$ genérica (§7.48) | — | `experiments/petz_numerics/recovery.py` | dedução no papel + numérico (confirmada) |
 | H41/H42 | gradiente de $F^2$ em $\omega=\mathbb 1/e$: H41 ($\gamma\propto e^{-0{,}5}$) refutada ($+1{,}49$); H42 ($\kappa$ constante em $e$, $d=2$) refutada (17%); $\kappa\approx0{,}078$ ($d=1$) vs $0{,}013$ ($d=2$) (§7.46) | — | `experiments/petz_numerics/recovery.py` | refutadas (numérico) |
