@@ -591,3 +591,16 @@ def test_h23_fe_gap_peaks_at_d1():
     assert all(v[4] > -1e-9 for v in t.values())
     assert abs(t[0][0] - 0.25) < 1e-6 and t[0][2] < 1e-6      # d=0: só a identidade passa, B=F_e=1/4
     assert t[3][2] < 0.05 and t[1][2] == max(v[2] for v in t.values())
+
+
+def test_h24_optimal_recovery_between_petz_and_bound():
+    rng = np.random.default_rng(8080)
+    for _ in range(3):
+        V, r, e = rc.hp_code_isometry(1, 3, 1, rng, "haar")
+        pe = rc.entanglement_fidelity(V, r, e, rc.petz_kraus(V, r, e))
+        B = rc.fe_bound_three_paulis(V, r, e)
+        o = rc.optimal_recovery_fe(V, r, e, restarts=1, iters=400, seed=0)
+        o2 = rc.optimal_recovery_fe(V, r, e, restarts=1, iters=400, seed=1, petz_start=False)
+        assert pe - 1e-9 <= o <= B + 1e-9                         # Petz é factível; B limita toda recuperação
+        assert o - pe < 0.03 and B - o > 0.05                     # H24: Petz quase ótimo, B frouxa (d=1)
+        assert abs(o - o2) < 1e-4                                 # início aleatório chega ao mesmo valor

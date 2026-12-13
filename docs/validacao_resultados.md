@@ -18,6 +18,7 @@ Semente 2026, N=6. FAIL tipo T = bug; FAIL tipo H = hipótese refutada/N insufic
 | H | H21: F_e ≤ (1+Σ_b min_{a⊥b} F_a)/4 (k=1) | PASS | H21: máx(F_e−B)=1.3e-15; folga máx B−F_e: Clifford 5.3e-09, perturbado 0.014, Haar 0.032 |
 | H | H22: folga B−F_e(Petz) estabiliza em n_B (Haar, k=1) | PASS | H22: d=1: folga(3)=0.114, folga(5)=0.125; d=2: folga(3)=0.018, folga(5)=0.023 |
 | H | H23: folga B−F_e(Petz) tem pico em d=1 (Haar, k=1) | PASS | H23: folga por d: d=0: 0.0000, d=1: 0.1177, d=2: 0.0179, d=3: 0.0024 |
+| H | H24: Petz quase ótimo (ótimo−Petz<0,03), B frouxa (Haar, d=1) | PASS | H24: ótimo(LB)−Petz = 0.0006 (máx 0.0008); B−ótimo = 0.105 (6 códigos, d=1) |
 | H | ε_HS(Haar) ~ \|R\|^{-1/2} | PASS | inclinação log–log de ε_HS vs \|R\| = -0.455 (esperado ≈ −0,5) |
 | H | δ/ε² < 0,5 (termo linear de DR6) | PASS | max média δ/ε² = 0.279 (esperado < 0,5) |
 | H | H6: ε₁ (traço) ~ \|R\|^{-1/2} | PASS | inclinação de ε₁ (traço, cota inf.) vs \|R\|, \|E\|=4: -0.496 (critério [−0,65, −0,35]) |

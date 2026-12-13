@@ -344,6 +344,21 @@ def h_fe_gap_d(N: int) -> tuple[bool, str]:
     return ok, "H23: folga por d: " + ", ".join(f"d={d}: {g[d]:.4f}" for d in sorted(g))
 
 
+def h_optimal_recovery(N: int) -> tuple[bool, str]:
+    """H24 (Haar, k=1, n_B=3, d=1): F_e(ótimo, limite inferior por Reimpell–Werner) − F_e(Petz) < 0,03."""
+    rng = np.random.default_rng(8080)
+    dp, db, ok = [], [], True
+    for _ in range(6):
+        V, r, e = rc.hp_code_isometry(1, 3, 1, rng, "haar")
+        pe = rc.entanglement_fidelity(V, r, e, rc.petz_kraus(V, r, e))
+        B = rc.fe_bound_three_paulis(V, r, e)
+        o = rc.optimal_recovery_fe(V, r, e, restarts=2, iters=400, seed=1)
+        ok &= (pe - 1e-9 <= o <= B + 1e-9)
+        dp.append(o - pe); db.append(B - o)
+    ok &= max(dp) < 0.03
+    return ok, f"H24: ótimo(LB)−Petz = {np.mean(dp):.4f} (máx {max(dp):.4f}); B−ótimo = {np.mean(db):.3f} (6 códigos, d=1)"
+
+
 CHECKS = [
     ("T", "dual_recovery_approx (HS)", t_dual_hs),
     ("T", "dual_recovery_trace (traço)", t_dual_trace),
@@ -359,6 +374,7 @@ CHECKS = [
     ("H", "H21: F_e ≤ (1+Σ_b min_{a⊥b} F_a)/4 (k=1)", h_fe_bound),
     ("H", "H22: folga B−F_e(Petz) estabiliza em n_B (Haar, k=1)", h_fe_gap_nb),
     ("H", "H23: folga B−F_e(Petz) tem pico em d=1 (Haar, k=1)", h_fe_gap_d),
+    ("H", "H24: Petz quase ótimo (ótimo−Petz<0,03), B frouxa (Haar, d=1)", h_optimal_recovery),
     ("H", "ε_HS(Haar) ~ |R|^{-1/2}", h_scaling),
     ("H", "δ/ε² < 0,5 (termo linear de DR6)", h_delta),
     ("H", "H6: ε₁ (traço) ~ |R|^{-1/2}", h_trace_scaling),
