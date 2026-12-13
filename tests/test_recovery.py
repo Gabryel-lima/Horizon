@@ -346,3 +346,9 @@ def test_traceless_norm_far_below_trivial_bound():
 def test_haar_emission_below_worst_case():
     (hn, _), (hu, _), (wn, wu) = rc.haar_vs_worst_emission(3, 8, 4, restarts=3)
     assert hn < wn and hu < wu and wn < 3
+
+
+def test_traceless_sup_independent_of_output_dims():
+    a = rc.max_traceless_norm(2, 4, 2, 3, 1)[0]
+    b = rc.max_traceless_norm(2, 2, 4, 3, 1)[0]
+    assert abs(a - 1) < 1e-6 and abs(b - 1) < 1e-6
