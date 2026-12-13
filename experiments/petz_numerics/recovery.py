@@ -53,11 +53,13 @@ def complementary(V: np.ndarray, r: int, e: int, rho: np.ndarray) -> np.ndarray:
                      for a in range(e)])
 
 
-def hs_defect_norms(V: np.ndarray, r: int, e: int, omega: np.ndarray | None = None) -> tuple[float, float]:
+def hs_defect_norms(V: np.ndarray, r: int, e: int, omega: np.ndarray | None = None):
     """(ε_C, ε_KL): normas de operador (Hilbert–Schmidt → Hilbert–Schmidt) dos defeitos
 
     D_C(ρ) = 𝒩ᶜ(ρ) − Tr(ρ) ω   e   D_KL(Y) = V†(1⊗Y)V − Tr(Yω) 1.
     Espelho de `approxBlind_iff_approxKL` (ApproxBlind.lean): os dois são **iguais**.
+    Devolve (ε_C, ε_KL, MC, MK) com as matrizes dos superoperadores nas bases de unidades
+    matriciais (ortonormais em HS); AK1 (adjunção) ⇔ MK = MC† quando ω é hermitiana.
     Se `omega` é None usa ω = 𝒩ᶜ(1/l) (hermitiana).
     """
     l = V.shape[1]
@@ -74,7 +76,7 @@ def hs_defect_norms(V: np.ndarray, r: int, e: int, omega: np.ndarray | None = No
             Y = np.zeros((e, e), dtype=complex); Y[a, b] = 1
             D = V.conj().T @ np.kron(np.eye(r), Y) @ V - np.trace(Y @ omega) * np.eye(l)
             MK[:, a * e + b] = D.reshape(-1)
-    return float(np.linalg.norm(MC, 2)), float(np.linalg.norm(MK, 2))
+    return float(np.linalg.norm(MC, 2)), float(np.linalg.norm(MK, 2)), MC, MK
 
 
 def haar_isometry(l: int, r: int, e: int, rng: np.random.Generator) -> np.ndarray:

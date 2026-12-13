@@ -175,12 +175,17 @@ def test_lean_five_qubit_amplitudes_match_python():
 
 
 def test_hs_duality_of_blindness_and_knill_laflamme_defects():
-    """ApproxBlind ε ⇔ ApproxKL ε (Lean): as normas de operador HS→HS dos dois defeitos coincidem."""
+    """AK1: MK = MC† (adjunção, ω hermitiana) ⇒ AK2: normas de operador HS→HS iguais."""
     rng = np.random.default_rng(21)
     for (l, r, e) in [(2, 4, 3), (2, 8, 4), (3, 6, 3)]:
         V = rc.haar_isometry(l, r, e, rng)
-        ec, ek = rc.hs_defect_norms(V, r, e)
+        ec, ek, MC, MK = rc.hs_defect_norms(V, r, e)
+        assert np.linalg.norm(MK - MC.conj().T) < 1e-9          # a adjunção, diretamente
         assert abs(ec - ek) < 1e-9 and ec > 1e-3
+        # contraprova: com ω NÃO hermitiana a adjunção AK1 falha (hipótese ωᴴ=ω é usada)
+        W = rng.normal(size=(e, e)) + 1j * rng.normal(size=(e, e))
+        _, _, MC2, MK2 = rc.hs_defect_norms(V, r, e, omega=W)
+        assert np.linalg.norm(MK2 - MC2.conj().T) > 1e-3
     Vb, r, e = _blind_isometry(2, 2, 2, 3, rng)       # cego exato ⇒ defeitos nulos (ω = 𝒩ᶜ(1/l))
-    ec, ek = rc.hs_defect_norms(Vb, r, e)
+    ec, ek, _, _ = rc.hs_defect_norms(Vb, r, e)
     assert ec < 1e-9 and ek < 1e-9
