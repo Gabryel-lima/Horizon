@@ -18,3 +18,4 @@ public import Horizon.Quantum.Evaporation
 public import Horizon.Codes.EvaporacaoCincoQubits
 public import Horizon.Quantum.ApproxRecovery
 public import Horizon.Quantum.ApproxEvaporation
+public import Horizon.Quantum.TraceNorm
