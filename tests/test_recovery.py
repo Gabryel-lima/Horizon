@@ -857,3 +857,20 @@ def test_h17_lemma_L1_recoverable_on_R_iff_in_commutant():
                 n_in += ok
                 n_out += not ok
     assert n_in > 0 and n_out > 0
+
+
+def test_h46_random_starts_reach_but_never_exceed_bound():
+    """H46 (§7.51): inícios aleatórios puros chegam a 1/|S| (|S|>1) sem excedê-lo."""
+    import h44_h45 as hh
+    V, r, e, S = hh.clifford_case(1, 3, 1, 4603)
+    assert len(S) > 1
+    opt = rc.optimal_recovery_fe(V, r, e, restarts=3, iters=200, seed=4603, petz_start=False)
+    assert 1 / len(S) - 1e-6 <= opt <= 1 / len(S) + 1e-8
+
+
+def test_h47_petz_equals_twirl_as_channel_choi():
+    """H47 (§7.52): Choi(Petz∘N) = Choi(twirl sobre S intrínseco), k=1,2,3."""
+    import h44_h45 as hh
+    rows = hh.h47(per=1)
+    assert max(r[5] for r in rows) < 1e-8
+    assert all(r[3] == r[4] for r in rows)
