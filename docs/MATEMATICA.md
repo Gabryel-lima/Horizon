@@ -866,7 +866,9 @@ com a saída regrupada em $R\otimes E$ ($r+e=n_B+(n_B+k)$).
 
 **Leitura física.** É exatamente a construção de Hayden–Preskill da §7.50 (a menos da ordem dos qubits $(B,m)$ vs. $(m,B)$, que é uma permutação, e permutações são Clifford: §6.29), agora sem passar por "qualquer Clifford nos $N$ qubits".
 
-**O que NÃO está provado.** (a) A ordem $(B,m)$ em vez de $(m,B)$: um $W$ que age em $(m,B)$ equivale a $W\circ\mathrm{swap}$ (Clifford), não formalizado como lema. (b) Só $\sigma\propto\mathbb 1$. (c) $W$ qualquer Clifford: nenhuma hipótese sobre $d$, $|E|$ ou $S$ (o tamanho de $S$ depende de $W$).
+**Ordem dos qubits** (`isCl_relabel`, `relabel_unitary`). Para qualquer reetiquetamento $\tau\in S_N$ dos qubits ($\mathbb F_2^N\to\mathbb F_2^N$, `permLin`), $P_\tau WP_\tau^\dagger$ é Clifford unitário se $W$ é; logo $(m,B)$ contra $(B,m)$ (ou qualquer outra ordem) não muda a hipótese de `entFid_hp_physical`.
+
+**O que NÃO está provado.** (a) ~~A ordem $(B,m)$ contra $(m,B)$~~ resolvida por `isCl_relabel` (para reetiquetamentos dentro do mesmo número de qubits). (b) Só $\sigma\propto\mathbb 1$. (c) $W$ qualquer Clifford: nenhuma hipótese sobre $d$, $|E|$ ou $S$ (o tamanho de $S$ depende de $W$).
 
 ### 6.32 O mapa de Petz completado a canal TP tem $F_e=1/|S|$ — `Horizon/Codes/StabilizerPetzTP.lean`
 
