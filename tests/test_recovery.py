@@ -510,3 +510,27 @@ def test_ptm_of_petz_is_projection_on_commutant_and_fe_from_ptm():
         assert len(S) * len(perp) == 4**k                       # dualidade simplética (§6.20)
         fe = rc.entanglement_fidelity(V, r, e, rc.petz_kraus(V, r, e))
         assert abs(fe - np.trace(ptm).real / 4**k) < 1e-8       # F_e = (1/4^k) Σ Λ_aa
+
+
+def test_h18_refuted_env_fidelity_bound_all_pairs():
+    import scipy.linalg as sl
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments" / "hayden_preskill"))
+    from hayden_preskill import clifford_unitary
+    rng = np.random.default_rng(909)
+    n, nb = 4, 3
+    worst, nontriv = -1.0, 0
+    for i in range(24):
+        seed = int(rng.integers(1 << 30))
+        U0 = clifford_unitary(n, np.random.default_rng(seed), 100)
+        G = rng.normal(size=(16, 16)) + 1j * rng.normal(size=(16, 16))
+        G = (G + G.conj().T) / 2
+        th = 0.0 if i < 8 else float(rng.uniform(0.02, 0.4))
+        W = sl.expm(-1j * th * G / np.linalg.norm(G, 2))
+        V, r, e = rc.hp_code_from_unitary(W @ U0, 1, nb, 2)
+        for lam, f in rc.env_fidelity_bound_pairs(V, r, e):
+            worst = max(worst, lam - f)
+            nontriv += int(f < 1 - 1e-6)
+    # H18 (todos os pares) REFUTADA: Λ_bb > F_a por até ~2e-3 (semente fixa); a violação é pequena
+    # mas real (>1e-6), e nunca grande (<1e-2). Ver docs/MATEMATICA.md §7.29.
+    assert 1e-6 < worst < 1e-2
+    assert nontriv > 0

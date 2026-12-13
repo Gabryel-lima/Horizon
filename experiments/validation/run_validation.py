@@ -255,6 +255,27 @@ def h_trace_vs_hs(N: int) -> tuple[bool, str]:
     return (eps < 0.4 and e1 > 0.99), f"ε_HS={eps:.3f}, ε₁≥{e1:.3f} (HS engana)"
 
 
+def h_env_fidelity_bound(N: int) -> tuple[bool, str]:
+    """H18 (todos os pares, k=1) — esperada REFUTADA: passa se achar violação Λ_bb>F_a (>1e-6)."""
+    import scipy.linalg as sl
+    sys.path.insert(0, str(ROOT / "experiments" / "hayden_preskill"))
+    from hayden_preskill import clifford_unitary
+    rng = np.random.default_rng(909)
+    worst, tot = -1.0, 0
+    for i in range(24):
+        seed = int(rng.integers(1 << 30))
+        U0 = clifford_unitary(4, np.random.default_rng(seed), 100)
+        G = rng.normal(size=(16, 16)) + 1j * rng.normal(size=(16, 16))
+        G = (G + G.conj().T) / 2
+        th = 0.0 if i < 8 else float(rng.uniform(0.02, 0.4))
+        W = sl.expm(-1j * th * G / np.linalg.norm(G, 2))
+        V, r, e = rc.hp_code_from_unitary(W @ U0, 1, 3, 2)
+        for lam, f in rc.env_fidelity_bound_pairs(V, r, e):
+            worst = max(worst, lam - f)
+            tot += 1
+    return worst > 1e-6, f"H18 REFUTADA (todos os pares): máx(Λ_bb−F_a)={worst:.1e} em {tot} pares (>0 viola a cota)"
+
+
 CHECKS = [
     ("T", "dual_recovery_approx (HS)", t_dual_hs),
     ("T", "dual_recovery_trace (traço)", t_dual_trace),
@@ -265,6 +286,7 @@ CHECKS = [
     ("T", "H15: Petz k=2: 1−F_e = 1−1/|S|", t_petz_subgroup_k2),
     ("T", "H17: PTM(Petz∘N) = projeção no comutante de S", t_ptm_commutant),
     ("T", "tableau simplético = unitária (HP Clifford)", t_stabilizer_tableau),
+    ("H", "H18: Λ_bb ≤ F(σ₊,σ₋) (refutada em todos os pares)", h_env_fidelity_bound),
     ("H", "ε_HS(Haar) ~ |R|^{-1/2}", h_scaling),
     ("H", "δ/ε² < 0,5 (termo linear de DR6)", h_delta),
     ("H", "H6: ε₁ (traço) ~ |R|^{-1/2}", h_trace_scaling),

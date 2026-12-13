@@ -796,3 +796,35 @@ def petz_ptm(V: np.ndarray, r: int, e: int, k: int):
         for a, Pa in enumerate(Ps):
             ptm[a, b] = np.trace(Pa.conj().T @ out) / l
     return labs, ptm
+
+
+def _psd_sqrt(A: np.ndarray) -> np.ndarray:
+    w, v = np.linalg.eigh((A + A.conj().T) / 2)
+    return (v * np.sqrt(np.clip(w, 0.0, None))) @ v.conj().T
+
+
+def env_fidelity_bound_pairs(V: np.ndarray, r: int, e: int):
+    """H18 (k=1): para cada par (b, a) de Paulis lógicos que anticomutam devolve
+    (Λ_bb(Petz∘N), F_a), com F_a = F(σ_+, σ_-) = ‖√σ_+ √σ_-‖₁ e σ_± o estado do ambiente
+    quando a entrada é o autoestado ±1 de P_a. H18: Λ_bb ≤ F_a (coerência vs. fidelidade
+    dos estados do ambiente)."""
+    labs, ptm = petz_ptm(V, r, e, 1)
+    diag = np.real(np.diag(ptm))
+    Vt = V.reshape(r, e, 2)
+    paulis = [logical_pauli(*lab) for lab in labs]
+    F = {}
+    for a, Pa in enumerate(paulis):
+        if a == 0:
+            continue                                   # identidade
+        _, vec = np.linalg.eigh(Pa)
+        sig = []
+        for j in (0, 1):
+            psi = Vt @ vec[:, j]
+            sig.append(psi.T @ psi.conj())             # Tr_R
+        F[a] = float(np.linalg.svd(_psd_sqrt(sig[0]) @ _psd_sqrt(sig[1]), compute_uv=False).sum())
+    out = []
+    for b in range(1, len(paulis)):
+        for a in F:
+            if np.allclose(paulis[a] @ paulis[b], -paulis[b] @ paulis[a]):
+                out.append((float(diag[b]), F[a]))
+    return out
