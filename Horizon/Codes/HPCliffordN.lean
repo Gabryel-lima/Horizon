@@ -388,11 +388,12 @@ lemma chart_exists {r e N : ℕ} (h : r + e = N) : Nonempty (PChart r e N) := by
   subst h; exact ⟨appChart r e⟩
 
 /-- **H17 para HP–Clifford (forma final).** Qualquer Clifford unitário `W` em `n = n_B + (n_B+k)`
-qubits (a saída `(R_e, W(m,B))`, regrupada em `R ⊗ E`, `r + e = n`) dá `F_e = 1/|S|`. -/
-theorem entFid_hp_cliffordN {nB k r e : ℕ} (h : r + e = nB + (nB + k))
+qubits (a saída `(R_e, W(m,B))`, regrupada em `R ⊗ E` por **qualquer** carta `cO : PChart r e n`)
+dá `F_e = 1/|S|`. -/
+theorem entFid_hp_cliffordN {nB k r e : ℕ}
     (W : Matrix (Fin (nB + (nB + k)) → ZMod 2) (Fin (nB + (nB + k)) → ZMod 2) ℂ)
     (h1 : Wᴴ * W = 1) (h2 : W * Wᴴ = 1) (hW : IsCl W) :
-    ∃ cO : PChart r e (nB + (nB + k)),
+    ∀ cO : PChart r e (nB + (nB + k)),
       ∀ {S : Matrix (Fin r → ZMod 2) (Fin r → ZMod 2) ℂ},
         IsPinvSqrt (krausMap (kraus (W.submatrix cO.eqv (appChart nB (nB + k)).eqv * hpV0 nB k))
           ((1 : Matrix (Fin k → ZMod 2) (Fin k → ZMod 2) ℂ) * 1)) S →
@@ -403,17 +404,16 @@ theorem entFid_hp_cliffordN {nB k r e : ℕ} (h : r + e = nB + (nB + k))
             (isCl_unitary cO (appChart nB (nB + k)) W h1 h2).1
             (isCl_unitary cO (appChart nB (nB + k)) W h1 h2).2
             (isCl_hCl cO (appChart nB (nB + k)) W hW)).Ssub : ℝ) := by
-  obtain ⟨cO⟩ := chart_exists h
-  refine ⟨cO, fun hS => ?_⟩
+  intro cO S hS
   exact entFid_hp_clifford _ (isCl_unitary cO (appChart nB (nB + k)) W h1 h2).1
     (isCl_unitary cO (appChart nB (nB + k)) W h1 h2).2
     (isCl_hCl cO (appChart nB (nB + k)) W hW) hS
 
 /-- **H17 para circuitos HP de `{H, S, CNOT}`.** `V = (𝟙_{R_e} ⊗ W) V₀` (mais regrupamento
 `R ⊗ E`), `W` = circuito de `H`, `S`, `CNOT` em `n_B + (n_B+k)` qubits: `F_e = 1/|S|`. -/
-theorem entFid_hp_circuit {nB k r e : ℕ} (h : r + e = nB + (nB + k))
+theorem entFid_hp_circuit {nB k r e : ℕ}
     (l : List (Gate (nB + (nB + k)))) :
-    ∃ cO : PChart r e (nB + (nB + k)),
+    ∀ cO : PChart r e (nB + (nB + k)),
       ∀ {S : Matrix (Fin r → ZMod 2) (Fin r → ZMod 2) ℂ},
         IsPinvSqrt (krausMap (kraus ((circMat l).submatrix cO.eqv (appChart nB (nB + k)).eqv *
             hpV0 nB k)) ((1 : Matrix (Fin k → ZMod 2) (Fin k → ZMod 2) ℂ) * 1)) S →
@@ -428,7 +428,7 @@ theorem entFid_hp_circuit {nB k r e : ℕ} (h : r + e = nB + (nB + k))
             (isCl_unitary cO (appChart nB (nB + k)) _ (circMat_clifford l).1
               (circMat_clifford l).2.1).2
             (isCl_hCl cO (appChart nB (nB + k)) _ (circMat_clifford l).2.2)).Ssub : ℝ) :=
-  entFid_hp_cliffordN h (circMat l) (circMat_clifford l).1 (circMat_clifford l).2.1
+  entFid_hp_cliffordN (circMat l) (circMat_clifford l).1 (circMat_clifford l).2.1
     (circMat_clifford l).2.2
 
 #print axioms entFid_hp_circuit

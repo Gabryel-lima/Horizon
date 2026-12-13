@@ -75,12 +75,12 @@ lemma idKron_isCl (W : Matrix (Fin n → ZMod 2) (Fin n → ZMod 2) ℂ) (hW : I
   exact this
 
 /-- **H17 na forma física.** `V|m⟩ = (𝟙_{R_e} ⊗ W)(|Φ⟩_{R_e B} ⊗ |m⟩)`, `W` Clifford unitário em
-`(B, m)` (`n_B + k` qubits), saída regrupada em `R ⊗ E` (`r + e = n_B + (n_B + k)`):
+`(B, m)` (`n_B + k` qubits), saída regrupada em `R ⊗ E` por qualquer carta `cO : PChart r e (2 n_B + k)`:
 `F_e(ℛ_Petz ∘ 𝒩) = 1/|S|`. -/
-theorem entFid_hp_physical (h : r + e = nB + (nB + k))
+theorem entFid_hp_physical
     (W : Matrix (Fin (nB + k) → ZMod 2) (Fin (nB + k) → ZMod 2) ℂ)
     (h1 : Wᴴ * W = 1) (h2 : W * Wᴴ = 1) (hW : IsCl W) :
-    ∃ cO : PChart r e (nB + (nB + k)),
+    ∀ cO : PChart r e (nB + (nB + k)),
       ∀ {S : Matrix (Fin r → ZMod 2) (Fin r → ZMod 2) ℂ},
         IsPinvSqrt (krausMap (kraus ((idKron nB W).submatrix cO.eqv (appChart nB (nB + k)).eqv *
             hpV0 nB k)) ((1 : Matrix (Fin k → ZMod 2) (Fin k → ZMod 2) ℂ) * 1)) S →
@@ -95,7 +95,7 @@ theorem entFid_hp_physical (h : r + e = nB + (nB + k))
             (isCl_unitary cO (appChart nB (nB + k)) _ (idKron_unitary W h1 h2).1
               (idKron_unitary W h1 h2).2).2
             (isCl_hCl cO (appChart nB (nB + k)) _ (idKron_isCl W hW))).Ssub : ℝ) :=
-  entFid_hp_cliffordN h (idKron nB W) (idKron_unitary W h1 h2).1 (idKron_unitary W h1 h2).2
+  entFid_hp_cliffordN (idKron nB W) (idKron_unitary W h1 h2).1 (idKron_unitary W h1 h2).2
     (idKron_isCl W hW)
 
 #print axioms entFid_hp_physical
