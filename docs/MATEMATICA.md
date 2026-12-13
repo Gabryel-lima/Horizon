@@ -702,10 +702,24 @@ $$F_e=\frac{\sum_i\lvert\operatorname{Tr}M_i\rvert^2}{l^2}\qquad(\texttt{entFid}
 **Notas sobre os enunciados.** EF3/EF4 só usam $\sum P_i=\mathbb 1$ (e traços iguais): não exigem que os $P_i$ sejam projetores; EF5 cobre só reposição de estado **puro** (para $\sigma$ misto fixo o valor é o mesmo, $\operatorname{Tr}\sigma/l^2$, mas não está formalizado); em EF6, o desfasamento da §7.26 atua no fator de dimensão complementar, não em $l$ total (o valor final é o mesmo).
 
 **O que NÃO está provado (importante).**
-* **Que o canal efetivo $\mathcal R_{\rm Petz}\circ\mathcal N$ de um código estabilizador seja** desfasamento $\otimes$ apagamento (decomposição centro/simplética de $S$ e identificação do canal). EF1–EF6 só dizem quanto vale $F_e$ **se** o canal é esse; a ponte é a conjectura da §7.26.
+* **Que o canal efetivo $\mathcal R_{\rm Petz}\circ\mathcal N$ de um código estabilizador seja** desfasamento $\otimes$ apagamento (decomposição centro/simplética de $S$). **Nota posterior:** a derivação de $1-1/\lvert S\rvert$ passou a usar o PTM do canal (H17, §7.28) e a dualidade simplética (§6.20), sem essa decomposição; EF1–EF6 permanecem como a aritmética dos canais-modelo. EF1–EF6 só dizem quanto vale $F_e$ **se** o canal é esse; a ponte é a conjectura da §7.26.
 * **Que o Petz atinge esse $F_e$** (ou que é ótimo).
 * EF4 exige **traços iguais**; setores de postos diferentes dão $F_e>1/m$ (EF3 só dá a desigualdade).
 * $F_e$ de entrada maximamente emaranhada **não distingue** $S$ abeliano de não abeliano de mesmo tamanho (EF6 depende de $m\,l'^2$ apenas).
+
+### 6.20 Dualidade simplética sobre $\mathbb F_2$: $\lvert S\rvert\cdot\lvert S^\perp\rvert=4^k$ — `Horizon/Codes/SymplecticDuality.lean`
+
+`THEOREM`. **Objetos.** Paulis em $k$ qubits, módulo fase, são vetores $(x,z)\in\mathbb F_2^k\times\mathbb F_2^k$ (`PauliVec k`); a **forma simplética** $\langle a,b\rangle=x_a\!\cdot\! z_b+z_a\!\cdot\! x_b$ (`sympForm k`, uma `BilinForm (ZMod 2)`) é $0$ exatamente quando os Paulis comutam. Para um subgrupo (subespaço) $S$, $S^\perp$ = comutante de $S$ no grupo de Pauli (`LinearMap.BilinForm.orthogonal`).
+
+| # | Enunciado | Prova |
+|---|---|---|
+| SD1 | `sympForm_nondegenerate`: $\langle a,\cdot\rangle\equiv0\Rightarrow a=0$ | testar com os vetores canônicos $(0,e_i)$ e $(e_i,0)$; a forma é simétrica |
+| SD2 | `card_mul_card_orthogonal`: $\lvert S\rvert\cdot\lvert S^\perp\rvert=4^k$ | `finrank_orthogonal` (Mathlib, forma não degenerada): $\dim S^\perp=2k-\dim S$; $\lvert V\rvert=2^{\dim V}$ (`Module.natCard_eq_pow_finrank`) |
+| SD3 | `card_orthogonal_div`: $\lvert S^\perp\rvert/4^k=1/\lvert S\rvert$ em $\mathbb R$ | SD2 |
+
+`#print axioms`: `propext`, `Classical.choice`, `Quot.sound`.
+
+**O que NÃO é.** Só a identidade de contagem: não diz nada sobre canais. A ponte para $F_e=1/\lvert S\rvert$ usa ainda (i) H17 (PTM de $\mathrm{Petz}\circ\mathcal N$, §7.28, numérica), (ii) a identidade $F_e=\frac1{4^k}\sum\Lambda_{aa}$ e (iii) a identificação "subgrupo de Paulis = subespaço, comutante = `orthogonal`"; **nenhuma das três está em Lean**.
 
 ---
 
@@ -1203,7 +1217,7 @@ Semente $4242+d$, média ± desvio-padrão amostral ($\mathrm{ddof}=1$). Razões
 
 **7.25.3 Haar contra Clifford.** Em $d=2$ e $n_B$ grande: Haar $1-F_e\approx0{,}048$; Clifford médio $\approx0{,}086$–$0{,}090$ (tabela). Em $d=1$: Haar $\approx0{,}234$, Clifford $\approx0{,}32$. A **média** do erro de decodificação é menor em Haar (fator $\approx1{,}4$–$1{,}9$ aqui), mas a **distribuição** é diferente: Haar sempre erra um pouco, Clifford ou erra $\tfrac12$ ou $\tfrac34$, ou decodifica perfeitamente ($83\%$ em $d=2$). A ordem entre "melhor" e "pior" depende de a figura de mérito ser a média ou o pior caso (resposta aberta ao fim do §7.22).
 
-**Limitações.** $k=1$; $n\le 7$ qubits ($n_B\le5$ só em rodada exploratória); a fórmula $1-2^{-m}$ não foi derivada rigorosamente nem verificada para $k\ge2$ (onde o subgrupo vazando pode ser não abeliano e a fórmula geral é outra); Petz não é necessariamente o decodificador ótimo fora do caso exato; sem Lean.
+**Limitações.** $k=1$; $n\le 7$ qubits ($n_B\le5$ só em rodada exploratória); a fórmula $1-2^{-m}$ foi generalizada e derivada condicionalmente na §7.26–§7.28 (verificada para $k=2$); para Clifford, a §7.28 dá uma cota de otimalidade em papel; sem Lean (exceto a aritmética, §6.19–§6.20).
 
 ### 7.26 Decodificação em Hayden–Preskill com $k=2$: $1-F_e=1-1/\lvert S\rvert$ (`leak_group_size`, hipóteses H15–H16)
 
@@ -1213,7 +1227,7 @@ Semente $4242+d$, média ± desvio-padrão amostral ($\mathrm{ddof}=1$). Razões
 
 **Resultado.** $200/200$ circuitos Clifford com $k=2$ ($n=5,6$; $d=1,\dots,4$; profundidade 150) satisfazem $\lvert(1-F_e)-(1-1/\lvert S\rvert)\rvert<10^{-8}$, com $\lvert S\rvert=1,2,4,8,16$ ocorrendo $91,50,47,11,1$ vezes (inclusive $\lvert S\rvert=16=l^2$, vazamento total: $1-F_e=\tfrac{15}{16}$, e subgrupos **não abelianos**).
 
-**Esboço de derivação (não rigoroso).** Um subgrupo $S$ de Paulis em $k$ qubits (módulo fase) decompõe-se em centro $Z(S)$ (abeliano, $\lvert Z(S)\rvert=2^c$) e parte simplética ($j$ qubits lógicos inteiros em $S$, $\lvert\text{simpl.}\rvert=4^j$), $\lvert S\rvert=2^c4^j$. $E$ mede completamente os geradores do centro (desfasamento, cada um custa fator $\tfrac12$ na fidelidade: projetores conjuntos $2^c$ de posto $l/2^c$, $F_e=2^c(l/2^c)^2/l^2=2^{-c}$) e possui os $j$ qubits lógicos da parte simplética (substituídos por estado fixo, fator $1/l_j^2=4^{-j}$). Petz recupera exatamente o complemento e a fidelidade é o produto $2^{-c}4^{-j}=1/\lvert S\rvert$. **Não demonstrado:** (i) a decomposição centro/simplética como estrutura do canal efetivo; (ii) que o Petz atinge o valor da fatoração (a checagem $200/200$ sustenta, não prova).
+**Esboço de derivação (não rigoroso; superado pela §7.28, que usa o PTM e a dualidade simplética).** Um subgrupo $S$ de Paulis em $k$ qubits (módulo fase) decompõe-se em centro $Z(S)$ (abeliano, $\lvert Z(S)\rvert=2^c$) e parte simplética ($j$ qubits lógicos inteiros em $S$, $\lvert\text{simpl.}\rvert=4^j$), $\lvert S\rvert=2^c4^j$. $E$ mede completamente os geradores do centro (desfasamento, cada um custa fator $\tfrac12$ na fidelidade: projetores conjuntos $2^c$ de posto $l/2^c$, $F_e=2^c(l/2^c)^2/l^2=2^{-c}$) e possui os $j$ qubits lógicos da parte simplética (substituídos por estado fixo, fator $1/l_j^2=4^{-j}$). Petz recupera exatamente o complemento e a fidelidade é o produto $2^{-c}4^{-j}=1/\lvert S\rvert$. **Não demonstrado:** (i) a decomposição centro/simplética como estrutura do canal efetivo; (ii) que o Petz atinge o valor da fatoração (a checagem $200/200$ sustenta, não prova).
 
 **Distribuição de $\lvert S\rvert$ ($k=2$, $n_B=12$, $S=4000$ circuitos Clifford de $30\,n\ln n$ portas).** $\lvert S\rvert$: probabilidade (erro-padrão $\le0{,}008$); último: $\mathbb E[1-1/\lvert S\rvert]$:
 
@@ -1230,7 +1244,7 @@ Semente $4242+d$, média ± desvio-padrão amostral ($\mathrm{ddof}=1$). Razões
 
 **Haar contra Clifford ($k=2$, $d=2$, $n_B$ grande).** Haar $1-F_e\approx0{,}27$; Clifford médio $0{,}376$; $d=3$: $0{,}060$ contra $0{,}107$. De novo a média é menor em Haar, mas Clifford tem massa em $\{0,\tfrac12,\tfrac34,\tfrac78,\tfrac{15}{16}\}$.
 
-**Limitações.** $k\le2$; $\lvert S\rvert$ calculado por álgebra em $\mathbb F_2$ só vale para $U$ Clifford exato; a fórmula é conjectura (sem derivação rigorosa; só a aritmética dos canais-modelo está em Lean, §6.19); Haar só até $n=6$; razões de $\varepsilon_{\rm HS}$ em $d=3$ encostam no limite do critério.
+**Limitações.** $k\le2$; $\lvert S\rvert$ calculado por álgebra em $\mathbb F_2$ só vale para $U$ Clifford exato; a fórmula é conjectura (derivação condicional em §7.28; em Lean só a aritmética dos canais-modelo, §6.19, e a dualidade simplética, §6.20); Haar só até $n=6$; razões de $\varepsilon_{\rm HS}$ em $d=3$ encostam no limite do critério.
 
 ### 7.27 Síntese: o que a linha Hayden–Preskill (§7.22–7.26) estabelece e o que não
 
@@ -1239,7 +1253,8 @@ Leia esta seção antes das §7.22–§7.26: ela diz **de que tipo** é cada afi
 | # | Afirmação | Tipo | Onde |
 |---|---|---|---|
 | 1 | Em $U$ Clifford, $E$ aprende algo $\iff$ algum Pauli lógico $P\otimes\mathbb 1_B$ tem imagem só em $Z$; logo $\varepsilon_1\in\{0,1\}$ | dedução no papel (sem Lean) + confirmada em 120/120 circuitos | §7.24.1 |
-| 2 | $1-F_e(\mathcal R_{\rm Petz}\circ\mathcal N)=1-1/\lvert S\rvert$, $S$ = subgrupo lógico que vaza | **conjectura** numérica ($k\le2$, 200/200 + 180/180); esboço de derivação; aritmética dos dois canais-modelo em §6.19 | §7.25–7.26, §6.19 |
+| 2 | $1-F_e(\mathcal R_{\rm Petz}\circ\mathcal N)=1-1/\lvert S\rvert$, $S$ = subgrupo lógico que vaza | **conjectura** numérica ($k\le2$, 200/200 + 180/180); reduz-se a H17 (PTM = projeção em $S^\perp$, 84/84) + identidade do PTM + dualidade simplética (**Lean**, §6.20) | §7.25–7.26, §7.28, §6.20 |
+| 2b | $F_e(\mathcal R\circ\mathcal N)\le1/\lvert S\rvert$ para **toda** recuperação $\mathcal R$ (logo Petz é ótimo, dado 2) | dedução no papel (o ambiente mede $s\in S$ perfeitamente) | §7.28 |
 | 3 | $P(\text{vazar})$ para $U$ uniforme, $k=1$: contagem exata por enumeração em $\mathbb F_2$; para circuito profundo vale a mesma | exato (enumeração, $n\le6$) + numérico | §7.24 |
 | 4 | Erro de Hayden–Preskill em estabilizadores $\approx4^{-d}\times$ constante, **independente de $n_B$**; cota da união $(4^k-1)4^{-d}$ justa a 5–20% | numérico ($k\le3$) | §7.24 |
 | 5 | Em Haar, $\varepsilon_{\rm HS}\propto2^{-n_B/2}$ mas $1-F_e$ **não** cai com $n_B$ (depende só de $d$) | numérico ($k\le2$, $n\le6$); explicação via $\lvert R\rvert/(\lvert E\rvert\lvert L\rvert)=2^{2d-2k}$ não derivada | §7.25–7.26 |
@@ -1249,7 +1264,29 @@ Leia esta seção antes das §7.22–§7.26: ela diz **de que tipo** é cada afi
 
 **Lição transversal (a mais robusta).** Cegueira em Hilbert–Schmidt pequena **não** diz que a decodificação é boa: em Haar $\varepsilon_{\rm HS}\to0$ com $n_B$ enquanto o erro de Petz fica constante; o que controla a recuperação é $\lvert R\rvert/(\lvert E\rvert\lvert L\rvert)$, isto é, $d$ (e não o tamanho do buraco negro). Isto é o análogo numérico do resultado §7.16 (cegueira HS $\not\Rightarrow$ cegueira em traço) e do fator $\sqrt d$ HS→traço (§6.16).
 
-**O que continua em aberto aqui.** (i) Provar 2 (decomposição centro/simplética do canal efetivo e otimalidade do Petz); (ii) $k\ge3$ e $n_B>5$ em Haar; (iii) scrambling com portas **locais**; (iv) distinguir $S$ abeliano de não abeliano de mesmo tamanho (a fórmula só vê $\lvert S\rvert$); (v) qualquer ligação quantitativa com um buraco negro real.
+**O que continua em aberto aqui.** (i) Provar que $\Lambda_{\rm Petz}=\mathrm{id}$ em $S^\perp$ (H17, a parte genuinamente numérica) e formalizar a identidade $F_e=\frac1{4^k}\sum\Lambda_{aa}$ e a cota 2b; (ii) $k\ge3$ e $n_B>5$ em Haar; (iii) scrambling com portas **locais**; (iv) $F_e$ só vê $\lvert S\rvert$; o PTM distingue $S$ (§7.28), e a classe abeliano/não abeliano é $S\subseteq S^\perp$; (v) qualquer ligação quantitativa com um buraco negro real.
+
+### 7.28 PTM de $\mathrm{Petz}\circ\mathcal N$ em Clifford: projeção sobre o comutante de $S$? (`petz_ptm`, H17, numérica) e cota de otimalidade
+
+`MODEL`. **Matriz de transferência de Pauli** (PTM) de $\Lambda=\mathcal R_{\rm Petz}\circ\mathcal N$: $\Lambda_{ab}=\operatorname{Tr}(P_a^\dagger\Lambda(P_b))/l$ na base de Paulis lógicos $P_a$ ($a\in\mathbb F_2^{2k}$).
+
+> **H17 (formulada antes de rodar).** Para $U$ Clifford, $\ \Lambda_{ab}=\delta_{ab}\,\mathbf 1[P_a\in S^\perp]$: o canal **preserva** cada Pauli lógico que comuta com todos os de $S$ (o subgrupo que vaza para $Z$, §7.24.1) e **anula** os demais. Isto é a projeção ("esperança condicional") sobre a álgebra comutante de $S$.
+
+**Resultado.** $84/84$ circuitos ($k=1,2$; $n_B=3$; $d=1,\dots,k+n_B-1$; 12 por $(k,d)$; profundidade 150), com erro máximo $\max_{ab}\lvert\Lambda_{ab}-\text{previsto}\rvert=1{,}2\times10^{-14}$. **Não refutada.** A primeira versão do teste falhou por **erro meu**: usei $\operatorname{Tr}(P_aP_b)$ com $XZ$ anti-hermitiano (dando $-1$); o correto é $\operatorname{Tr}(P_a^\dagger\,\cdot)$.
+
+**Consequência (derivação condicional de H15).** A fidelidade de emaranhamento de qualquer canal é $F_e=\dfrac1{4^k}\sum_a\Lambda_{aa}$ (média dos autovalores de Pauli; identidade padrão, **não formalizada**). Com H17,
+$$F_e=\frac{\lvert S^\perp\rvert}{4^k}=\frac1{\lvert S\rvert}\quad\text{(SD3, §6.20)}.$$
+Isto **substitui** o esboço centro/simplética da §7.26: não é preciso decompor $S$; basta a dualidade simplética (Lean, §6.20). A conjectura H15 **reduz-se a** H17 (numérica) + a identidade do PTM (padrão, não formalizada) + SD3 (Lean); H15 continua sendo conjectura.
+
+**Por que H17 é plausível (argumento, não prova).** Teoria de correção de álgebras de operadores (Bény–Kempf–Kribs): uma álgebra $\mathcal A$ de observáveis lógicos é recuperável da saída de $\mathcal N$ se e somente se comuta com a imagem lógica das observáveis do ambiente, $V^\dagger(\mathbb 1\otimes O)V$; no caso estabilizador essa imagem é $\operatorname{span}(S)$, e a maior álgebra recuperável é seu comutante, gerado por $S^\perp$. Os Paulis de $S^\perp$ são recuperados e os demais, que não comutam com algum $s\in S$ lido pelo ambiente, são destruídos. **Não provado:** que o mapa de Petz com $\sigma=\mathbb 1/l$ realiza exatamente essa projeção (os dados dizem que sim).
+
+**Metade de H17 vale para QUALQUER recuperação (dedução no papel).** Seja $s\in S$ e $O$ um Pauli em $Z$ com $V^\dagger(\mathbb 1\otimes O)V=s$ (§7.24.1). Como $V$ é isometria e $O$, $s$ são unitários, $\lVert(\mathbb 1\otimes O)V\psi-Vs\psi\rVert^2=2-2\operatorname{Re}\langle\psi\rvert s^\dagger V^\dagger(\mathbb 1\otimes O)V\lvert\psi\rangle=0$, ou seja, $(\mathbb 1\otimes O)V=Vs$: o ambiente **mede $s$ perfeitamente**. Logo $\mathcal N=\mathcal N\circ\Delta_s$ com $\Delta_s(X)=\tfrac12(X+sXs^\dagger)$, e para $P$ que **anticomuta** com algum $s\in S$, $\Delta_s(P)=0$ e, para **toda** recuperação $\mathcal R$, $\Lambda_{PP}=0$ onde $\Lambda=\mathcal R\circ\mathcal N$. Como $\Lambda_{aa}\le1$ ($\lvert\operatorname{Tr}(P^\dagger\Lambda(P))\rvert\le\lVert P\rVert_\infty\lVert\Lambda(P)\rVert_1\le\lVert P\rVert_\infty\lVert P\rVert_1=l$ para canal CPTP), obtém-se a **cota de otimalidade**
+$$F_e(\mathcal R\circ\mathcal N)=\frac{1}{4^k}\sum_a\Lambda_{aa}\ \le\ \frac{\lvert S^\perp\rvert}{4^k}=\frac1{\lvert S\rvert}\qquad\text{para toda recuperação }\mathcal R .$$
+(**dedução no papel**, usa $F_e=\frac1{4^k}\sum\Lambda_{aa}$ e SD2; não está em Lean.) Combinada com H15 ($F_e(\text{Petz})=1/\lvert S\rvert$ numericamente): **Petz atinge o ótimo** nesses códigos — a parte genuinamente numérica de H17 é só "$\Lambda=\mathrm{id}$ em $S^\perp$". Equivalentemente, H17 diz $\mathrm{Petz}\circ\mathcal N=\frac1{\lvert S\rvert}\sum_{s\in S}s(\cdot)s^\dagger$, o *twirl* sobre $S$ (canal de unitárias misturadas, CPTP).
+
+**Resposta à pergunta aberta da §7.26 (abeliano vs. não abeliano).** $F_e$ só vê $\lvert S\rvert$. O PTM carrega mais, mas **distingue qualquer** $S$ de outro (pois $S^{\perp\perp}=S$), inclusive dois abelianos como $\{I,X_1,X_2,X_1X_2\}$ e $\{I,Z_1,Z_2,Z_1Z_2\}$: não separa a classe "abeliano" por si só. O invariante certo é **$S$ abeliano $\iff S\subseteq S^\perp\iff\Lambda$ fixa todo elemento de $S$**; em geral, o centro $Z(S)=S\cap S^\perp$ e $\lvert S\rvert=2^c\,4^j$ com $(c,j)$ determinados por $\dim Z(S)$ e $\lvert S\rvert$. Exemplos ($k=2$): $S=\{I,X_1,Z_1,Y_1\}$ (não abeliano, $c=0,j=1$) tem $S^\perp=\{I,X_2,Y_2,Z_2\}$ (todos os de 4 elementos do qubit 2); $S=\{I,X_1,X_2,X_1X_2\}$ (abeliano, $c=2,j=0$) tem $S^\perp=S$. Em ambos $\lvert S\rvert\cdot\lvert S^\perp\rvert=16=4^k$ (SD2), mas o primeiro **apaga** o qubit 1 e o segundo **desfasa** os dois em $X$.
+
+**Limitações.** $k\le2$, $n\le5$ ($n_B=3$); só circuitos Clifford de profundidade 150 (não uniformes); $F_e=\frac1{4^k}\sum\Lambda_{aa}$ não está em Lean; H17 é numérica.
 
 ---
 
@@ -1291,8 +1328,9 @@ Petz P4 (Lean)             ──►  petz_kraus: F_e = 1 em código cego (testa
 | DT1–DT2 | recuperação aproximada em **norma de traço** pelo dual reescalado, com fator $\sqrt{\lvert L\rvert}$; caso exato | `dual_recovery_trace`, `dual_recovery_trace_exact` | `Quantum/ApproxRecoveryTrace.lean` | `THEOREM` |
 | CP1–CP2 | completamento CPTP do dual escalado (Kraus explícita) e recuperação aproximada **por canal** em norma de traço, condicional em $\mathbb 1-cQ\succeq0$ | `exists_cptp_completion`, `approx_recovery_cptp_trace` | `Quantum/ApproxRecoveryCPTP.lean` | `THEOREM` (condicional) |
 | EF1–EF6 | fidelidade de emaranhamento: produto tensorial, $F_e\le1$, desfasamento em $m$ setores ($\ge1/m$, $=1/m$ com postos iguais), apagamento $1/l^2$, desfasamento $\otimes$ apagamento $=1/(m\,l'^2)$ | `entFid_kron`, `entFid_le_one`, `one_div_card_le_entFid`, `entFid_dephase`, `entFid_erase`, `entFid_dephase_kron_erase` | `Quantum/EntanglementFidelity.lean` | `THEOREM` (aritmética dos canais-modelo; a ponte para Petz em estabilizadores é **conjectura**, §7.26) |
+| SD1–SD3 | dualidade simplética sobre $\mathbb F_2$: forma não degenerada, $\lvert S\rvert\cdot\lvert S^\perp\rvert=4^k$, $\lvert S^\perp\rvert/4^k=1/\lvert S\rvert$ | `sympForm_nondegenerate`, `card_mul_card_orthogonal`, `card_orthogonal_div` | `Codes/SymplecticDuality.lean` | `THEOREM` (só a contagem; a ponte para Petz é H17, numérica, §7.28) |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
-| N1–N9 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits, escala $\varepsilon_{\rm HS}\sim|R|^{-1/2}$ (Haar, §7.7), dependência em $|E|,|L|$ (§7.8), Petz vs. dual (§7.9), $\delta/\varepsilon^2$ vs. $|L|$ (§7.10), $\varepsilon'/\varepsilon$ num passo de emissão (§7.11), norma do canal de emissão em traço nulo (§7.12), Haar vs. pior caso (§7.13), saturação de $\sqrt{\lvert R'\rvert}$ (§7.14), código explícito saturante (§7.15), cegueira em norma de traço (§7.16), conferência da cota em traço do dual (§7.17), completamento CPTP e teste de $\mathcal N(\mathbb 1)\le\tau\mathbb 1$ (§7.18), escala de $\varepsilon_1$ em Haar com $\lvert E\rvert$ crescente (§7.19), $\delta/\varepsilon^2$ com $\lvert E\rvert,\lvert L\rvert$ maiores (§7.20), norma em traço nulo para $\lvert E\rvert=7,8,9$ (§7.21), Hayden–Preskill como código, Haar contra Clifford em traço (§7.22), profundidade do circuito Clifford (§7.23), HP com estabilizadores: contagem exata, independência de $n_B$, scrambling (§7.24), decodificação explícita de Petz em HP (§7.25), HP com $k=2$: $1-F_e=1-1/\lvert S\rvert$ (§7.26), síntese da linha Hayden–Preskill (§7.27) | — | `experiments/…` | `MODEL` / numérico |
+| N1–N9 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits, escala $\varepsilon_{\rm HS}\sim|R|^{-1/2}$ (Haar, §7.7), dependência em $|E|,|L|$ (§7.8), Petz vs. dual (§7.9), $\delta/\varepsilon^2$ vs. $|L|$ (§7.10), $\varepsilon'/\varepsilon$ num passo de emissão (§7.11), norma do canal de emissão em traço nulo (§7.12), Haar vs. pior caso (§7.13), saturação de $\sqrt{\lvert R'\rvert}$ (§7.14), código explícito saturante (§7.15), cegueira em norma de traço (§7.16), conferência da cota em traço do dual (§7.17), completamento CPTP e teste de $\mathcal N(\mathbb 1)\le\tau\mathbb 1$ (§7.18), escala de $\varepsilon_1$ em Haar com $\lvert E\rvert$ crescente (§7.19), $\delta/\varepsilon^2$ com $\lvert E\rvert,\lvert L\rvert$ maiores (§7.20), norma em traço nulo para $\lvert E\rvert=7,8,9$ (§7.21), Hayden–Preskill como código, Haar contra Clifford em traço (§7.22), profundidade do circuito Clifford (§7.23), HP com estabilizadores: contagem exata, independência de $n_B$, scrambling (§7.24), decodificação explícita de Petz em HP (§7.25), HP com $k=2$: $1-F_e=1-1/\lvert S\rvert$ (§7.26), síntese da linha Hayden–Preskill (§7.27), PTM de Petz∘N = projeção no comutante (§7.28) | — | `experiments/…` | `MODEL` / numérico |
 
 **Como verificar tudo.**
 

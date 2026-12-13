@@ -226,3 +226,30 @@ def leak_size_probs(n_b: int, k: int, d: int, T: int, S: int, seed: int) -> dict
         p = float(np.mean(sizes == sz))
         out[int(sz)] = (p, float(np.sqrt(p * (1 - p) / S)))
     return out
+
+
+def leaked_logical_paulis(x: np.ndarray, z: np.ndarray, d: int, k: int) -> list[tuple[tuple[int, ...], tuple[int, ...]]]:
+    """Lista dos Paulis lógicos (módulo fase) cuja imagem tem suporte só em Z, como pares de vetores
+    F₂ (xs, zs) de comprimento k: os geradores 0..k−1 são X_j, k..2k−1 são Z_j; um produto de geradores
+    (máscara m) vira (xs_j = m_j, zs_j = m_{k+j}). Inclui a identidade (0,0)."""
+    m = x.shape[0]
+    out = [((0,) * k, (0,) * k)]
+    for mask in range(1, 2**m):
+        idx = [i for i in range(m) if (mask >> i) & 1]
+        xs = np.logical_xor.reduce(x[idx], axis=0)
+        zs = np.logical_xor.reduce(z[idx], axis=0)
+        if not (xs[:d].any() or zs[:d].any()):
+            out.append((tuple((mask >> j) & 1 for j in range(k)), tuple((mask >> (k + j)) & 1 for j in range(k))))
+    return out
+
+
+def symplectic(a: tuple, b: tuple) -> int:
+    """⟨a, b⟩ = x_a·z_b + z_a·x_b (mod 2) para a = (xs, zs), b = (xs, zs)."""
+    return (sum(p * q for p, q in zip(a[0], b[1])) + sum(p * q for p, q in zip(a[1], b[0]))) % 2
+
+
+def commutant_paulis(S: list, k: int) -> list:
+    """S^⊥ = {P : ⟨P, s⟩ = 0 ∀ s ∈ S} (enumeração em F₂^{2k})."""
+    import itertools
+    allv = [((tuple(v[:k])), tuple(v[k:])) for v in itertools.product((0, 1), repeat=2 * k)]
+    return [p for p in allv if all(symplectic(p, s) == 0 for s in S)]

@@ -11,6 +11,7 @@ Semente 2026, N=6. FAIL tipo T = bug; FAIL tipo H = hipótese refutada/N insufic
 | T | traceNorm ≤ √n·‖·‖_F (TN4) | PASS | max(‖A‖₁/(√n‖A‖_F))=0.949 |
 | T | Petz em Clifford: 1−F_e = 1−2^(−m) | PASS | 1−F_e(Petz) = 1−2^(−m) em Clifford: 45/45 |
 | T | H15: Petz k=2: 1−F_e = 1−1/|S| | PASS | H15: 1−F_e = 1−1/|S| (k=2): 30/30 |
+| T | H17: PTM(Petz∘N) = projeção no comutante de S | PASS | H17: PTM(Petz∘N) = projeção em S⊥: 28/28, erro máx 1.2e-14 |
 | T | tableau simplético = unitária (HP Clifford) | PASS | tableau F₂ = unitária (ε₁∈{0,1}): 20/20 circuitos |
 | H | ε_HS(Haar) ~ \|R\|^{-1/2} | PASS | inclinação log–log de ε_HS vs \|R\| = -0.455 (esperado ≈ −0,5) |
 | H | δ/ε² < 0,5 (termo linear de DR6) | PASS | max média δ/ε² = 0.279 (esperado < 0,5) |
