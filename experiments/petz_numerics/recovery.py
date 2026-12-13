@@ -1097,3 +1097,24 @@ def grad_f2_uniform_norm(V: np.ndarray, r: int, e: int) -> tuple[float, float]:
     h = 1e-5 / e
     g = np.array([(F2(w0 + h * B) - F2(w0 - h * B)) / (2 * h) for B in basis])
     return float(np.linalg.norm(g)), float(F2(w0))
+
+
+def pauli_family_cauchy_schwarz(p) -> tuple[float, float, float]:
+    """H43: família V_p (u_j=√p_j; índices I,X,Y,Z=0..3).
+
+    Λ_b = 2⟨v,w⟩ e F_a = 2|v||w| com (v,w) as duas metades de u complementares a a, logo Λ_b = F_a·cosα (Cauchy–Schwarz).
+    Devolve (máx|Λ_b − F_a cosα| nos 6 pares b≠a, B − F_e(Petz) = ¼Σ_b(min_{a≠b}F_a − Λ_b), mín_b(min_{a≠b}F_a − Λ_b))."""
+    u = np.sqrt(np.asarray(p, float)); u0, u1, u2, u3 = u
+    lam = {"X": 2 * (u0 * u1 + u2 * u3), "Y": 2 * (u0 * u2 + u1 * u3), "Z": 2 * (u0 * u3 + u1 * u2)}
+    s = {"X": u0**2 + u1**2 - u2**2 - u3**2, "Y": u0**2 - u1**2 + u2**2 - u3**2, "Z": u0**2 - u1**2 - u2**2 + u3**2}
+    f = {a: float(np.sqrt(max(1 - s[a] ** 2, 0.0))) for a in s}
+    pairs = {("X", "Z"): ((u0, u3), (u1, u2)), ("Y", "Z"): ((u0, u3), (u2, u1)),
+             ("Z", "X"): ((u0, u1), (u3, u2)), ("Y", "X"): ((u0, u1), (u2, u3)),
+             ("X", "Y"): ((u0, u2), (u1, u3)), ("Z", "Y"): ((u0, u2), (u3, u1))}
+    err = 0.0
+    for (b, a), (v, w) in pairs.items():
+        den = np.hypot(*v) * np.hypot(*w)
+        cos = np.dot(v, w) / den if den > 0 else 0.0
+        err = max(err, abs(lam[b] - f[a] * cos) if den > 0 else 0.0)
+    slack = [min(f[a] for a in "XYZ" if a != b) - lam[b] for b in "XYZ"]
+    return err, 0.25 * sum(slack), min(slack)

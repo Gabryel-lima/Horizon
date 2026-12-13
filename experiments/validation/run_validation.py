@@ -395,6 +395,17 @@ def h_pauli_family(N: int) -> tuple[bool, str]:
     return w1 < 1e-10 and w2 < 1e-8 and pmin > -1e-10, f"H31: máx|ótimo−Petz|={w1:.1e} (22 p); H32: máx|F_e(Haar)−F_e(V_p)|={w2:.1e}, min p={pmin:.2f}"
 
 
+def h_pauli_cauchy_schwarz(N: int) -> tuple[bool, str]:
+    """H43: em V_p, Λ_b = F_a·cosα (Cauchy–Schwarz); B−F_e = ¼Σ(min F − Λ_b) ≥ 0, zero nos casos especiais."""
+    rng = np.random.default_rng(1919)
+    err, gaps = 0.0, []
+    for _ in range(300):
+        e1, g, _m = rc.pauli_family_cauchy_schwarz(rng.dirichlet(np.ones(4)))
+        err = max(err, e1); gaps.append(g)
+    z = max(abs(rc.pauli_family_cauchy_schwarz(p)[1]) for p in ([.25] * 4, [1, 0, 0, 0], [.5, .5, 0, 0], [0, 0, .5, .5]))
+    return err < 1e-12 and z < 1e-12 and min(gaps) > 0, f"H43: máx|Λ_b−F_a cosα|={err:.1e} (300 p); B−F_e: mín {min(gaps):.1e}, média {np.mean(gaps):.3f}, máx {max(gaps):.3f}; casos especiais {z:.0e}"
+
+
 def h_opt_fidelity_identity(N: int) -> tuple[bool, str]:
     """H34 (identidade tipo Bény–Oreshkov): F_e ótima (Reimpell–Werner) = max_ω F(J_c, 1/l⊗ω)²; k=1,2, Haar/Clifford."""
     rng = np.random.default_rng(7373)
@@ -426,6 +437,7 @@ CHECKS = [
     ("H", "H29: Petz exatamente ótimo se |E|=2 (Haar, k=1)", h_petz_optimal_env2),
     ("H", "H31/H32: |E|=2, k=1 ≡ canal de Pauli; Petz ótimo (3 parâmetros)", h_pauli_family),
     ("H", "H34: F_e ótima = max_ω F(J_c, 1/l⊗ω)² (tipo Bény–Oreshkov)", h_opt_fidelity_identity),
+    ("H", "H43: V_p: Λ_b = F_a cosα (Cauchy–Schwarz); folga de B", h_pauli_cauchy_schwarz),
     ("H", "ε_HS(Haar) ~ |R|^{-1/2}", h_scaling),
     ("H", "δ/ε² < 0,5 (termo linear de DR6)", h_delta),
     ("H", "H6: ε₁ (traço) ~ |R|^{-1/2}", h_trace_scaling),

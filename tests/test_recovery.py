@@ -791,3 +791,20 @@ def test_h41_h42_gradient_at_uniform_omega_scale():
     V, r, e = rc.hp_code_isometry(1, 3, 2, rng, "haar")
     gn, f0 = rc.grad_f2_uniform_norm(V, r, e)
     assert 0.005 < gn / (np.sqrt(e) * f0) < 0.03
+
+
+def test_h43_pauli_family_cauchy_schwarz_and_bound_slack():
+    """Λ_b = F_a cosα (Cauchy–Schwarz) na família V_p; B−F_e = ¼Σ(min F − Λ_b) ≥ 0; zero em uniforme/puro/(½,½,0,0)."""
+    rng = np.random.default_rng(1919)
+    gaps = []
+    for _ in range(100):
+        p = rng.dirichlet(np.ones(4))
+        err, gap, mn = rc.pauli_family_cauchy_schwarz(p)
+        assert err < 1e-12 and mn > -1e-12
+        gaps.append(gap)
+    assert min(gaps) > 0 and 0.02 < np.mean(gaps) < 0.035 and max(gaps) < 0.13
+    for p in ([.25] * 4, [1, 0, 0, 0], [.5, .5, 0, 0], [0, 0, .5, .5]):
+        assert abs(rc.pauli_family_cauchy_schwarz(p)[1]) < 1e-12
+    p = rng.dirichlet(np.ones(4)); V, r, e = rc.pauli_complement_code(p)
+    pe = rc.entanglement_fidelity(V, r, e, rc.petz_kraus(V, r, e))
+    assert abs((rc.fe_bound_three_paulis(V, r, e) - pe) - rc.pauli_family_cauchy_schwarz(p)[1]) < 1e-12

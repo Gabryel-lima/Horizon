@@ -1653,6 +1653,25 @@ Leia esta seção antes das §7.29–§7.46. Como na §7.27: diz **de que tipo**
 
 ---
 
+### 7.48 Canal de Pauli $V_p$: $\Lambda_b=F_a\cos\alpha$ (Cauchy–Schwarz) e de onde vem a folga de $B$ (H43)
+
+**Contexto.** Na família $V_p$ (§7.39; $k=1$, $\lvert E\rvert=2$, complemento de Pauli com probabilidades $p_I,p_X,p_Y,p_Z$), escreva $u_j=\sqrt{p_j}$, $\sum u_j^2=1$. A cota $B=\frac14\bigl(1+\sum_b\min_{a\ne b}F_a\bigr)$ (H21, §7.31) tem folga $B-F_e(\mathrm{Petz})$ de até $\approx0{,}12$ em Haar $d=1$ (§7.35); aqui explico a folga **neste modelo**.
+
+**Expressões (papel, conferidas numericamente).** Com $s_Z=p_I-p_X-p_Y+p_Z$ (e análogos):
+$$F_Z^2=1-s_Z^2=4\,(u_I^2+u_Z^2)(u_X^2+u_Y^2),\qquad \Lambda_X=2(u_Iu_X+u_Yu_Z),\ \Lambda_Y=2(u_Iu_Y+u_Xu_Z),\ \Lambda_Z=2(u_Iu_Z+u_Xu_Y).$$
+Logo $F_Z=2\lVert v\rVert\lVert w\rVert$ com $v=(u_I,u_Z)$, $w=(u_X,u_Y)$, e $\Lambda_X=2\langle v,w'\rangle$ com $w'=(u_X,u_Y)$ pareado a $v$ por $(u_I\leftrightarrow u_X,\ u_Z\leftrightarrow u_Y)$. Portanto, **identidade exata**:
+$$\boxed{\Lambda_b=F_a\cos\alpha_{ab}}\qquad(b\ne a),$$
+e $\Lambda_b\le F_a$ (H20, §7.30) é, neste modelo, **Cauchy–Schwarz**. A igualdade exige $v\parallel w'$.
+
+**Folga de $B$.** $B-F_e(\mathrm{Petz})=\frac14\sum_{b}\bigl(\min_{a\ne b}F_a-\Lambda_b\bigr)$. Cada $\Lambda_b$ é limitado por **dois** $F_a$ ($a\ne b$), e as condições de alinhamento para saturar um e outro são **diferentes** (para $\Lambda_X$: $u_Iu_Y=u_Xu_Z$ com $F_Z$; $u_Iu_Z=u_Xu_Y$ com $F_Y$). $B$ usa o menor dos dois, então só é justa quando o alinhamento do menor vale; em geral perde $1-\cos\alpha$ naquele termo.
+
+**H43 (declarada antes de rodar).** (i) $\max\lvert\Lambda_b-F_a\cos\alpha_{ab}\rvert<10^{-12}$ nos 6 pares $(b,a)$, 300 $p$ de Dirichlet (semente 1919); (ii) $B-F_e=0$ em $p=(\frac14,\frac14,\frac14,\frac14)$, $(1,0,0,0)$, $(\frac12,\frac12,0,0)$, $(0,0,\frac12,\frac12)$ e $>0$ em $p$ genérico.
+**Resultado: confirmada.** (i) $7\times10^{-16}$. (ii) zero a $6\times10^{-17}$ nos quatro casos; genérico: mín $1{,}4\times10^{-4}$, média $0{,}026$, máx $0{,}126$ (300 $p$); $B-F_e$ calculado pela fórmula coincide com `fe_bound_three_paulis − F_e(Petz)` do código a $2{,}8\times10^{-16}$.
+
+**Erro do caminho (para não repetir).** A primeira execução de (i) deu $0{,}72$: dois pares com $F_Y$ tinham o vetor $w$ trocado no **meu script** (ordem $(u_1,u_3)$ vs $(u_3,u_1)$). A identidade estava certa; o teste, não. Corrigi o pareamento, não o critério ($10^{-12}$).
+
+**O que NÃO foi provado.** (a) A identidade vale na família $V_p$ ($k=1$, $\lvert E\rvert=2$); **não** mostrei nada para $\lvert E\rvert>2$ ou $k\ge2$, onde a folga $\approx0{,}12$ de Haar $d=1$ ($n\le8$) ainda não tem explicação. (b) Não há cota **melhor que $B$** (que use a complementaridade entre $F_X,F_Y,F_Z$): só entendi por que $B$ perde. (c) Os casos de folga zero são instâncias, não uma caracterização (não provei "$B=F_e\iff\ldots$"). (d) Nada disto é Lean.
+
 ## 9. Índice de resultados
 
 | ID | Resultado | Lean | Arquivo | Etiqueta |
@@ -1679,6 +1698,7 @@ Leia esta seção antes das §7.29–§7.46. Como na §7.27: diz **de que tipo**
 | EF1–EF6 | fidelidade de emaranhamento: produto tensorial, $F_e\le1$, desfasamento em $m$ setores ($\ge1/m$, $=1/m$ com postos iguais), apagamento $1/l^2$, desfasamento $\otimes$ apagamento $=1/(m\,l'^2)$ | `entFid_kron`, `entFid_le_one`, `one_div_card_le_entFid`, `entFid_dephase`, `entFid_erase`, `entFid_dephase_kron_erase` | `Quantum/EntanglementFidelity.lean` | `THEOREM` (aritmética dos canais-modelo; a ponte para Petz em estabilizadores é **conjectura**, §7.26) |
 | SD1–SD3 | dualidade simplética sobre $\mathbb F_2$: forma não degenerada, $\lvert S\rvert\cdot\lvert S^\perp\rvert=4^k$, $\lvert S^\perp\rvert/4^k=1/\lvert S\rvert$ | `sympForm_nondegenerate`, `card_mul_card_orthogonal`, `card_orthogonal_div` | `Codes/SymplecticDuality.lean` | `THEOREM` (só a contagem; a ponte para Petz é H17, numérica, §7.28) |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
+| H43 | em $V_p$ ($k=1$, $\lvert E\rvert=2$): $\Lambda_b=F_a\cos\alpha_{ab}$ (Cauchy–Schwarz, $7\times10^{-16}$); folga $B-F_e=\frac14\sum_b(\min_{a\ne b}F_a-\Lambda_b)$, zero em uniforme/puro/$(\frac12,\frac12,0,0)$, média $0{,}026$ genérica (§7.48) | — | `experiments/petz_numerics/recovery.py` | dedução no papel + numérico (confirmada) |
 | H41/H42 | gradiente de $F^2$ em $\omega=\mathbb 1/e$: H41 ($\gamma\propto e^{-0{,}5}$) refutada ($+1{,}49$); H42 ($\kappa$ constante em $e$, $d=2$) refutada (17%); $\kappa\approx0{,}078$ ($d=1$) vs $0{,}013$ ($d=2$) (§7.46) | — | `experiments/petz_numerics/recovery.py` | refutadas (numérico) |
 | H40 | cota inferior fechada $F_e^{\rm ótimo}\ge(\sum\sqrt{\lambda_i})^2/(le)$ ($\lambda_i$ de $J_c$), erro $\approx5\times10^{-3}$ plano em $n=4,6$ (Haar $k=1$ $d=1$) (§7.45) | — | `experiments/petz_numerics/recovery.py` | dedução no papel (cond. a (B)) + numérico |
 | H39 | ótimo$-$Petz $\approx7{,}5$–$7{,}8\times10^{-4}$ em $n=6,7$ (Haar $k=1$ $d=1$), plano em $n$ (§7.44) | — | `experiments/petz_numerics/recovery.py` | numérico, hipótese não refutada |
