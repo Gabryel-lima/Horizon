@@ -648,6 +648,18 @@ $$\lVert A\rVert_1:=\sup_{W\ \text{unitária}}\lvert\operatorname{Tr}(WA)\rvert\
 
 **O que NÃO está provado.** (i) $\lVert A\rVert_1=0\Rightarrow A=0$ (**não feito**; é elementar no papel — as unitárias geram $M_n$, p.ex. permutações com fases, e a média sobre as fases isola cada entrada $A_{\sigma(i)i}$ — mas não foi formalizado; sem isso `traceNorm` está provada apenas **seminorma**, não norma); (ii) $\lVert A\rVert_1=\operatorname{Tr}\sqrt{A^\dagger A}=\sum\sigma_i$; (iii) $\lVert A\rVert_F\le\lVert A\rVert_1$; (iv) Hölder $\lvert\operatorname{Tr}(AB)\rvert\le\lVert A\rVert_1\lVert B\rVert_{\rm op}$ e a relação com a norma diamante; (v) só matrizes **quadradas** (os operadores retangulares $V$ não entram diretamente). Ou seja, TN1–TN4 são os fatos necessários para *enunciar* garantias em traço, **não** a teoria completa.
 
+### 6.17 Recuperação aproximada em norma de traço — `Horizon/Quantum/ApproxRecoveryTrace.lean`
+
+**Enunciado (`dual_recovery_trace`).** Se `ApproxKL V ω ε` ($0\le\varepsilon$) e $\tau=\lVert\omega\rVert_F^2>0$, então, para todo $\rho$ ($L\times L$),
+$$\Big\lVert\tau^{-1}\mathcal N^\dagger(\mathcal N(\rho))-\rho\Big\rVert_1\le\tau^{-1}\sqrt{\lvert L\rvert}\,\big(2\varepsilon\lVert\omega\rVert_F+\lvert L\rvert^2\varepsilon^2\big)\lVert\rho\rVert_F .$$
+Caso exato (`dual_recovery_trace_exact`): $\varepsilon=0\Rightarrow$ erro em traço $=0$.
+
+**Prova.** $\tau^{-1}\mathcal N^\dagger\mathcal N(\rho)-\rho=\tau^{-1}\big(\mathcal N^\dagger\mathcal N(\rho)-\tau\rho\big)$; `traceNorm_smul` tira $\tau^{-1}$; TN4 (§6.16) dá $\lVert\cdot\rVert_1\le\sqrt{\lvert L\rvert}\lVert\cdot\rVert_F$; DR5 (`dual_recovery_approx'`, §6.14) limita a norma HS.
+
+**Leitura.** É a **primeira garantia de recuperação em norma de traço** do projeto, com o fator $\sqrt{\lvert L\rvert}$ da conversão explícito. Para estados puros $\lVert\rho\rVert_F=1$.
+
+**O que NÃO é (leia antes de citar).** (i) Não é a cota $O(\sqrt\varepsilon)$ de Uhlmann/KSW: aqui $\varepsilon$ é a cegueira **em HS** e a constante é $\sim\lvert L\rvert^{5/2}/\tau$ (a conversão em traço do **complemento** — onde mora $\sqrt{\lvert E\rvert}$ — não foi feita: o erro do dual não passa por $\lVert\cdot\rVert_1$ do complemento); (ii) o recuperador $\tau^{-1}\mathcal N^\dagger$ é CP mas **não** TP em geral (DR7), então **não** é um canal; (iii) a cota é frouxa por $8$–$29\times$ nos dados (§7.17); (iv) vale com $\varepsilon$ medido em HS, e a §7.16 mostra que $\varepsilon_{\rm HS}$ pequeno **não** garante cegueira em traço do complemento — a cota acima é correta, mas só útil quando $\varepsilon_{\rm HS}$ é pequeno **em relação a $\lvert L\rvert^{-5/2}$**.
+
 ---
 
 ## 7. Modelos numéricos e semiclássicos (Python)
@@ -920,6 +932,25 @@ Resultado numérico (determinístico, sem amostragem): $\varepsilon=n^{-1/2}$, $
 
 **Limitações.** $\varepsilon_1$ é só cota **inferior** (amostragem de $\rho$ de traço nulo específicos); sem barras no código saturante (determinístico); Haar só $\lvert E\rvert=2$; **não** testa a cota superior em traço (que exigiria a fase 2 em Lean).
 
+### 7.17 Conferência numérica de `dual_recovery_trace` (`dual_trace_check`)
+
+`MODEL` (verificação de uma cota **provada**; não a prova). $\lvert L\rvert=2$, Haar, $N=6$ realizações × 40 estados puros, semente 2026 e 1 (média ± desvio-padrão amostral do erro máximo; cota calculada com $\varepsilon=\varepsilon_{\rm KL}$ de cada $V$). Erro $=\max_\rho\lVert\tau^{-1}\mathcal N^\dagger\mathcal N(\rho)-\rho\rVert_1$ (limite inferior do pior caso).
+
+| $\lvert E\rvert$ | $\lvert R\rvert$ | erro (traço) | cota provada | cota/erro |
+|---|---|---|---|---|
+| 2 | 16 | $0{,}194\pm0{,}036$ | $2{,}70$ | $13{,}9$ |
+| 2 | 64 | $0{,}062\pm0{,}029$ | $0{,}97$ | $15{,}7$ |
+| 2 | 256 | $0{,}0175\pm0{,}0059$ | $0{,}51$ | $28{,}9$ |
+| 4 | 16 | $0{,}428\pm0{,}081$ | $3{,}29$ | $7{,}7$ |
+| 4 | 64 | $0{,}095\pm0{,}010$ | $1{,}31$ | $13{,}7$ |
+| 4 | 256 | $0{,}0267\pm0{,}0039$ | $0{,}56$ | $20{,}8$ |
+
+$[[5,1,3]]$ com 1 qubit no ambiente (recuperação exata): erro $4\times10^{-16}$, $\varepsilon=0$.
+
+**Leitura.** A cota **vale em todas as realizações** e é frouxa por $8$–$29\times$; o erro real cai $\approx\lvert R\rvert^{-1}$ ($\sim\varepsilon^2$, §7.7/§7.9), a cota só $\approx\lvert R\rvert^{-1/2}$ (termo linear), então a folga **cresce** com $\lvert R\rvert$. Em $\lvert R\rvert\le64$ a cota ainda é $\ge1$ (vácua, pois $\lVert\cdot\rVert_1\le2$ para diferença de estados) — a garantia só é **informativa** a partir de $\lvert R\rvert\gtrsim256$ para $\lvert L\rvert=2$.
+
+**Limitações.** Só $\lvert L\rvert=2$; erro é cota inferior (40 estados); não testa $\lvert E\rvert$ grande nem $\omega$ não-hermitiana; sem comparação com a cota $O(\sqrt\varepsilon)$ (que não está provada).
+
 ---
 
 ## 8. Ligação entre as camadas
@@ -957,8 +988,9 @@ Petz P4 (Lean)             ──►  petz_kraus: F_e = 1 em código cego (testa
 | DR0–DR7 | recuperação aproximada pelo canal dual (HS; DR5/DR6 independem de $|E|$): $\lVert\mathcal N^\dagger\mathcal N-\tau\,\mathrm{id}\rVert\le(2S\varepsilon+\lvert E\rvert^2\varepsilon^2)$; caso exato $\mathcal N^\dagger\mathcal N=\tau\,\mathrm{id}$ | `dual_recovery_approx`, `dual_recovery_approx'`, `dual_recovery_approx_split`, `dual_tp_iff`, `dual_tp_card`, `dual_recovery_exact`, `dual_recovery_scaled`, `gram_eq_defect` | `Quantum/ApproxRecovery.lean` | `THEOREM` |
 | EV-A | cegueira aproximada (HS) persiste sob emissão: $\varepsilon\mapsto\lvert E\rvert\varepsilon$, resíduo $\sum_j K_j\omega K_j^\dagger$ (cota grosseira) | `defectC_step`, `hsNorm_kraus_sum_le`, `sum_hsNorm_emitK_sq`, `approxBlind_step`, `approxBlind_step_sqrt` (constante $\sqrt{\lvert R'\rvert}$), `approxBlind_step_two` | `Quantum/ApproxEvaporation.lean` | `THEOREM` |
 | TN1–TN4 | norma de traço por dualidade (sup sobre unitárias): desigualdade triangular, homogeneidade e conversão HS→traço $\lVert A\rVert_1\le\sqrt n\lVert A\rVert_F$ | `traceNorm`, `norm_trace_mul_le_traceNorm`, `traceNorm_add_le`, `traceNorm_smul`, `traceNorm_le_sqrt_card_mul_hsNorm` | `Quantum/TraceNorm.lean` | `THEOREM` |
+| DT1–DT2 | recuperação aproximada em **norma de traço** pelo dual reescalado, com fator $\sqrt{\lvert L\rvert}$; caso exato | `dual_recovery_trace`, `dual_recovery_trace_exact` | `Quantum/ApproxRecoveryTrace.lean` | `THEOREM` |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
-| N1–N9 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits, escala $\varepsilon_{\rm HS}\sim|R|^{-1/2}$ (Haar, §7.7), dependência em $|E|,|L|$ (§7.8), Petz vs. dual (§7.9), $\delta/\varepsilon^2$ vs. $|L|$ (§7.10), $\varepsilon'/\varepsilon$ num passo de emissão (§7.11), norma do canal de emissão em traço nulo (§7.12), Haar vs. pior caso (§7.13), saturação de $\sqrt{\lvert R'\rvert}$ (§7.14), código explícito saturante (§7.15), cegueira em norma de traço (§7.16) | — | `experiments/…` | `MODEL` / numérico |
+| N1–N9 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits, escala $\varepsilon_{\rm HS}\sim|R|^{-1/2}$ (Haar, §7.7), dependência em $|E|,|L|$ (§7.8), Petz vs. dual (§7.9), $\delta/\varepsilon^2$ vs. $|L|$ (§7.10), $\varepsilon'/\varepsilon$ num passo de emissão (§7.11), norma do canal de emissão em traço nulo (§7.12), Haar vs. pior caso (§7.13), saturação de $\sqrt{\lvert R'\rvert}$ (§7.14), código explícito saturante (§7.15), cegueira em norma de traço (§7.16), conferência da cota em traço do dual (§7.17) | — | `experiments/…` | `MODEL` / numérico |
 
 **Como verificar tudo.**
 
