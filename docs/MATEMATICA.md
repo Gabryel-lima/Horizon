@@ -1473,6 +1473,16 @@ $$F_e(\mathcal R\circ\mathcal N)=\frac{1}{4^k}\sum_a\Lambda_{aa}\ \le\ \frac{\lv
 
 **O que NÃO foi provado.** (a) H49 é conjectura numérica: 200 pares, $k\le3$, $n_B\le5$, circuitos aleatórios de profundidade 150, cinco famílias de $\sigma$ (nenhuma adversarial: não procurei $\sigma$ que minimize $F_e-F_{\rm pred}$). (b) Não provei a desigualdade nem a estrita; (c) a cobertura continua longe de “todos os Cliffords”; (d) nada em Lean.
 
+### 7.55 H50: simetria de Pauli de $F_e(\sigma)$ (pré-registro)
+
+`MODEL`. Tentativa de reduzir o item 1 (fórmula de $F_e(\sigma)$) a uma estrutura. Para $s\in S$, $VP_s=\mu Q\,V$ com $Q$ só em $E$ (§6.26), logo $\mathcal N(P_s\sigma P_s^\dagger)=\mathcal N(\sigma)$; para $a\in S^\perp$ (L1), $\mathcal N(P_a\sigma P_a^\dagger)=h\mathcal N(\sigma)h^\dagger$ com $h$ unitário em $R$. Isso sugere que $\mathcal R_\sigma\circ\mathcal N$ “carrega” essas simetrias.
+
+> **H50 (formulada antes de rodar).** $F_e(\sigma)=F_e(P\sigma P^\dagger)$ para **todo** Pauli lógico $P\in\{I,X,Y,Z\}^{\otimes k}$ (não só $S\cup S^\perp$).
+
+**Critério de refutação (fixado antes de rodar).** Os 40 códigos de §7.54 (mesmas sementes de código), uma $\sigma$ Wishart de posto cheio por código, todos os $4^k$ Paulis. **H50 é refutada** se $\lvert F_e(\sigma)-F_e(P\sigma P^\dagger)\rvert>10^{-9}$ em algum caso. Registro separadamente os $P\in S\cup S^\perp$ (onde há argumento) e os demais.
+
+**O que NÃO foi provado (a preencher).**
+
 ## 8. Ligação entre as camadas
 
 ```text
