@@ -756,3 +756,29 @@ def hp_haar_nb_table(k: int, n_bs, d: int, N: int, seed: int):
             a.append(hs_defect_norms(V, r, e)[1]); b.append(hp_petz_infidelity(V, r, e))
         out[nb] = (float(np.mean(a)), float(np.std(a, ddof=1)), float(np.mean(b)), float(np.std(b, ddof=1)), r)
     return out
+
+
+def logical_pauli(xs, zs) -> np.ndarray:
+    """⊗_j X^{xs_j} Z^{zs_j} (fase irrelevante para o PTM diagonal)."""
+    X = np.array([[0, 1], [1, 0]], dtype=complex); Zm = np.diag([1.0, -1.0]).astype(complex)
+    out = np.eye(1, dtype=complex)
+    for a, b in zip(xs, zs):
+        out = np.kron(out, np.linalg.matrix_power(X, int(a)) @ np.linalg.matrix_power(Zm, int(b)))
+    return out
+
+
+def petz_ptm(V: np.ndarray, r: int, e: int, k: int):
+    """Matriz de transferência de Pauli Λ_ab = Tr(P_a† Λ(P_b))/l de Λ = ℛ_Petz ∘ 𝒩, indexada por
+    vetores F₂ (xs, zs) (ordem de itertools.product). Devolve (rotulos, PTM)."""
+    import itertools
+    l = V.shape[1]
+    Ms = petz_kraus(V, r, e); Ks = kraus_ops(V, r, e)
+    labs = [(tuple(v[:k]), tuple(v[k:])) for v in itertools.product((0, 1), repeat=2 * k)]
+    Ps = [logical_pauli(*lab) for lab in labs]
+    T = [M @ K for M in Ms for K in Ks]
+    ptm = np.zeros((len(Ps), len(Ps)), dtype=complex)
+    for b, Pb in enumerate(Ps):
+        out = sum(Tm @ Pb @ Tm.conj().T for Tm in T)
+        for a, Pa in enumerate(Ps):
+            ptm[a, b] = np.trace(Pa.conj().T @ out) / l
+    return labs, ptm

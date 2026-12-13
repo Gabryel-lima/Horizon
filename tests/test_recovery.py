@@ -493,3 +493,20 @@ def test_petz_infidelity_subgroup_formula_k2():
         assert abs(rc.hp_petz_infidelity(V, r, e) - (1 - 1 / S)) < 1e-8
     pr = sh.leak_size_probs(6, 2, 2, 150, 300, 1)
     assert abs(sum(p for p, _ in pr.values()) - 1) < 1e-12
+
+
+def test_ptm_of_petz_is_projection_on_commutant_and_fe_from_ptm():
+    import stabilizer_hp as sh
+    rng = np.random.default_rng(33)
+    for k, nb, d in ((1, 3, 1), (1, 3, 2), (2, 3, 2)):
+        seed = int(rng.integers(1 << 30))
+        x, z = sh.clifford_images(k + nb, k, np.random.default_rng(seed), 100)
+        V, r, e = rc.hp_code_isometry(k, nb, d, np.random.default_rng(seed), "clifford", 100)
+        labs, ptm = rc.petz_ptm(V, r, e, k)
+        S = sh.leaked_logical_paulis(x, z, d, k)
+        perp = set(sh.commutant_paulis(S, k))
+        pred = np.diag([1.0 if lab in perp else 0.0 for lab in labs])
+        assert np.abs(ptm - pred).max() < 1e-8
+        assert len(S) * len(perp) == 4**k                       # dualidade simplética (§6.20)
+        fe = rc.entanglement_fidelity(V, r, e, rc.petz_kraus(V, r, e))
+        assert abs(fe - np.trace(ptm).real / 4**k) < 1e-8       # F_e = (1/4^k) Σ Λ_aa

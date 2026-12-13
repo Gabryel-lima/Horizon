@@ -216,6 +216,26 @@ def h_haar_nb_k2(N: int) -> tuple[bool, str]:
     return 0.5 <= re <= 0.9 and abs(ri - 1) < 0.25, f"H16 (k=2,d=2): ε_HS razão={re:.2f}, (1−F_e) razão={ri:.2f}"
 
 
+def t_ptm_commutant(N: int) -> tuple[bool, str]:
+    rng = np.random.default_rng(SEED + 13)
+    ok = tot = 0
+    worst = 0.0
+    for k, nb in ((1, 3), (2, 3)):
+        for d in range(1, k + nb):
+            for _ in range(4):
+                seed = int(rng.integers(1 << 30))
+                x, z = sh.clifford_images(k + nb, k, np.random.default_rng(seed), 150)
+                V, r, e = rc.hp_code_isometry(k, nb, d, np.random.default_rng(seed), "clifford", 150)
+                labs, ptm = rc.petz_ptm(V, r, e, k)
+                perp = set(sh.commutant_paulis(sh.leaked_logical_paulis(x, z, d, k), k))
+                pred = np.diag([1.0 if lab in perp else 0.0 for lab in labs])
+                err = float(np.abs(ptm - pred).max())
+                worst = max(worst, err)
+                tot += 1
+                ok += int(err < 1e-8)
+    return ok == tot, f"H17: PTM(Petz∘N) = projeção em S⊥: {ok}/{tot}, erro máx {worst:.1e}"
+
+
 def h_traceless(N: int) -> tuple[bool, str]:
     out = []
     ok = True
@@ -243,6 +263,7 @@ CHECKS = [
     ("T", "traceNorm ≤ √n·‖·‖_F (TN4)", t_tn4),
     ("T", "Petz em Clifford: 1−F_e = 1−2^(−m)", t_petz_clifford_classification),
     ("T", "H15: Petz k=2: 1−F_e = 1−1/|S|", t_petz_subgroup_k2),
+    ("T", "H17: PTM(Petz∘N) = projeção no comutante de S", t_ptm_commutant),
     ("T", "tableau simplético = unitária (HP Clifford)", t_stabilizer_tableau),
     ("H", "ε_HS(Haar) ~ |R|^{-1/2}", h_scaling),
     ("H", "δ/ε² < 0,5 (termo linear de DR6)", h_delta),
