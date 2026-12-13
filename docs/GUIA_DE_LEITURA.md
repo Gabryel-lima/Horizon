@@ -35,6 +35,7 @@ Ordem de leitura: **§0–§5** (preliminares, traço parcial, canais) → **§6
 | Evaporação discreta | §6.13 | complemento evolui por Kraus; cegueira persiste; linha do tempo do $[[5,1,3]]$ | Teorema 1, FQ |
 | Recuperação aproximada (dual, HS) | §6.14 | $\lVert\mathcal N^\dagger\mathcal N-\tau\,\mathrm{id}\rVert\lesssim\varepsilon$; **não** é canal (DR7) | AK, RC |
 | Norma de traço dual e recuperação em traço | §6.16–§6.17 | $\lVert A\rVert_1\le\sqrt n\lVert A\rVert_F$; recuperação do dual em traço com fator $\sqrt{\lvert L\rvert}$ (não é $O(\sqrt\varepsilon)$ nem CPTP) | §6.14 |
+| Fidelidade de emaranhamento: produto, desfasamento, apagamento | §6.19 | $F_e(\Phi\otimes\Psi)=F_eF_e$; desfasamento em $m$ setores $F_e=1/m$; apagamento $1/l^2$; $\le1$ | §6.14 |
 | Cegueira aproximada sob emissão | §6.15 | $\varepsilon$-cego $\Rightarrow$ $\lvert E\rvert\varepsilon$-cego após 1 passo (2 passos: $\lvert E'\rvert\lvert E\rvert\varepsilon$); cota frouxa | §6.13, AK |
 
 ## 3. Experimentos numéricos (`MODEL`), §7
@@ -49,6 +50,8 @@ Ordem de leitura: **§0–§5** (preliminares, traço parcial, canais) → **§6
 | 7.9 | Petz vs. dual | Petz é 2–3× mais preciso e é CPTP |
 | 7.10 | $\delta/\varepsilon^2$ | $\approx0{,}1$–$0{,}3$, sem crescer com $\lvert L\rvert$ (observação) |
 | 7.11–7.13 | passo de emissão: $\varepsilon'/\varepsilon$, norma em traço nulo, Haar vs. pior caso | Haar: $\varepsilon'/\varepsilon\approx0{,}75\ll\lvert E\rvert$; pior caso numérico $\approx\sqrt{\lvert E\rvert/2}$, fortemente não-unital |
+| 7.14–7.21 | saturação, código saturante, $\varepsilon_1$ (traço), dual em traço, CPTP, $\varepsilon_1$ de Haar, $\delta/\varepsilon^2$, traço nulo $\lvert E\rvert\le9$ | cegueira HS pequena não implica cegueira em traço; $\varepsilon_1\sim\lvert R\rvert^{-1/2}$ em Haar |
+| 7.22–7.27 | **Hayden–Preskill como código**: Haar vs. Clifford, estabilizadores no tableau, decodificação de Petz, $k=2$, síntese | Clifford: $\varepsilon_1\in\{0,1\}$ e $1-F_e=1-1/\lvert S\rvert$ (conjectura); Haar: erro de Petz depende de $d$, **não** de $n_B$; ver a tabela de tipos da §7.27 |
 
 ## 4. O que **não** está provado (lista honesta)
 
@@ -59,6 +62,7 @@ Ordem de leitura: **§0–§5** (preliminares, traço parcial, canais) → **§6
 * **Evaporação em vários passos** (indução geral de `blind_step`/`approxBlind_step`; só 1 e 2 passos estão provados) e instanciação de ET3 para os 5 cortes com casts de tipo.
 * **Estender a isometria parcial $W$ a unitária** (§6.10); todos os $E$ com $\lvert E\rvert\le2$ no $[[5,1,3]]$ por simetria; distância $d=3$ em Lean.
 * **P5/P6** (caso de igualdade da DPI, Lieb): ver [`auditoria_physlib.md`](auditoria_physlib.md); entrariam como hipóteses nomeadas, nunca `axiom`.
+* **$1-F_e=1-1/\lvert S\rvert$ (Hayden–Preskill com estabilizadores)** é conjectura numérica ($k\le2$); o esboço de derivação e a decomposição centro/simplética de $S$ não estão provados, nem que Petz é ótimo (§7.26–7.27). Só a aritmética dos canais-modelo está em Lean (§6.19).
 * Nada aqui diz que um buraco negro **real** é uma isometria de Haar ou que o decodificador é eficiente (Harlow–Hayden).
 
 ## 4b. Validação com dados
