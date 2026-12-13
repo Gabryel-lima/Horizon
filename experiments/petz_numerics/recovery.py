@@ -509,6 +509,28 @@ def emission_kraus_from_U(U: np.ndarray, rp: int, ep: int) -> list[np.ndarray]:
     return [U.reshape(rp, ep, U.shape[1])[j] for j in range(rp)]
 
 
+def saturating_code(rp: int) -> np.ndarray:
+    """Código explícito (não Haar) para o qual ε'/ε → √|R'| (docs §7.15).
+    l = 2, R = C^rp, E = R'⊗E' = C^rp ⊗ C^2 (índice j·2+s):
+    V|m> = rp^{-1/2} Σ_k |k>_R ⊗ |k, m>_E  (V†V = 1)."""
+    V = np.zeros((rp * (rp * 2), 2), dtype=complex)
+    for m in range(2):
+        for k in range(rp):
+            V[k * (rp * 2) + (k * 2 + m), m] = 1 / np.sqrt(rp)
+    return V
+
+
+def saturating_code_ratio(rp: int) -> tuple[float, float, float]:
+    """(ε, ε', ε'/ε) em HS para `saturating_code(rp)` e um passo de emissão com U = identidade
+    E → R'⊗E' (unitária, |R'| = rp, |E'| = 2)."""
+    V = saturating_code(rp)
+    r, e = rp, 2 * rp
+    eps = hs_defect_norms(V, r, e)[1]
+    V2 = evaporation_step_V(V, np.eye(e), r, rp, 2)
+    eps2 = hs_defect_norms(V2, r * rp, 2)[1]
+    return eps, eps2, eps2 / eps
+
+
 def dual_recovery_table(l: int, es, rs, N: int, seed: int):
     """Tabela da §6.14: {(e, r): (erro_med, erro_dp, cota_med, cota_dp, razão_mín, cota2_med, cota2_dp, razão2_mín)}
     (ddof=1); cota = DR4 (|E|²ε²), cota2 = refinada DR5 (|L|²ε²)."""

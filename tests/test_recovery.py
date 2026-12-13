@@ -358,3 +358,11 @@ def test_sqrt_Rprime_saturation():
     for rp, ep in [(2, 2), (3, 2), (4, 3)]:
         ratio, tr = rc.emission_saturation_ratio(rp, ep, 1)
         assert abs(ratio - rp ** 0.5) < 1e-9 and tr < 1e-9
+
+
+def test_saturating_code_attains_sqrt_Rprime():
+    for n in (2, 3, 4):
+        V = rc.saturating_code(n)
+        assert np.allclose(V.conj().T @ V, np.eye(2))
+        eps, eps2, ratio = rc.saturating_code_ratio(n)
+        assert abs(eps - n ** -0.5) < 1e-9 and abs(eps2 - 1) < 1e-9 and abs(ratio - n ** 0.5) < 1e-9

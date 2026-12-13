@@ -627,7 +627,7 @@ Inclinações log–log em $\lvert R\rvert$ (ajuste empírico sobre 4 pontos, **
 
 **Dois passos (`approxBlind_step_two`).** Aplicar o teorema duas vezes: constante $\lvert E'\rvert\lvert E\rvert\varepsilon$, resíduo $\sum_j K'_j(\sum_k K_k\omega K_k^\dagger)K_j'^\dagger$ (corolário direto, sem prova nova).
 
-**Limitações.** A constante $\lvert E\rvert$ é *pessimista* (usa só submultiplicatividade; não aproveita que o canal de emissão é trace-preserving e aqui age sobre um defeito de traço nulo). Itera mal: $k$ passos dão $\lvert E\rvert^k\varepsilon$ (ou $(\sqrt{\lvert R'\rvert})^k\varepsilon$ pela segunda cota) por estes argumentos. Norma HS, não traço. A saturação vale para o operador $\Phi$ (ver acima), não necessariamente para um $V$ concreto.
+**Limitações.** A constante $\lvert E\rvert$ é *pessimista* (usa só submultiplicatividade; não aproveita que o canal de emissão é trace-preserving e aqui age sobre um defeito de traço nulo). Itera mal: $k$ passos dão $\lvert E\rvert^k\varepsilon$ (ou $(\sqrt{\lvert R'\rvert})^k\varepsilon$ pela segunda cota) por estes argumentos. Norma HS, não traço. A saturação vale para o operador $\Phi$ (ver acima); um $V$ concreto que a atinge está na §7.15 (numérico).
 
 ---
 
@@ -856,6 +856,26 @@ O máximo depende só de $\lvert E\rvert$, não de quanto ambiente novo/radiaç�
 
 **Limitações.** É a conferência de uma identidade, não evidência estatística; não diz nada sobre $V$ concretos (ver §6.15).
 
+### 7.15 Um código explícito que satura $\sqrt{\lvert R'\rvert}$ (`saturating_code`)
+
+`MODEL` + esboço analítico. $\lvert L\rvert=2$, $R=\mathbb C^{n}$, $E=R'\otimes E'=\mathbb C^{n}\otimes\mathbb C^2$ (então $\lvert R'\rvert=n$, $\lvert E'\rvert=2$), $V\lvert m\rangle=n^{-1/2}\sum_k\lvert k\rangle_R\otimes\lvert k,m\rangle_E$ ($V^\dagger V=\mathbb 1$). Passo de emissão com $U=\mathrm{id}:E\to R'\otimes E'$ (unitária).
+
+| $n=\lvert R'\rvert$ | $\varepsilon$ | $\varepsilon'$ | $\varepsilon'/\varepsilon$ | $\sqrt{\lvert R'\rvert}$ |
+|---|---|---|---|---|
+| 2 | $0{,}70711$ | $1{,}00000$ | $1{,}41421$ | $1{,}41421$ |
+| 3 | $0{,}57735$ | $1{,}00000$ | $1{,}73205$ | $1{,}73205$ |
+| 4 | $0{,}50000$ | $1{,}00000$ | $2{,}00000$ | $2{,}00000$ |
+| 8 | $0{,}35355$ | $1{,}00000$ | $2{,}82843$ | $2{,}82843$ |
+| 16 | $0{,}25000$ | $1{,}00000$ | $4{,}00000$ | $4{,}00000$ |
+
+Resultado numérico (determinístico, sem amostragem): $\varepsilon=n^{-1/2}$, $\varepsilon'=1$, logo $\varepsilon'/\varepsilon=\sqrt n=\sqrt{\lvert R'\rvert}$ **exatamente** (até $10^{-15}$).
+
+**Cálculo analítico (no papel; não em Lean).** Os $\lvert k\rangle_R$ são ortonormais, então $\mathcal N^c(\rho)=\operatorname{Tr}_R(V\rho V^\dagger)=\frac1n\sum_k\lvert k\rangle\!\langle k\rvert\otimes\rho=\frac{\mathbb 1_n}{n}\otimes\rho$ ($E$ guarda uma cópia **perfeita** de $\rho$, tensorizada com o estado maximamente misto de $R'$). Com $\omega=\mathcal N^c(\mathbb 1/2)=\frac{\mathbb 1_n}{n}\otimes\frac{\mathbb 1_2}{2}$: $D_C(\rho)=\frac{\mathbb 1_n}{n}\otimes(\rho-\operatorname{Tr}\rho\,\mathbb 1_2/2)$ e $\lVert\mathbb 1_n/n\rVert_F=n^{-1/2}$, logo $\varepsilon=n^{-1/2}\sup_\rho\lVert\rho-\operatorname{Tr}\rho\,\mathbb 1/2\rVert_F/\lVert\rho\rVert_F=n^{-1/2}$ (supremo $=1$, em $\rho$ de traço nulo). Depois da emissão $E=R'\otimes E'$ é dividido: $B'=E'$ fica com $\mathcal N^{c\prime}(\rho)=\rho$, então $\varepsilon'=1$. **A cegueira em HS é enganosa aqui**: o fator $\lVert\mathbb 1_n/n\rVert_F=n^{-1/2}$ torna $E$ "quase cego" em HS apesar de conter uma cópia perfeita — é o mesmo fenômeno do fator $\sqrt d$ de HS→traço (§6.12, §7.8): em norma de traço $\lVert\mathbb 1_n/n\otimes\delta\rVert_1=\lVert\delta\rVert_1$ **não** cai com $n$.
+
+**Leitura.** A constante $\sqrt{\lvert R'\rvert}$ de `approxBlind_step_sqrt` **é atingida por um código concreto**, não só pelo operador (§6.15): o passo de emissão pode converter um complemento quase cego ($\varepsilon=n^{-1/2}$) em um complemento que guarda tudo ($\varepsilon'=1$). É o análogo, no modelo, de "emitir exatamente a parte do ambiente que carrega a coerência".
+
+**Limitações.** O cálculo de $\varepsilon$ e $\varepsilon'$ está no papel e confere com a numérica, mas não foi formalizado em Lean; é um único código (não genérico); a constante $\lvert E\rvert=2n$ de `approxBlind_step` dá $2n$ aqui, ou seja, a cota $\sqrt{\lvert R'\rvert}$ é melhor por $2\sqrt n$.
+
 ---
 
 ## 8. Ligação entre as camadas
@@ -893,7 +913,7 @@ Petz P4 (Lean)             ──►  petz_kraus: F_e = 1 em código cego (testa
 | DR0–DR7 | recuperação aproximada pelo canal dual (HS; DR5/DR6 independem de $|E|$): $\lVert\mathcal N^\dagger\mathcal N-\tau\,\mathrm{id}\rVert\le(2S\varepsilon+\lvert E\rvert^2\varepsilon^2)$; caso exato $\mathcal N^\dagger\mathcal N=\tau\,\mathrm{id}$ | `dual_recovery_approx`, `dual_recovery_approx'`, `dual_recovery_approx_split`, `dual_tp_iff`, `dual_tp_card`, `dual_recovery_exact`, `dual_recovery_scaled`, `gram_eq_defect` | `Quantum/ApproxRecovery.lean` | `THEOREM` |
 | EV-A | cegueira aproximada (HS) persiste sob emissão: $\varepsilon\mapsto\lvert E\rvert\varepsilon$, resíduo $\sum_j K_j\omega K_j^\dagger$ (cota grosseira) | `defectC_step`, `hsNorm_kraus_sum_le`, `sum_hsNorm_emitK_sq`, `approxBlind_step`, `approxBlind_step_sqrt` (constante $\sqrt{\lvert R'\rvert}$), `approxBlind_step_two` | `Quantum/ApproxEvaporation.lean` | `THEOREM` |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
-| N1–N9 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits, escala $\varepsilon_{\rm HS}\sim|R|^{-1/2}$ (Haar, §7.7), dependência em $|E|,|L|$ (§7.8), Petz vs. dual (§7.9), $\delta/\varepsilon^2$ vs. $|L|$ (§7.10), $\varepsilon'/\varepsilon$ num passo de emissão (§7.11), norma do canal de emissão em traço nulo (§7.12), Haar vs. pior caso (§7.13), saturação de $\sqrt{\lvert R'\rvert}$ (§7.14) | — | `experiments/…` | `MODEL` / numérico |
+| N1–N9 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits, escala $\varepsilon_{\rm HS}\sim|R|^{-1/2}$ (Haar, §7.7), dependência em $|E|,|L|$ (§7.8), Petz vs. dual (§7.9), $\delta/\varepsilon^2$ vs. $|L|$ (§7.10), $\varepsilon'/\varepsilon$ num passo de emissão (§7.11), norma do canal de emissão em traço nulo (§7.12), Haar vs. pior caso (§7.13), saturação de $\sqrt{\lvert R'\rvert}$ (§7.14), código explícito saturante (§7.15) | — | `experiments/…` | `MODEL` / numérico |
 
 **Como verificar tudo.**
 
