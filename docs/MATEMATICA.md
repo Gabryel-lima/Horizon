@@ -1631,7 +1631,11 @@ Em Clifford exato $F_a\in\{0,1\}$ ($F_a=0\iff a\in S$) e $B(V)=\lvert S^\perp\rv
 
 **Protocolo (fixado antes de rodar).** $(k,n_B,d)\in\{(1,4,2),(1,4,3),(1,5,2)\}$; $N=20$ unitárias de Haar (semente 6201) e $N=20$ SYK$_4$ $\tau=10$ (semente 6202) por caso; $\Lambda_{bb}$ do PTM de `petz_ptm`, $F_a$ de `bound_B`. Registro $\max\lvert\Delta\rvert$ e, separadamente, $\max\lvert\Lambda_{bb}-\min(F_a,F_{a'})\rvert$ como comparação.
 
-**O que NÃO foi provado (a preencher).**
+**Resultado (`h62` em `experiments/bh_sim/bh_sim.py`; $N=20$ por caso e família; $b$ percorre $X,Y,Z$).** **H62 refutada** como identidade: $\max\lvert\Lambda_{bb}-F_aF_{a'}\rvert$ vale $0{,}0051;\,0{,}0032$ (Haar; SYK) em $(1,4,2)$, $0{,}0010;\,0{,}0010$ em $(1,4,3)$ e $0{,}0040;\,0{,}0035$ em $(1,5,2)$ (critério $10^{-6}$). **Comparação exploratória (não pré-registrada como hipótese):** $\max\lvert\Lambda_{bb}-\min(F_a,F_{a'})\rvert$ é $0{,}039;\,0{,}038$ ($d=2$, $n_B=4$), $0{,}012;\,0{,}010$ ($d=3$) e $0{,}037;\,0{,}039$ ($n_B=5$): o produto fica **cerca de $8\times$ mais perto** de $\Lambda_{bb}$ do que o mínimo, em todos os 6 casos (Haar e SYK dão valores muito parecidos).
+
+**Leitura (inferência).** O produto $F_aF_{a'}$ é uma **aproximação** boa (erro $\lesssim0{,}5\%$ em $\Lambda_{bb}$) e exata em Clifford, mas **não** é fórmula exata e eu não sei **de que lado** ele erra (não testei o sinal de $\Lambda_{bb}-F_aF_{a'}$), portanto **não** posso usá-lo como cota: uma cota justa fora de Clifford **continua não encontrada**.
+
+**O que NÃO foi provado.** (a) Só $k=1$ ($l=2$), três $(n_B,d)$, 6 conjuntos de 20 instâncias; o produto para $k\ge2$ não tem análogo óbvio (um Pauli lógico anticomuta com muitos outros, e não há um “par” único). (b) Não testei sinal nem tendência do erro com $n$ ou $d$ (o erro cai de $d=2$ para $d=3$, mas só dois pontos). (c) Sem argumento analítico. (d) Nada em Lean.
 
 ## 8. Ligação entre as camadas
 
@@ -2105,6 +2109,7 @@ e $\Lambda_b\le F_a$ (H20, §7.30) é, neste modelo, **Cauchy–Schwarz**. A igu
 | H17-PHYS | forma física $V=(\mathbb 1_{R_e}\otimes W)(\lvert\Phi\rangle\otimes\lvert m\rangle)$: $F_e=1/\lvert S\rvert$ para $W$ Clifford em $(B,m)$ | `idKron_isCl`, `entFid_hp_physical` | `Codes/HPPhysical.lean` | `THEOREM` (§6.31) |
 | H17-TP | Petz completado a canal TP tem $F_e=1/\lvert S\rvert$ exato | `tpPetz_tp`, `entFid_tpPetz` | `Codes/StabilizerPetzTP.lean` | `THEOREM` condicional a `StabIso` (§6.32) |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
+| H62 | $\Lambda_{bb}=F_aF_{a'}$ ($k=1$): refutada (erro $\le0{,}005$); produto $\sim8\times$ mais perto de $\Lambda_{bb}$ que o mínimo (§7.62) | — | `experiments/bh_sim/bh_sim.py` | refutada (aproximação boa) |
 | H61 | lei de escala $1-F_e\sim4^{k-d}$ (SYK $n=7,8$): $b=1{,}36$–$1{,}46$, deslocamento por $k$ $=1{,}16$ (§7.61) | — | `experiments/bh_sim/bh_scale.py` | não refutada |
 | H60 | valor da radiação antiga: sem $R_e$ em $d=2$ $F_e=0{,}27$ contra $0{,}95$ com; ordem em $\theta$ confirmada (§7.60) | — | `experiments/bh_sim/bh_sim.py` | não refutada |
 | H57–H59 | evaporação passo a passo: H58 (τ=2) refutada e H57 trivial; H59 (τ=10): passo a passo = Haar a $\le0{,}003$; $1-F_e\sim4^{-d}$ (§7.59) | — | `experiments/bh_sim/bh_sim.py`, `bh_run.py` | H59(i) não refutada; (ii) inconclusiva em $n_B=3$ |
@@ -2177,5 +2182,5 @@ lake build                                      # biblioteca inteira
 
 1. Revisão humana externa dos enunciados de `StabIso` e dos teoremas finais (§6.25–6.32): reduz risco de erro sistemático compartilhado por mim e pelo Opus.
 2. Lei de escala de $1-F_e(d)$ com $n$ maior e $k\ge2$, com ajuste e barras de erro (observação $\sim4^{-d}$ de §7.59 é só $k=1$, $n\le6$).
-3. Cota justa para códigos não Clifford genéricos; prova de H49, H51 ($k\ge2$, estados mistos).
+3. Cota justa para códigos não Clifford genéricos (H62 mostrou que o produto das fidelidades é uma boa **aproximação** de $\Lambda_{bb}$ para $k=1$, mas não exata e sem sinal conhecido); prova de H49, H51 ($k\ge2$, estados mistos).
 4. Fórmula fechada de $F_e(\sigma)$ e formalização do Petz com $\sigma$ genérico em Lean.

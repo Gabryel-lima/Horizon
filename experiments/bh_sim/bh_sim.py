@@ -248,6 +248,42 @@ def h60(seed: int = 6001, N: int = 20, k: int = 1, nb: int = 4, tau: float = 10.
     return rows
 
 
+# ---------------- H62: Λ_bb vs produto/mínimo das fidelidades do ambiente (§7.62), k = 1 ----------------
+def lam_and_F(U, k, nb, d):
+    V,r,e=rc.hp_code_from_unitary(U,k,nb,d)
+    labs,ptm=rc.petz_ptm(V,r,e,k)
+    l=V.shape[1]
+    F={}
+    for a in labs:
+        if not any(a[0]) and not any(a[1]): continue
+        H=h._herm_pauli(a); Pp,Pm=(np.eye(l)+H)/2,(np.eye(l)-H)/2
+        F[a]=h._fid(rc.complementary(V,r,e,Pp)/np.trace(Pp).real, rc.complementary(V,r,e,Pm)/np.trace(Pm).real)
+    out=[]
+    for i,bb in enumerate(labs):
+        if not any(bb[0]) and not any(bb[1]): continue
+        others=[F[a] for a in F if a!=bb]            # k=1: os outros dois Paulis anticomutam com b
+        out.append((float(ptm[i,i].real), float(np.prod(others)), float(min(others))))
+    return out
+
+
+def h62(cases=((1, 4, 2), (1, 4, 3), (1, 5, 2)), N: int = 20):
+    """Linhas (família, nb, d, max|Λ-produto|, max|Λ-min|) com sementes 6201 (Haar) e 6202 (SYK τ=10)."""
+    out = []
+    for (k, nb, d) in cases:
+        n = k + nb
+        for fam, seed in (("haar", 6201), ("syk", 6202)):
+            rng = np.random.default_rng(seed + nb * 10 + d)
+            dp = dm = 0.0
+            for _ in range(N):
+                sd = int(rng.integers(1 << 30))
+                U = (unitary_group.rvs(2**n, random_state=np.random.default_rng(sd)) if fam == "haar"
+                     else syk_unitaries(n, (10.0,), np.random.default_rng(sd))[10.0])
+                for lam, prod, mn in lam_and_F(U, k, nb, d):
+                    dp, dm = max(dp, abs(lam - prod)), max(dm, abs(lam - mn))
+            out.append((fam, nb, d, dp, dm))
+    return out
+
+
 if __name__ == "__main__":
     which = sys.argv[1] if len(sys.argv) > 1 else "h52"
     if which == "evap":
