@@ -531,6 +531,26 @@ def saturating_code_ratio(rp: int) -> tuple[float, float, float]:
     return eps, eps2, eps2 / eps
 
 
+def trace_norm(A: np.ndarray) -> float:
+    return float(np.linalg.svd(A, compute_uv=False).sum())
+
+
+def trace_blindness_lower(V: np.ndarray, r: int, e: int, n_states: int, seed: int) -> float:
+    """Limite INFERIOR de ε_1 = sup_ρ ‖𝒩ᶜ(ρ) − Tr(ρ)ω‖₁ / ‖ρ‖₁ amostrando `n_states` ρ = |ψ><ψ| − |φ><φ|
+    (ψ ⊥ φ aleatórios, ‖ρ‖₁ = 2), ω = 𝒩ᶜ(1/l). Amostragem ⇒ só cota inferior do supremo."""
+    l = V.shape[1]
+    omega = complementary(V, r, e, np.eye(l) / l)
+    rng = np.random.default_rng(seed)
+    best = 0.0
+    for _ in range(n_states):
+        A = rng.normal(size=(l, 2)) + 1j * rng.normal(size=(l, 2))
+        Q, _ = np.linalg.qr(A)
+        rho = np.outer(Q[:, 0], Q[:, 0].conj()) - np.outer(Q[:, 1], Q[:, 1].conj())
+        D = complementary(V, r, e, rho)
+        best = max(best, trace_norm(D) / 2.0)
+    return best
+
+
 def dual_recovery_table(l: int, es, rs, N: int, seed: int):
     """Tabela da §6.14: {(e, r): (erro_med, erro_dp, cota_med, cota_dp, razão_mín, cota2_med, cota2_dp, razão2_mín)}
     (ddof=1); cota = DR4 (|E|²ε²), cota2 = refinada DR5 (|L|²ε²)."""

@@ -876,6 +876,31 @@ Resultado numérico (determinístico, sem amostragem): $\varepsilon=n^{-1/2}$, $
 
 **Limitações.** O cálculo de $\varepsilon$ e $\varepsilon'$ está no papel e confere com a numérica, mas não foi formalizado em Lean; é um único código (não genérico); a constante $\lvert E\rvert=2n$ de `approxBlind_step` dá $2n$ aqui, ou seja, a cota $\sqrt{\lvert R'\rvert}$ é melhor por $2\sqrt n$.
 
+### 7.16 Cegueira em norma de traço: Haar vs. código saturante (`trace_blindness_lower`)
+
+`MODEL`. Estima $\varepsilon_1=\sup_\rho\lVert\mathcal N^c(\rho)-\operatorname{Tr}\rho\,\omega\rVert_1/\lVert\rho\rVert_1$ **por baixo**, amostrando $\rho=\lvert\psi\rangle\!\langle\psi\rvert-\lvert\phi\rangle\!\langle\phi\rvert$ ($\psi\perp\phi$ aleatórios, $\lVert\rho\rVert_1=2$); amostragem só dá **limite inferior** do supremo. $\lvert L\rvert=2$.
+
+*Código saturante (§7.15)*, 200 estados, semente 1:
+
+| $n=\lvert R\rvert$ | $\lvert E\rvert$ | $\varepsilon_{\rm HS}$ | $\varepsilon_1\ (\ge)$ | $\sqrt{\lvert E\rvert}\,\varepsilon_{\rm HS}$ |
+|---|---|---|---|---|
+| 2 | 4 | $0{,}707$ | $1{,}000$ | $1{,}414$ |
+| 4 | 8 | $0{,}500$ | $1{,}000$ | $1{,}414$ |
+| 8 | 16 | $0{,}354$ | $1{,}000$ | $1{,}414$ |
+| 16 | 32 | $0{,}250$ | $1{,}000$ | $1{,}414$ |
+
+*Haar*, $\lvert E\rvert=2$, $N=8$ realizações × 100 estados, semente 5 (média ± desvio-padrão amostral):
+
+| $\lvert R\rvert$ | $\varepsilon_{\rm HS}$ | $\varepsilon_1\ (\ge)$ |
+|---|---|---|
+| 4 | $0{,}62\pm0{,}07$ | $0{,}62\pm0{,}07$ |
+| 16 | $0{,}31\pm0{,}05$ | $0{,}30\pm0{,}05$ |
+| 64 | $0{,}15\pm0{,}03$ | $0{,}148\pm0{,}030$ |
+
+**Leitura.** (i) No código saturante $\varepsilon_{\rm HS}\to0$ ($n^{-1/2}$) mas $\varepsilon_1\ge1$ **não depende de $n$** (cálculo: $\lVert\tfrac{\mathbb 1_n}{n}\otimes\delta\rVert_1=\lVert\delta\rVert_1$): a cegueira em HS **não implica** cegueira em traço; a razão $\varepsilon_1/\varepsilon_{\rm HS}\approx\sqrt n$ fica abaixo do fator $\sqrt{\lvert E\rvert}=\sqrt{2n}$ da conversão $\lVert\cdot\rVert_1\le\sqrt d\lVert\cdot\rVert_F$ (§6.12) — consistente, e quase saturando-a. Vale a condição de Page ($\lvert R\rvert\gg\lvert E\rvert\lvert L\rvert$)? Aqui $\lvert R\rvert=n\ll\lvert E\rvert\lvert L\rvert=4n$: **não vale**, e de fato não há recuperação. (ii) Em Haar com $\lvert E\rvert=2$ pequeno, $\varepsilon_1\approx\varepsilon_{\rm HS}$ (o fator $\sqrt d=\sqrt2$ não é realizado), ambos $\sim\lvert R\rvert^{-1/2}$.
+
+**Limitações.** $\varepsilon_1$ é só cota **inferior** (amostragem de $\rho$ de traço nulo específicos); sem barras no código saturante (determinístico); Haar só $\lvert E\rvert=2$; **não** testa a cota superior em traço (que exigiria a fase 2 em Lean).
+
 ---
 
 ## 8. Ligação entre as camadas
@@ -913,7 +938,7 @@ Petz P4 (Lean)             ──►  petz_kraus: F_e = 1 em código cego (testa
 | DR0–DR7 | recuperação aproximada pelo canal dual (HS; DR5/DR6 independem de $|E|$): $\lVert\mathcal N^\dagger\mathcal N-\tau\,\mathrm{id}\rVert\le(2S\varepsilon+\lvert E\rvert^2\varepsilon^2)$; caso exato $\mathcal N^\dagger\mathcal N=\tau\,\mathrm{id}$ | `dual_recovery_approx`, `dual_recovery_approx'`, `dual_recovery_approx_split`, `dual_tp_iff`, `dual_tp_card`, `dual_recovery_exact`, `dual_recovery_scaled`, `gram_eq_defect` | `Quantum/ApproxRecovery.lean` | `THEOREM` |
 | EV-A | cegueira aproximada (HS) persiste sob emissão: $\varepsilon\mapsto\lvert E\rvert\varepsilon$, resíduo $\sum_j K_j\omega K_j^\dagger$ (cota grosseira) | `defectC_step`, `hsNorm_kraus_sum_le`, `sum_hsNorm_emitK_sq`, `approxBlind_step`, `approxBlind_step_sqrt` (constante $\sqrt{\lvert R'\rvert}$), `approxBlind_step_two` | `Quantum/ApproxEvaporation.lean` | `THEOREM` |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
-| N1–N9 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits, escala $\varepsilon_{\rm HS}\sim|R|^{-1/2}$ (Haar, §7.7), dependência em $|E|,|L|$ (§7.8), Petz vs. dual (§7.9), $\delta/\varepsilon^2$ vs. $|L|$ (§7.10), $\varepsilon'/\varepsilon$ num passo de emissão (§7.11), norma do canal de emissão em traço nulo (§7.12), Haar vs. pior caso (§7.13), saturação de $\sqrt{\lvert R'\rvert}$ (§7.14), código explícito saturante (§7.15) | — | `experiments/…` | `MODEL` / numérico |
+| N1–N9 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits, escala $\varepsilon_{\rm HS}\sim|R|^{-1/2}$ (Haar, §7.7), dependência em $|E|,|L|$ (§7.8), Petz vs. dual (§7.9), $\delta/\varepsilon^2$ vs. $|L|$ (§7.10), $\varepsilon'/\varepsilon$ num passo de emissão (§7.11), norma do canal de emissão em traço nulo (§7.12), Haar vs. pior caso (§7.13), saturação de $\sqrt{\lvert R'\rvert}$ (§7.14), código explícito saturante (§7.15), cegueira em norma de traço (§7.16) | — | `experiments/…` | `MODEL` / numérico |
 
 **Como verificar tudo.**
 
