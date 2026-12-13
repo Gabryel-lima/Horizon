@@ -1340,11 +1340,30 @@ Cada $\Lambda_{bb}\le F_a$ para os dois $a$ anticomutantes, então vale o mínim
 
 > **H21 (formulada antes de rodar).** $F_e(\mathrm{Petz}\circ\mathcal N)\le B$. Refutação: $F_e-B>10^{-9}$. (Como segue de H20, só a **folga** $B-F_e$ é informativa.)
 
-**Resultado** ($k=1$, $n=4$, $n_B=3$, $d=2$; 80 códigos por família, semente 99; 30 por família no `make validate`): nenhuma violação ($\max(F_e-B)=10^{-15}$). Folga $B-F_e$: Clifford exato $\le5\times10^{-9}$ (**cota saturada**, $B=F_e$); Clifford perturbado ($\theta\le1$) média $0{,}004$, máx $0{,}014$; Haar média $0{,}019$, máx $0{,}032$. Teste: `test_h21_*`; validação: `h_fe_bound`.
+**Resultado** ($k=1$, $n=4$, $n_B=3$, $d=2$; 80 códigos por família, semente 99; 30 por família no `make validate`): nenhuma violação ($\max(F_e-B)=10^{-15}$). Folga $B-F_e$: Clifford exato $\le5\times10^{-9}$ (**cota saturada**, $B=F_e$); Clifford perturbado ($\theta\le1$) média $0{,}004$, máx $0{,}014$; Haar ($d=2$) média $0{,}019$, máx $0{,}032$. **Correção (§7.32):** estes números de Haar são só para $d=2$; para $d=1$ a folga é $\approx0{,}12$. Teste: `test_h21_*`; validação: `h_fe_bound`.
 
-**Leitura.** Como $B$ limita *toda* recuperação, a folga limita **quão longe do ótimo** Petz está: neste tamanho, no máximo $0{,}032$ em $F_e$ (Haar). Isto é uma afirmação numérica de $n=4$, $k=1$, não um teorema de quase-otimalidade de Petz.
+**Leitura.** Como $B$ limita *toda* recuperação, a folga limita **quão longe do ótimo** Petz está: neste tamanho, no máximo $0{,}032$ em $F_e$ em Haar com $d=2$ (e $\approx0{,}13$ com $d=1$, §7.32). Isto é uma afirmação numérica de $n=4$, $k=1$, não um teorema de quase-otimalidade de Petz.
 
 **O que NÃO foi provado.** (i) A cota depende da prova de papel de H20 (revisada pelo Opus, não formalizada) e da identidade $F_e=\frac14\sum\Lambda_{bb}$ (padrão, não formalizada). (ii) Só $k=1$ e $n=4$: não sei como a folga cresce com $n$; em Haar a decodificação de Petz tem $1-F_e\approx$ constante (H14), então a folga pode ficar finita ou não. (iii) A cota ignora relações de complementaridade entre $F_X,F_Y,F_Z$ (o ambiente não distingue bem Paulis anticomutantes ao mesmo tempo); uma cota que as use poderia ser mais justa ou mais forte, **não derivada**.
+
+### 7.32 A folga $B-F_e(\mathrm{Petz})$ em Haar estabiliza em $n_B$ (H22, numérica)
+
+`MODEL`. Pergunta (§7.31): a folga cresce, cai ou fica constante quando $n_B$ aumenta ($k=1$, $d$ fixo, $U$ de Haar)? Raciocínio (inferência, não prova): com $d$ fixo, $|R|/|E|=2^{2d-k}$ não depende de $n_B$, e $1-F_e$ é constante em $n_B$ (H14).
+
+> **H22 (formulada antes de rodar).** A folga fica aproximadamente constante em $n_B$: $\lvert\text{folga}(n_B{=}5)-\text{folga}(n_B{=}3)\rvert<0{,}02$ para $d=1,2$. Refutação: diferença $\ge0{,}02$.
+
+**Resultado** ($N=20$ por ponto, semente 2222, desvio-padrão ddof=1; `fe_gap_nb_table`):
+
+| $d$ | $n_B=2$ | $n_B=3$ | $n_B=4$ | $n_B=5$ |
+|---|---|---|---|---|
+| 1 | $0{,}095\pm0{,}026$ | $0{,}115\pm0{,}010$ | $0{,}120\pm0{,}005$ | $0{,}124\pm0{,}002$ |
+| 2 | $0{,}009\pm0{,}005$ | $0{,}019\pm0{,}005$ | $0{,}022\pm0{,}003$ | $0{,}024\pm0{,}001$ |
+
+Diferenças $\text{folga}(5)-\text{folga}(3)$: $0{,}009$ ($d=1$) e $0{,}005$ ($d=2$); **H22 não foi refutada**. Em todos os 160 códigos $B-F_e>0$ (mínimo $1{,}5\times10^{-3}$). $F_e(\mathrm{Petz})$: $d=1\approx0{,}765$, $d=2\approx0{,}951$ em $n_B=5$.
+
+**Leitura e cuidados.** (i) A folga **ainda sobe devagar** ($d=1$: $+0{,}020,\ +0{,}005,\ +0{,}005$): “estabiliza” é o que o critério $<0{,}02$ diz; não distingue saturação de crescimento lento (por ex. logarítmico). Só $n_B\le5$. (ii) O desvio-padrão cai com $n_B$ (concentração de medida), então o valor típico é bem determinado. (iii) **Folga grande não significa que Petz é ruim:** $B$ é só uma cota superior para toda recuperação, e pode ser frouxa. A folga de $0{,}12$ ($d=1$) deixa em aberto se o ótimo está perto de $B$ ou de Petz. Não calculei a recuperação ótima (um SDP). (iv) A correção de §7.31: “Petz a $\le0{,}032$ do ótimo” vale só para $d=2$.
+
+**O que NÃO foi provado.** Estabilização para $n_B\to\infty$; qualquer relação entre $B$ e a recuperação ótima; $k\ge2$.
 
 
 ---
@@ -1375,6 +1394,7 @@ Cada $\Lambda_{bb}\le F_a$ para os dois $a$ anticomutantes, então vale o mínim
 | EF1–EF6 | fidelidade de emaranhamento: produto tensorial, $F_e\le1$, desfasamento em $m$ setores ($\ge1/m$, $=1/m$ com postos iguais), apagamento $1/l^2$, desfasamento $\otimes$ apagamento $=1/(m\,l'^2)$ | `entFid_kron`, `entFid_le_one`, `one_div_card_le_entFid`, `entFid_dephase`, `entFid_erase`, `entFid_dephase_kron_erase` | `Quantum/EntanglementFidelity.lean` | `THEOREM` (aritmética dos canais-modelo; a ponte para Petz em estabilizadores é **conjectura**, §7.26) |
 | SD1–SD3 | dualidade simplética sobre $\mathbb F_2$: forma não degenerada, $\lvert S\rvert\cdot\lvert S^\perp\rvert=4^k$, $\lvert S^\perp\rvert/4^k=1/\lvert S\rvert$ | `sympForm_nondegenerate`, `card_mul_card_orthogonal`, `card_orthogonal_div` | `Codes/SymplecticDuality.lean` | `THEOREM` (só a contagem; a ponte para Petz é H17, numérica, §7.28) |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
+| H22 | folga $B-F_e(\mathrm{Petz})$ em Haar ($k=1$): estabiliza em $n_B$ ($d=1\approx0{,}12$, $d=2\approx0{,}024$) (§7.32) | — | `experiments/petz_numerics/recovery.py` | numérico, hipótese não refutada |
 | H21 | $F_e(\mathcal R\circ\mathcal N)\le\frac14(1+\sum_b\min_{a\perp b}F_a)$, $k=1$; saturada em Clifford, folga $\le0{,}032$ para Petz (§7.31) | — | `experiments/petz_numerics/recovery.py` | dedução no papel + numérico |
 | H20 | $\lVert\Lambda(|+\rangle\langle-|)\rVert_1\le F(\sigma_+,\sigma_-)$ e $\Lambda_{bb}\le F$ para **toda** recuperação ($k=1$): dedução no papel (lema de purificações + monotonia de $F$), revisada pelo Opus; 960+960 checagens numéricas (§7.30) | — | `experiments/petz_numerics/recovery.py` | dedução no papel (não Lean) |
 | H18 | cota $\Lambda_{bb}\le F(\sigma_+,\sigma_-)$ em códigos aproximados ($k=1$; 1944 pares sem violação; satura em Clifford) (§7.29) | — | `experiments/petz_numerics/recovery.py` | numérico, conjectura |
