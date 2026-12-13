@@ -29,3 +29,22 @@ def test_h52_bound_and_h53_refuted():
     assert max(r[4] - r[5] for r in rows) < 1e-9          # H52 não refutada
     med = lambda t: float(np.median([r[5] - r[4] for r in rows if r[3] == t]))
     assert med(0) < 1e-9 and not med(16) > 0.05            # H53 refutada (mediana em τ=16 não passa de 0,05)
+
+
+def test_majorana_algebra_and_syk_hermitian():
+    chi = b.majoranas(3)
+    for i in range(6):
+        for j in range(6):
+            assert np.allclose(chi[i] @ chi[j] + chi[j] @ chi[i], (1.0 if i == j else 0.0) * np.eye(8))
+    H = b.syk_hamiltonian(4, np.random.default_rng(1))
+    assert np.allclose(H, H.conj().T)
+
+
+def test_h55_h56_syk():
+    rows = b.h55_h56()
+    assert len(rows) == 360
+    assert max(r[5] - r[6] for r in rows) < 1e-9                       # H55 não refutada
+    for case in {r[1:4] for r in rows}:                                # H56 não refutada
+        syk = np.mean([r[5] for r in rows if r[0] == "syk" and r[1:4] == case and r[4] == 50.0])
+        haar = np.mean([r[5] for r in rows if r[0] == "haar" and r[1:4] == case])
+        assert abs(syk - haar) < 0.1

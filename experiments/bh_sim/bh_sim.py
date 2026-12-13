@@ -113,9 +113,76 @@ def h52_h53(seed0: int = 5201, n_seeds: int = 10, layers: int = 8,
     return rows
 
 
+# ---------------- Fase 2: SYK_4 pequeno (§7.58) ----------------
+def majoranas(n: int) -> list[np.ndarray]:
+    """2n Majoranas (Jordan–Wigner), {χ_i, χ_j} = δ_ij  (χ = (X ou Y)/√2 com cadeia de Z)."""
+    X = np.array([[0, 1], [1, 0]], dtype=complex)
+    Y = np.array([[0, -1j], [1j, 0]])
+    Z = np.diag([1.0, -1.0]).astype(complex)
+    I2 = np.eye(2, dtype=complex)
+    out = []
+    for j in range(n):
+        for P in (X, Y):
+            ops = [Z] * j + [P] + [I2] * (n - j - 1)
+            m = np.eye(1, dtype=complex)
+            for o in ops:
+                m = np.kron(m, o)
+            out.append(m / np.sqrt(2))
+    return out
+
+
+def syk_hamiltonian(n: int, rng: np.random.Generator) -> np.ndarray:
+    import itertools
+    chi = majoranas(n)
+    N = 2 * n
+    sig = np.sqrt(6.0 / N**3)
+    H = np.zeros((2**n, 2**n), dtype=complex)
+    for i, j, k, l in itertools.combinations(range(N), 4):
+        H += rng.normal(0, sig) * (chi[i] @ chi[j] @ chi[k] @ chi[l])
+    return (H + H.conj().T) / 2
+
+
+def syk_unitaries(n: int, ts, rng: np.random.Generator) -> dict:
+    H = syk_hamiltonian(n, rng)
+    E, W = np.linalg.eigh(H)
+    return {t: (W * np.exp(-1j * E * t)) @ W.conj().T for t in ts}
+
+
+SYK_TS = (0.0, 0.5, 1.0, 2.0, 5.0, 10.0, 20.0, 50.0)
+
+
+def h55_h56(seed_syk: int = 5801, seed_haar: int = 5802, N: int = 20, cases=((1, 4, 2), (2, 3, 2)), ts=SYK_TS):
+    """Linhas (família, k, nb, d, t, fe, B); família 'syk' (t em ts) e 'haar' (t = nan)."""
+    rs, rh = np.random.default_rng(seed_syk), np.random.default_rng(seed_haar)
+    rows = []
+    for k, nb, d in cases:
+        n = k + nb
+        for _ in range(N):
+            for t, U in syk_unitaries(n, ts, np.random.default_rng(int(rs.integers(1 << 30)))).items():
+                V, r, e = rc.hp_code_from_unitary(U, k, nb, d)
+                rows.append(("syk", k, nb, d, t, float(rc.entanglement_fidelity(V, r, e, rc.petz_kraus(V, r, e))),
+                             float(h.bound_B(V, r, e, k))))
+            U = unitary_group.rvs(2**n, random_state=np.random.default_rng(int(rh.integers(1 << 30))))
+            V, r, e = rc.hp_code_from_unitary(U, k, nb, d)
+            rows.append(("haar", k, nb, d, float("nan"), float(rc.entanglement_fidelity(V, r, e, rc.petz_kraus(V, r, e))),
+                         float(h.bound_B(V, r, e, k))))
+    return rows
+
+
 if __name__ == "__main__":
     which = sys.argv[1] if len(sys.argv) > 1 else "h52"
-    if which == "h54":
+    if which == "syk":
+        rows = h55_h56()
+        print("casos:", len(rows), "max(fe-B):", max(r[5] - r[6] for r in rows))
+        for (k, nb, d) in sorted({r[1:4] for r in rows}):
+            for t in SYK_TS:
+                sel = [r for r in rows if r[0] == "syk" and r[1:4] == (k, nb, d) and r[4] == t]
+                print((k, nb, d), "t", t, "fe média", round(float(np.mean([r[5] for r in sel])), 4), "dp",
+                      round(float(np.std([r[5] for r in sel], ddof=1)), 4), "gap média", round(float(np.mean([r[6] - r[5] for r in sel])), 4))
+            sel = [r for r in rows if r[0] == "haar" and r[1:4] == (k, nb, d)]
+            print((k, nb, d), "Haar fe média", round(float(np.mean([r[5] for r in sel])), 4), "dp",
+                  round(float(np.std([r[5] for r in sel], ddof=1)), 4), "N", len(sel))
+    elif which == "h54":
         for r in h54():
             print(r)
     else:
