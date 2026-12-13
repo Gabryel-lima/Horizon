@@ -606,6 +606,24 @@ Inclinações log–log em $\lvert R\rvert$ (ajuste empírico sobre 4 pontos, **
 * A complete positividade de $\tau^{-1}\mathcal N^\dagger$ é evidente pela forma de Kraus, mas **não** foi enunciada em Lean.
 * $\tau=\lVert\omega\rVert_F^2$ é a pureza de $\omega$ quando $\omega$ é estado (então $\tau\ge1/\lvert E\rvert$); com $\omega$ geral $\tau$ pode ser 0 (e DR4 não se aplica).
 
+### 6.15 Cegueira aproximada sob emissão — `Horizon/Quantum/ApproxEvaporation.lean`
+
+**Pergunta.** A §6.13 mostra que a cegueira *exata* persiste num passo de evaporação (`blind_step`). Se o complemento só é $\varepsilon$-cego em HS, o que sobra depois de emitir um qubit/modo?
+
+**Enunciado (`approxBlind_step`).** Seja $V$ com `ApproxBlind V ω ε` e $U:E\to R'\otimes E'$ com $U^\dagger U=\mathbb 1$. Então `stepV V U` é `ApproxBlind` com resíduo $\omega'=\sum_j K_j\,\omega\,K_j^\dagger$ e constante $\lvert E\rvert\,\varepsilon$, onde $K_j=$ `emitK U j` são os operadores de Kraus de emissão, $(K_j)_{ba}=U_{(j,b),a}$.
+
+**Legenda.** $D_C(\rho)=\mathcal N^c(\rho)-\operatorname{Tr}(\rho)\,\omega$ (defeito de cegueira); $\lVert\cdot\rVert_F$ = HS.
+
+**Prova.**
+1. (`defectC_step`) De `chanC_step`, $\mathcal N^c_{\rm novo}(\rho)=\sum_j K_j\,\mathcal N^c(\rho)\,K_j^\dagger$; subtraindo $\operatorname{Tr}(\rho)\,\omega'=\sum_j K_j(\operatorname{Tr}(\rho)\omega)K_j^\dagger$ sai $D_C^{\rm novo}(\rho)=\sum_j K_j D_C(\rho)K_j^\dagger$: o defeito evolui pelo **mesmo** canal que o resíduo.
+2. (`hsNorm_kraus_sum_le`) Desigualdade triangular e $\lVert ABC\rVert_F\le\lVert A\rVert_F\lVert B\rVert_F\lVert C\rVert_F$ (com $\lVert K^\dagger\rVert_F=\lVert K\rVert_F$): $\lVert\sum_j K_jXK_j^\dagger\rVert_F\le(\sum_j\lVert K_j\rVert_F^2)\lVert X\rVert_F$.
+3. (`sum_hsNorm_emitK_sq`) $\sum_j\lVert K_j\rVert_F^2=\sum_{j,b,a}\lvert U_{(j,b),a}\rvert^2=\sum_a (U^\dagger U)_{aa}=\lvert E\rvert$.
+4. Juntando: $\lVert D_C^{\rm novo}(\rho)\rVert_F\le\lvert E\rvert\varepsilon\lVert\rho\rVert_F$.
+
+**Leitura física.** A cegueira aproximada **não é destruída de forma descontrolada** pela emissão; $\varepsilon=0$ recupera `blind_step`.
+
+**Limitações.** A constante $\lvert E\rvert$ é *pessimista* (usa só submultiplicatividade; não aproveita que o canal de emissão é trace-preserving e aqui age sobre um defeito de traço nulo). Itera mal: $k$ passos dão $\lvert E\rvert^k\varepsilon$ por este argumento. Norma HS, não traço. Não há cota inferior nem exemplo de saturação.
+
 ---
 
 ## 7. Modelos numéricos e semiclássicos (Python)
@@ -788,6 +806,7 @@ Petz P4 (Lean)             ──►  petz_kraus: F_e = 1 em código cego (testa
 | AK0–AK3 | KL aproximado, fase 1 (Hilbert–Schmidt): adjunção, dualidade ε↔ε (também sem ω hermitiana), caso ε=0 | `defect_adjoint`, `approxBlind_iff_approxKL`, `approxBlind_iff_approxKL'`, `approxBlind_zero_iff` | `Quantum/ApproxBlind.lean` | `THEOREM` |
 | EV0–EV4, ET1–ET3 | modelo discreto de evaporação: complemento evolui por Kraus, cegueira e recuperação persistem; linha do tempo do $[[5,1,3]]$ | `stepV_eq`, `chanC_step`, `blind_step`, `stepV_isometry`, `recovery_persists`, `five_qubit_timeline`, `five_qubit_recovery_timeline`, `emitU_isometry`, `stepV_fiveV` | `Quantum/Evaporation.lean`, `Codes/EvaporacaoCincoQubits.lean` | `THEOREM` |
 | DR0–DR7 | recuperação aproximada pelo canal dual (HS; DR5/DR6 independem de $|E|$): $\lVert\mathcal N^\dagger\mathcal N-\tau\,\mathrm{id}\rVert\le(2S\varepsilon+\lvert E\rvert^2\varepsilon^2)$; caso exato $\mathcal N^\dagger\mathcal N=\tau\,\mathrm{id}$ | `dual_recovery_approx`, `dual_recovery_approx'`, `dual_recovery_approx_split`, `dual_tp_iff`, `dual_tp_card`, `dual_recovery_exact`, `dual_recovery_scaled`, `gram_eq_defect` | `Quantum/ApproxRecovery.lean` | `THEOREM` |
+| EV-A | cegueira aproximada (HS) persiste sob emissão: $\varepsilon\mapsto\lvert E\rvert\varepsilon$, resíduo $\sum_j K_j\omega K_j^\dagger$ (cota grosseira) | `defectC_step`, `hsNorm_kraus_sum_le`, `sum_hsNorm_emitK_sq`, `approxBlind_step` | `Quantum/ApproxEvaporation.lean` | `THEOREM` |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
 | N1–N9 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits, escala $\varepsilon_{\rm HS}\sim|R|^{-1/2}$ (Haar, §7.7), dependência em $|E|,|L|$ (§7.8), Petz vs. dual (§7.9), $\delta/\varepsilon^2$ vs. $|L|$ (§7.10) | — | `experiments/…` | `MODEL` / numérico |
 
