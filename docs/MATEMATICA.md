@@ -1510,6 +1510,23 @@ Em Clifford exato $F_a\in\{0,1\}$ ($F_a=0\iff a\in S$) e $B(V)=\lvert S^\perp\rv
 
 **O que NÃO foi provado.** (a) $F_e\le B(V)$ para $k\ge2$ e estados mistos $\Pi_\pm$ não tem prova (a de §7.30 é $k=1$, estados puros); 96 casos, $k\le2$, $n\le6$. (b) A cota é **justa só em Clifford**; para Haar é frouxa, e não há cota justa para códigos não Clifford genéricos. (c) Dopagem *genuína* (um qubit em $R$, outro em $E$) foi pouco amostrada (poucos casos). (d) Vazamento “geral” (canais não HP) não foi tocado. (e) Nada em Lean.
 
+### 7.57 Simulador leve com scrambler realista, fase 1: circuito local com portas T (pré-registro H52–H54)
+
+`MODEL`. Pedido: evoluir o brinquedo (Clifford + Bell perfeito) para referências mais realistas, com um simulador leve. **Fase 1** (esta): scrambler **local** (brickwork) com um número ajustável $\tau$ de portas $T$ (não Clifford) inseridas ao longo do circuito, não só no fim (§7.56 mostrou que uma porta em $R$ ou em $E$ depois de $U$ não muda $F_e$). Código: `experiments/bh_sim/bh_sim.py`. Fase 2 (SYK pequeno) fica para outro PR. **Limite declarado:** $n\le 8$ qubits; isto testa se os resultados de Clifford sobrevivem a scramblers mais realistas, **não** descreve um buraco negro astrofísico.
+
+> **H52.** $F_e(\text{Petz})\le B(V)$ (H51, §7.56) em todos os circuitos locais com $T$. *Refutação:* $F_e-B>10^{-9}$ em qualquer caso.
+> **H53.** A folga $B-F_e$ cresce com $\tau$: mediana em $\tau=0$ é $<10^{-9}$ (Clifford satura) e mediana em $\tau=16$ é $>0{,}05$. *Refutação:* qualquer uma das duas falha.
+> **H54 (validação do simulador, não é física nova).** Brickwork de portas de 2 qubits Haar com profundidade $\ge2n$, $n=8$: a entropia média de von Neumann dos primeiros $t$ qubits de $U|0\rangle$ fica a $\le0{,}1$ bit do valor de Page $S_{\rm Page}(t)=\tfrac1{\ln2}\big(\sum_{j=2^{\,n-t}+1}^{2^{\,n}}\tfrac1j-\tfrac{2^t-1}{2^{\,n-t+1}}\big)$ ($t\le n/2$; simetria $t\leftrightarrow n-t$), para todo $t$. *Refutação:* desvio $>0{,}1$ bit em algum $t$ com $N=20$ amostras.
+
+**Protocolo (fixado antes de rodar).** $(k,n_B,d)\in\{(1,4,2),(2,3,2)\}$; circuito: 8 camadas, cada uma com $H$/$S$ aleatórios por qubit e CNOT em brickwork; $\tau\in\{0,1,2,4,8,16\}$ portas $T$ em posições (camada, qubit) uniformes; 10 sementes por $(\text{caso},\tau)$ (semente base 5201). Mede-se $F_e$ do Petz $(\sigma=\mathbb 1/l)$ e $B(V)$.
+
+**Resultado (`experiments/bh_sim/bh_sim.py`, testes `tests/test_bh_sim.py`).**
+* **H54 (validação) não refutada:** $n=8$, $N=20$, profundidade $16$; desvio máximo da entropia média em relação a Page $=0{,}071$ bit (em $t=5$; $t=1,\dots,7$: $0{,}006;\,0{,}018;\,0{,}056;\,0{,}056;\,0{,}071;\,0{,}026;\,0{,}012$). As médias ficam **abaixo** de Page em todo $t$, como se espera de profundidade finita. O simulador reproduz a curva de Page.
+* **H52 não refutada:** 120 casos, $\max(F_e-B)=4\times10^{-15}$ (reforça a H51 numa família não Clifford **local**).
+* **H53 refutada.** Mediana de $B-F_e$: $0$ em $\tau=0$ (ok), mas em $\tau=16$ é $0$ para $(1,4,2)$ e $0{,}0093$ para $(2,3,2)$, não $>0{,}05$. Observação **exploratória** (não pré-registrada): a folga $>10^{-6}$ só aparece a partir de $\tau=4$ e em $5/20$, $4/20$ e $6/20$ dos casos para $\tau=4,8,16$ (máx. $0{,}28;\,0{,}40;\,0{,}37$), nunca para $\tau\le2$. Ou seja, $B$ continua **justa na maioria dos casos** locais com $T$ (diferente de Haar global, §7.56) e se solta em uma fração; o efeito é **por caso**, não na mediana. $F_e$ médio por $\tau=0,1,2,4,8,16$: $0{,}90;\,0{,}78;\,0{,}94;\,0{,}82;\,0{,}87;\,0{,}92$, **não monótono** (N=20 por ponto, desvio grande; não interpreto a tendência).
+
+**O que NÃO foi provado.** (a) $n\le8$ qubits, profundidade 8 fixa para H52/H53 (não varrida), $N=10$ sementes por $(\text{caso},\tau)$ e apenas dois $(k,n_B,d)$. (b) A não monotonicidade de $F_e$ em $\tau$ pode ser ruído; não testei. (c) “Realista” aqui = circuito caótico local, **não** SYK nem gravidade; a fase 2 (Hamiltoniano) ainda não existe. (d) A curva de Page validada é a de um estado puro aleatório, **não** da evaporação com emissão por passos (`evaporation_step_V` não foi usada nesta fase). (e) Nada em Lean.
+
 ## 8. Ligação entre as camadas
 
 ```text
@@ -1982,6 +1999,7 @@ e $\Lambda_b\le F_a$ (H20, §7.30) é, neste modelo, **Cauchy–Schwarz**. A igu
 | H17-PHYS | forma física $V=(\mathbb 1_{R_e}\otimes W)(\lvert\Phi\rangle\otimes\lvert m\rangle)$: $F_e=1/\lvert S\rvert$ para $W$ Clifford em $(B,m)$ | `idKron_isCl`, `entFid_hp_physical` | `Codes/HPPhysical.lean` | `THEOREM` (§6.31) |
 | H17-TP | Petz completado a canal TP tem $F_e=1/\lvert S\rvert$ exato | `tpPetz_tp`, `entFid_tpPetz` | `Codes/StabilizerPetzTP.lean` | `THEOREM` condicional a `StabIso` (§6.32) |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
+| H52–H54 | simulador fase 1: $F_e\le B$ em circuitos locais com $T$ (120 casos, $4\times10^{-15}$); H53 (folga cresce com $\tau$) refutada; Page validada ($\le0{,}071$ bit) (§7.57) | — | `experiments/bh_sim/bh_sim.py` | H52, H54 não refutadas; H53 refutada |
 | H51 | cota $F_e\le B(V)$ (HP não Clifford): 96 casos, $\max(F_e-B)=1{,}1\times10^{-15}$; justa em Clifford, frouxa em Haar (§7.56) | — | `experiments/petz_numerics/h44_h45.py` | não refutada (numérico) |
 | H50 | simetria $F_e(\sigma)=F_e(P\sigma P^\dagger)$ para todo Pauli lógico: 1300 casos, $\max\lvert\Delta\rvert=3{,}7\times10^{-15}$ (§7.55) | prova no papel (covariância) | `experiments/petz_numerics/h44_h45.py` | teorema (papel) + numérica |
 | H49 | cota inferior $F_e(\sigma)\ge F_{\rm pred}(\sigma)$: 200 pares, 125 com $\lvert S\rvert>1$, folga mín. $3{,}2\times10^{-6}$ (§7.54) | — | `experiments/petz_numerics/h44_h45.py` | não refutada (numérico) |

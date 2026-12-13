@@ -1,0 +1,129 @@
+"""Simulador leve de evaporação/HP com scrambler local (fase 1, §7.57).
+
+Circuito brickwork local (H/S aleatórios + CNOT) com `n_t` portas T inseridas ao longo do circuito,
+ou brickwork de portas de 2 qubits Haar. Qubit 0 = bit mais significativo.
+Reaproveita o código de HP e de Petz de `experiments/petz_numerics`.
+"""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import numpy as np
+from scipy.stats import unitary_group
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "petz_numerics"))
+import h44_h45 as h  # noqa: E402
+import recovery as rc  # noqa: E402
+
+H1 = np.array([[1, 1], [1, -1]], dtype=complex) / np.sqrt(2)
+S1 = np.diag([1, 1j])
+T1 = np.diag([1, np.exp(1j * np.pi / 4)])
+
+
+def apply_1q(U: np.ndarray, g: np.ndarray, q: int, n: int) -> np.ndarray:
+    """Aplica g ao qubit q de U (n qubits, matriz 2^n × 2^n, à esquerda)."""
+    T = U.reshape((2,) * n + (-1,))
+    T = np.moveaxis(np.tensordot(g, T, axes=([1], [q])), 0, q)
+    return T.reshape(U.shape)
+
+
+def apply_2q(U: np.ndarray, g: np.ndarray, a: int, b: int, n: int) -> np.ndarray:
+    """Aplica g (4×4, ordem (a,b)) aos qubits a,b."""
+    T = U.reshape((2,) * n + (-1,))
+    g4 = g.reshape(2, 2, 2, 2)
+    T = np.tensordot(g4, T, axes=([2, 3], [a, b]))
+    T = np.moveaxis(T, [0, 1], [a, b])
+    return T.reshape(U.shape)
+
+
+CNOT = np.array([[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 0, 1], [0, 0, 1, 0]], dtype=complex)
+
+
+def local_circuit(n: int, layers: int, n_t: int, rng: np.random.Generator) -> np.ndarray:
+    """Brickwork local: por camada, H/S/𝟙 aleatório em cada qubit e CNOT em pares alternados;
+    `n_t` portas T em posições (camada, qubit) uniformes (com reposição)."""
+    spots = [(int(rng.integers(layers)), int(rng.integers(n))) for _ in range(n_t)]
+    U = np.eye(2**n, dtype=complex)
+    for L in range(layers):
+        for q in range(n):
+            c = int(rng.integers(3))
+            if c == 1:
+                U = apply_1q(U, H1, q, n)
+            elif c == 2:
+                U = apply_1q(U, S1, q, n)
+        for q in range(L % 2, n - 1, 2):
+            U = apply_2q(U, CNOT, q, q + 1, n)
+        for (l, q) in spots:
+            if l == L:
+                U = apply_1q(U, T1, q, n)
+    return U
+
+
+def haar_brickwork(n: int, layers: int, rng: np.random.Generator) -> np.ndarray:
+    U = np.eye(2**n, dtype=complex)
+    for L in range(layers):
+        for q in range(L % 2, n - 1, 2):
+            g = unitary_group.rvs(4, random_state=rng)
+            U = apply_2q(U, g, q, q + 1, n)
+    return U
+
+
+def entropy_first_t(psi: np.ndarray, n: int, t: int) -> float:
+    """Entropia (bits) dos t primeiros qubits de |ψ⟩."""
+    s = np.linalg.svd(psi.reshape(2**t, 2 ** (n - t)), compute_uv=False) ** 2
+    s = s[s > 1e-14]
+    return float(-(s * np.log2(s)).sum())
+
+
+def page_entropy_bits(n: int, t: int) -> float:
+    """Valor de Page (bits) para t qubits de n (estado Haar puro)."""
+    t = min(t, n - t)
+    m, big = 2**t, 2 ** (n - t)
+    nats = sum(1.0 / j for j in range(big + 1, m * big + 1)) - (m - 1) / (2.0 * big)
+    return nats / np.log(2)
+
+
+def h54(seed0: int = 5401, n: int = 8, N: int = 20):
+    """H54: brickwork Haar de profundidade 2n: entropia média vs Page. Linhas: (t, média, Page, |Δ|)."""
+    rng = np.random.default_rng(seed0)
+    ents = {t: [] for t in range(1, n)}
+    for _ in range(N):
+        U = haar_brickwork(n, 2 * n, rng)
+        psi = U[:, 0]
+        for t in ents:
+            ents[t].append(entropy_first_t(psi, n, t))
+    return [(t, float(np.mean(v)), page_entropy_bits(n, t), abs(float(np.mean(v)) - page_entropy_bits(n, t)))
+            for t, v in ents.items()]
+
+
+def h52_h53(seed0: int = 5201, n_seeds: int = 10, layers: int = 8,
+            cases=((1, 4, 2), (2, 3, 2)), ts=(0, 1, 2, 4, 8, 16)):
+    """H52/H53: linhas (k, nb, d, n_t, fe, B)."""
+    rng = np.random.default_rng(seed0)
+    rows = []
+    for k, nb, d in cases:
+        n = k + nb
+        for n_t in ts:
+            for _ in range(n_seeds):
+                U = local_circuit(n, layers, n_t, np.random.default_rng(int(rng.integers(1 << 30))))
+                V, r, e = rc.hp_code_from_unitary(U, k, nb, d)
+                fe = rc.entanglement_fidelity(V, r, e, rc.petz_kraus(V, r, e))
+                rows.append((k, nb, d, n_t, float(fe), float(h.bound_B(V, r, e, k))))
+    return rows
+
+
+if __name__ == "__main__":
+    which = sys.argv[1] if len(sys.argv) > 1 else "h52"
+    if which == "h54":
+        for r in h54():
+            print(r)
+    else:
+        rows = h52_h53()
+        print("casos:", len(rows), "max(fe-B):", max(r[4] - r[5] for r in rows))
+        for (k, nb, d) in sorted({r[:3] for r in rows}):
+            for n_t in sorted({r[3] for r in rows}):
+                sel = [r for r in rows if r[:3] == (k, nb, d) and r[3] == n_t]
+                g = [r[5] - r[4] for r in sel]
+                print((k, nb, d), "n_t", n_t, "gap mediana", round(float(np.median(g)), 4), "fe mediana",
+                      round(float(np.median([r[4] for r in sel])), 4))
