@@ -831,3 +831,29 @@ def test_h45_optimal_recovery_never_exceeds_inverse_leak_group():
             opt = rc.optimal_recovery_fe(V, r, e, restarts=2, iters=150, seed=s)
             assert opt <= 1 / len(S) + 1e-8
             assert opt >= 1 / len(S) - 1e-6
+
+
+def test_h17_lemma_L1_recoverable_on_R_iff_in_commutant():
+    """§7.50 L1/L2: (h⊗1)V = VP tem solução h só em R sse P ∈ S⊥; ρ=𝒩(1/l) é projetor normalizado."""
+    import itertools
+    import h44_h45 as hh
+    import stabilizer_hp as sh
+    rng = np.random.default_rng(77)
+    n_in = n_out = 0
+    for k, nb, d in ((1, 3, 1), (2, 3, 2), (2, 3, 3)):
+        for _ in range(2):
+            V, r, e, S = hh.clifford_case(k, nb, d, int(rng.integers(1 << 30)))
+            perp = set(sh.commutant_paulis(S, k))
+            ev = np.linalg.eigvalsh(rc.channel(V, r, e, np.eye(2**k) / 2**k))
+            nz = ev[ev > 1e-10]
+            assert np.ptp(nz) < 1e-9
+            A = V.reshape(r, e * 2**k)
+            for xs in itertools.product((0, 1), repeat=2 * k):
+                lab = (tuple(xs[:k]), tuple(xs[k:]))
+                B = (V @ rc.logical_pauli(*lab)).reshape(r, e * 2**k)
+                h = B @ np.linalg.pinv(A, rcond=1e-10)
+                ok = np.abs(h @ A - B).max() < 1e-9
+                assert ok == (lab in perp)
+                n_in += ok
+                n_out += not ok
+    assert n_in > 0 and n_out > 0
