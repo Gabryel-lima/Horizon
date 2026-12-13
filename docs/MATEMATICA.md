@@ -739,7 +739,23 @@ $$\sum_a\operatorname{Tr}\!\bigl(B_a^\dagger\Lambda(B_a)\bigr)=c\sum_i\operatorn
 
 **Leitura física.** $F_e$ é a média dos "autovalores de Pauli" porque os Paulis formam uma base de erro ortogonal com twirl $c=l$: então $\sum_a\operatorname{Tr}(P_a^\dagger\Lambda P_a)=l^3F_e$, isto é $F_e=\frac1{l^2}\sum_a\Lambda_{aa}$ com $\Lambda_{aa}=\operatorname{Tr}(P_a^\dagger\Lambda(P_a))/l$ e $l^2=4^k$.
 
-**O que NÃO está provado.** (a) **Os Paulis tensoriais satisfazem a hipótese com $c=2^k$ e $\lvert\kappa\rvert=4^k$** (falta formalizar a base de Pauli em $k$ qubits); portanto a identidade $F_e=\frac1{4^k}\sum\Lambda_{aa}$ da §7.28 **ainda não** está em Lean para Paulis, só a parte abstrata. (b) Nada sobre Petz nem sobre H17. (c) Não há hipótese de CPTP (não precisa).
+**O que NÃO está provado.** (a) ~~Paulis~~ resolvido na §6.22: a base de Pauli satisfaz a hipótese com $c=2^k$. (b) Nada sobre Petz nem sobre H17. (c) Não há hipótese de CPTP (não precisa).
+
+### 6.22 A base de Pauli tem twirl com $c=2^k$, logo $F_e=\frac1{4^k}\sum_p\Lambda_{pp}$ — `Horizon/Quantum/PauliBasis.lean`
+
+`THEOREM` (Lean, sem `sorry`; axiomas `propext, Classical.choice, Quot.sound`). Fecha a lacuna (a) da §6.21.
+
+**Definições.** Índices $j\in\mathbb F_2^k$ (Lean: `Fin k → ZMod 2`); $\chi_z(j)=\prod_t(-1)^{z_tj_t}$; para $p=(x,z)$, $P_p=X^xZ^z$ com $(P_p)_{ij}=[\,i=j+x\,]\,\chi_z(j)$.
+
+**Expressões.**
+$$\sum_{p}P_p^\dagger XP_p=2^k\operatorname{Tr}(X)\,\mathbb 1\quad(\texttt{pauli\_twirl}),\qquad F_e=\frac1{4^k}\sum_{p}\Lambda_{pp},\ \ \Lambda_{pp}=\frac{\operatorname{Tr}(P_p^\dagger\Lambda(P_p))}{2^k}\quad(\texttt{entFid\_eq\_sum\_pauli}).$$
+**Legenda.** $p$ percorre $\mathbb F_2^k\times\mathbb F_2^k$ ($4^k$ Paulis); $\Lambda(X)=\sum_iM_iXM_i^\dagger$ qualquer canal de Kraus em $k$ qubits.
+
+**Prova (passo a passo).** (1) $(P_p^\dagger XP_p)_{ab}=\chi_z(a)\,X_{a+x,\,b+x}\,\chi_z(b)$, pois $\chi$ é real e $P_p$ tem uma entrada por coluna. (2) $\chi_z(a)\chi_z(b)=\chi_z(a+b)$ (fator a fator em $\mathbb F_2$). (3) **Ortogonalidade de caracteres:** $\sum_z\chi_z(d)=\prod_t\sum_{s\in\mathbb F_2}(-1)^{sd_t}=2^k[d=0]$. (4) Somando em $z$: só sobrevive $a=b$ (em $\mathbb F_2$, $a+b=0\iff a=b$), com fator $2^k$. (5) Somando em $x$: $\sum_xX_{a+x,a+x}=\operatorname{Tr}X$ (reindexação). Logo a matriz é $2^k\operatorname{Tr}(X)\,\mathbb 1$. A fórmula de $F_e$ sai de `entFid_eq_sum_trace_basis` (§6.21) com $c=2^k$ e $l=2^k$: $2^k(2^k)^2F_e=\sum_p\operatorname{Tr}(P_p^\dagger\Lambda P_p)$.
+
+**Leitura física.** $F_e$ é a média dos $4^k$ "autovalores de Pauli" $\Lambda_{pp}$ do canal: a identidade que ligava o PTM de Petz∘$\mathcal N$ a $F_e=1/\lvert S\rvert$ na §7.28/§7.50 deixa de ser "padrão não formalizada".
+
+**O que NÃO está provado.** (a) Nada sobre Petz, $S$ ou H17: só a identidade algébrica de $F_e$ por Paulis. (b) Não há hipótese de CPTP nem de que $\Lambda$ seja um código. (c) A prova de H17 (§7.50) continua **no papel**. (d) Falta ainda a ligação "$\lvert S^\perp\rvert/4^k=1/\lvert S\rvert$ ⇒ $F_e=1/\lvert S\rvert$" **dentro do Lean** (SD3 existe, §6.20, mas a ponte $\Lambda_{pp}=\mathbf 1[p\in S^\perp]$ é H17).
 
 ## 7. Modelos numéricos e semiclássicos (Python)
 
@@ -1767,6 +1783,7 @@ e $\Lambda_b\le F_a$ (H20, §7.30) é, neste modelo, **Cauchy–Schwarz**. A igu
 | EF1–EF6 | fidelidade de emaranhamento: produto tensorial, $F_e\le1$, desfasamento em $m$ setores ($\ge1/m$, $=1/m$ com postos iguais), apagamento $1/l^2$, desfasamento $\otimes$ apagamento $=1/(m\,l'^2)$ | `entFid_kron`, `entFid_le_one`, `one_div_card_le_entFid`, `entFid_dephase`, `entFid_erase`, `entFid_dephase_kron_erase` | `Quantum/EntanglementFidelity.lean` | `THEOREM` (aritmética dos canais-modelo; a ponte para Petz em estabilizadores é **conjectura**, §7.26) |
 | SD1–SD3 | dualidade simplética sobre $\mathbb F_2$: forma não degenerada, $\lvert S\rvert\cdot\lvert S^\perp\rvert=4^k$, $\lvert S^\perp\rvert/4^k=1/\lvert S\rvert$ | `sympForm_nondegenerate`, `card_mul_card_orthogonal`, `card_orthogonal_div` | `Codes/SymplecticDuality.lean` | `THEOREM` (só a contagem; a ponte para Petz é H17, numérica, §7.28) |
 | FP1–FP2 | $F_e$ via base com twirl: $\sum_a\operatorname{Tr}(B_a^\dagger\Lambda B_a)=c\,l^2F_e$; instância: unidades matriciais ($c=1$) | `sum_trace_conj_chan`, `entFid_eq_sum_trace_basis`, `matrixUnit_twirl`, `entFid_eq_sum_matrixUnits` | `Quantum/EntanglementPTM.lean` | `THEOREM` (abstrato; Paulis **pendente**, §6.21) |
+| FP3–FP4 | base de Pauli: $\sum_pP_p^\dagger XP_p=2^k\operatorname{Tr}(X)\mathbb 1$ e $F_e=\frac1{4^k}\sum_p\Lambda_{pp}$ | `sum_chi`, `pauli_twirl`, `entFid_eq_sum_pauli` | `Quantum/PauliBasis.lean` | `THEOREM` (§6.22) |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
 | H43 | em $V_p$ ($k=1$, $\lvert E\rvert=2$): $\Lambda_b=F_a\cos\alpha_{ab}$ (Cauchy–Schwarz, $7\times10^{-16}$); folga $B-F_e=\frac14\sum_b(\min_{a\ne b}F_a-\Lambda_b)$, zero em uniforme/puro/$(\frac12,\frac12,0,0)$, média $0{,}026$ genérica (§7.48) | — | `experiments/petz_numerics/recovery.py` | dedução no papel + numérico (confirmada) |
 | H41/H42 | gradiente de $F^2$ em $\omega=\mathbb 1/e$: H41 ($\gamma\propto e^{-0{,}5}$) refutada ($+1{,}49$); H42 ($\kappa$ constante em $e$, $d=2$) refutada (17%); $\kappa\approx0{,}078$ ($d=1$) vs $0{,}013$ ($d=2$) (§7.46) | — | `experiments/petz_numerics/recovery.py` | refutadas (numérico) |
