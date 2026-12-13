@@ -1554,6 +1554,10 @@ Em Clifford exato $F_a\in\{0,1\}$ ($F_a=0\iff a\in S$) e $B(V)=\lvert S^\perp\rv
 
 **Protocolo (fixado antes de rodar).** $N=20$ instâncias por $(n_B,d)$ (semente 5901), Haar $N=20$ (semente 5902), $d\in\{1,\dots,5\}$. Registro $\bar F_e(d)$, desvio-padrão amostral e $\overline{B-F_e}$. Também registro, como controle, $\tau=0{,}5$ (não pré-registrado como hipótese).
 
+**Resultado da rodada com $\tau\in\{2;0{,}5\}$ (executada; $1020$ casos, $\max(F_e-B)=-5\times10^{-12}$, sem violação de $B$).** **H58 refutada:** em $n_B=4$, $d=1$: passo a passo $\bar F_e=0{,}980$ contra Haar $0{,}766$ (desvio $0{,}21>0{,}05$); desvios $0{,}044;\,0{,}011;\,0{,}002$ para $d=2,3,4$ (só $d=1$ falha). **H57 passou, mas por razão trivial:** $\bar F_e(d)\ge0{,}99$ já em $d=2$ ($n_B=3,4,5,6$). **Meu erro de protocolo:** $\tau=2$ está **abaixo do tempo de scrambling** ($F_e\approx$ saturação só em $t\sim5$–$10$, §7.58): o diário ainda está (quase) no primeiro qubit emitido e “recuperar” é ler esse qubit; com $\tau=0{,}5$, $F_e=1{,}000$ (diário nunca embaralhado). Logo H57 **não** é evidência de recuperação física; a pergunta de verdade exige $\tau$ **pós-scrambling**.
+
+**H59 (pré-registrada depois de ver o resultado acima, antes de rodar $\tau=10$; refaz H57/H58 num regime embaralhado).** Com $\tau=10$ por etapa, $k=1$, $N=20$ (sementes 5911/5912): (i) $\lvert\bar F_e^{\rm passo}(d)-\bar F_e^{\rm Haar}(d)\rvert\le0{,}05$ para $d=1,\dots,4$ em $n_B=4$; (ii) $\bar F_e(4)\ge0{,}99$ para $n_B\in\{3,4,5\}$. *Refutação:* qualquer uma falha.
+
 **O que NÃO foi provado (a preencher).**
 
 ## 8. Ligação entre as camadas

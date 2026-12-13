@@ -169,9 +169,56 @@ def h55_h56(seed_syk: int = 5801, seed_haar: int = 5802, N: int = 20, cases=((1,
     return rows
 
 
+# ---------------- Fase 3: evaporação passo a passo (§7.59) ----------------
+def stepwise_unitaries(n: int, d_max: int, tau: float, rng: np.random.Generator) -> dict:
+    """U_d = Π_{s<d} (𝟙_{2^s} ⊗ W_s), W_s = SYK_4(τ) nos n−s qubits restantes (instância nova por etapa).
+    Devolve {d: U_d} para d = 1..d_max."""
+    out, U = {}, np.eye(2**n, dtype=complex)
+    for s in range(d_max):
+        m = n - s
+        W = syk_unitaries(m, (tau,), rng)[tau]
+        U = np.kron(np.eye(2**s), W) @ U
+        out[s + 1] = U.copy()
+    return out
+
+
+def h57_h58(seed_step: int = 5901, seed_haar: int = 5902, N: int = 20, nbs=(3, 4, 5, 6), taus=(2.0, 0.5), k: int = 1):
+    """Linhas (família, nb, tau, d, fe, B); família 'passo' e 'haar' (tau = nan)."""
+    rs, rh = np.random.default_rng(seed_step), np.random.default_rng(seed_haar)
+    rows = []
+    for nb in nbs:
+        n = k + nb
+        dmax = min(5, n - 1)
+        for tau in taus:
+            for _ in range(N):
+                for d, U in stepwise_unitaries(n, dmax, tau, np.random.default_rng(int(rs.integers(1 << 30)))).items():
+                    V, r, e = rc.hp_code_from_unitary(U, k, nb, d)
+                    rows.append(("passo", nb, tau, d, float(rc.entanglement_fidelity(V, r, e, rc.petz_kraus(V, r, e))),
+                                 float(h.bound_B(V, r, e, k))))
+        for _ in range(N):
+            U = unitary_group.rvs(2**n, random_state=np.random.default_rng(int(rh.integers(1 << 30))))
+            for d in range(1, dmax + 1):
+                V, r, e = rc.hp_code_from_unitary(U, k, nb, d)
+                rows.append(("haar", nb, float("nan"), d, float(rc.entanglement_fidelity(V, r, e, rc.petz_kraus(V, r, e))),
+                             float(h.bound_B(V, r, e, k))))
+    return rows
+
+
+def _mean(rows, fam, nb, tau, d):
+    sel = [r[4] for r in rows if r[0] == fam and r[1] == nb and r[3] == d and (fam == "haar" or r[2] == tau)]
+    return float(np.mean(sel)), (float(np.std(sel, ddof=1)) if len(sel) > 1 else 0.0)
+
+
 if __name__ == "__main__":
     which = sys.argv[1] if len(sys.argv) > 1 else "h52"
-    if which == "syk":
+    if which == "evap":
+        rows = h57_h58()
+        print("casos:", len(rows), "max(fe-B):", max(r[4] - r[5] for r in rows))
+        for nb in (3, 4, 5, 6):
+            for fam, tau in (("passo", 2.0), ("passo", 0.5), ("haar", None)):
+                ds = sorted({r[3] for r in rows if r[1] == nb})
+                print(nb, fam, tau, [(d, round(_mean(rows, fam, nb, tau, d)[0], 4), round(_mean(rows, fam, nb, tau, d)[1], 4)) for d in ds])
+    elif which == "syk":
         rows = h55_h56()
         print("casos:", len(rows), "max(fe-B):", max(r[5] - r[6] for r in rows))
         for (k, nb, d) in sorted({r[1:4] for r in rows}):
