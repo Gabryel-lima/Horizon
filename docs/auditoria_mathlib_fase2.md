@@ -24,7 +24,7 @@
 1. **Definir** $\lVert A\rVert_1:=\operatorname{Re}\operatorname{Tr}\,\lvert A\rvert$ com `CFC.abs` (ou $\sum\sigma_i$ via `singularValues`). Provar: $\lVert A\rVert_1\ge0$, homogeneidade, $\lVert A\rVert_1=0\iff A=0$.
 2. **Provar** $\lVert A\rVert_F\le\lVert A\rVert_1$ e $\lVert A\rVert_1\le\sqrt{\operatorname{rank}A}\,\lVert A\rVert_F$ (Cauchy–Schwarz nos valores singulares). É exatamente o fator $\sqrt d$ que a §7.8 identifica como portador da física.
 3. **O passo difícil**: a desigualdade triangular de $\lVert\cdot\rVert_1$. Sai da dualidade $\lVert A\rVert_1=\max_{\lVert U\rVert_{op}\le1}\lvert\operatorname{Tr}(U^\dagger A)\rvert$, que precisa da decomposição polar/SVD de matrizes (o Mathlib tem valores singulares de aplicações lineares, mas **não** vi SVD como fatoração $A=U\Sigma W^\dagger$ de matrizes). **Esse é o gargalo real.**
-4. Só então: Stinespring/Uhlmann operacional para a recuperação aproximada. Alternativa que evita Uhlmann: provar o resultado **no caso da recuperação de Petz** (já em Lean, §6.4) com erro em HS, e converter para traço com o passo 2 — perde-se $\sqrt d$, mas é um teorema próprio e honesto.
+4. Só então: Stinespring/Uhlmann operacional para a recuperação aproximada. Alternativa que evita Uhlmann: provar o resultado **no caso da recuperação de Petz** (já em Lean, §6.8) com erro em HS, e converter para traço com o passo 2 — perde-se $\sqrt d$, mas é um teorema próprio e honesto.
 
 ## 4. Recomendação
 
