@@ -33,3 +33,7 @@ Este documento prepara a etapa de **validação com dados**: separa o que já é
 * (Definitude de `traceNorm` já provada: é norma.) Faltam: $\lVert A\rVert_1=\sum\sigma_i$, $\lVert A\rVert_F\le\lVert A\rVert_1$, Hölder, caso retangular.
 * Petz aproximado (gap espectral), propagação em vários passos sem crescimento geométrico, extensão a subálgebras/dependência de estado.
 * Nada aqui afirma que um buraco negro real seja uma isometria de Haar nem que o decodificador seja eficiente.
+
+## 4. Encerramento de escopo (decisão do autor)
+
+A formalização é declarada **concluída no escopo atual**: fase 1 (recuperação exata e em Hilbert–Schmidt), norma de traço dual (é uma norma), recuperação em traço pelo dual CP e canal CPTP condicional (§6.18), com validação numérica pronta (`make validate`). O que **não** está nesse escopo e fica como trabalho futuro, sem apoio hoje no Mathlib: cota $O(\sqrt\varepsilon)$ por canal CPTP (Uhlmann/KSW, Petz aproximado com gap espectral), $\lVert A\rVert_F\le\lVert A\rVert_1$ e Hölder (exigem decomposição polar/SVD), caso retangular da norma de traço, propagação em vários passos sem crescimento geométrico. O completamento CPTP do §6.18 é **fraco** (não recupera códigos exatos com $\omega$ não plano); o canal exato continua sendo o de Petz (§6.8).
