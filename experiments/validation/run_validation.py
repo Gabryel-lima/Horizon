@@ -1,0 +1,136 @@
+"""Roteiro de validação (Horizon): confere numericamente (i) as COTAS PROVADAS em Lean e
+(ii) as HIPÓTESES ainda não provadas, com sementes fixas e N declarado.
+
+Saída: tabela em Markdown (stdout) e `docs/validacao_resultados.md` com `--write`.
+Convenção: tipo T = teorema formalizado (um FAIL indica BUG de enunciado/implementação, não de física);
+tipo H = hipótese/observação (um FAIL indica hipótese refutada ou N pequeno demais).
+Figura/tabela não é prova; ver docs/VALIDACAO.md.
+"""
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "experiments" / "petz_numerics"))
+import recovery as rc  # noqa: E402
+
+SEED = 2026
+
+
+def t_dual_hs(N: int) -> tuple[bool, str]:
+    rng = np.random.default_rng(SEED)
+    worst = 0.0
+    for e, r in [(2, 16), (3, 32), (4, 32)]:
+        for _ in range(N):
+            V = rc.haar_isometry(2, r, e, rng)
+            err, bound, _, _ = rc.dual_recovery_check(V, r, e)
+            worst = max(worst, err / bound)
+    return worst <= 1 + 1e-9, f"max(erro/cota)={worst:.3f}"
+
+
+def t_dual_trace(N: int) -> tuple[bool, str]:
+    rng = np.random.default_rng(SEED)
+    worst = 0.0
+    for e, r in [(2, 32), (3, 32), (4, 64)]:
+        for _ in range(N):
+            V = rc.haar_isometry(2, r, e, rng)
+            err, bound, _, _ = rc.dual_trace_check(V, r, e, 20, 1)
+            worst = max(worst, err / bound)
+    return worst <= 1 + 1e-9, f"max(erro/cota)={worst:.3f}"
+
+
+def t_step(N: int) -> tuple[bool, str]:
+    rng = np.random.default_rng(SEED)
+    worst = 0.0
+    for e, rp, ep in [(4, 2, 2), (4, 4, 1), (6, 2, 3), (8, 4, 2)]:
+        for _ in range(N):
+            V = rc.haar_isometry(2, 8, e, rng)
+            U = rc.haar_isometry(e, rp, ep, rng)
+            eps = rc.hs_defect_norms(V, 8, e)[1]
+            eps2 = rc.hs_defect_norms(rc.evaporation_step_V(V, U, 8, rp, ep), 8 * rp, ep)[1]
+            worst = max(worst, eps2 / (min(e, np.sqrt(rp)) * eps))
+    return worst <= 1 + 1e-9, f"max(ε'/(min(|E|,√|R'|)ε))={worst:.3f}"
+
+
+def t_tn4(N: int) -> tuple[bool, str]:
+    rng = np.random.default_rng(SEED)
+    worst = 0.0
+    for n in (2, 4, 8):
+        for _ in range(N):
+            A = rng.normal(size=(n, n)) + 1j * rng.normal(size=(n, n))
+            worst = max(worst, rc.trace_norm(A) / (np.sqrt(n) * np.linalg.norm(A)))
+    return worst <= 1 + 1e-9, f"max(‖A‖₁/(√n‖A‖_F))={worst:.3f}"
+
+
+def h_scaling(N: int) -> tuple[bool, str]:
+    rs = (4, 8, 16, 32, 64)
+    d = rc.haar_hs_scaling(2, (4,), rs, N, SEED)
+    sl = rc.loglog_slope(rs, [d[(4, r)][0] for r in rs])
+    return abs(sl + 0.5) < 0.1, f"inclinação log–log de ε_HS vs |R| = {sl:.3f} (esperado ≈ −0,5)"
+
+
+def h_delta(N: int) -> tuple[bool, str]:
+    t = rc.delta_over_eps2_table((2, 3), 2, (32, 64), N, SEED)
+    m = max(v[0] for v in t.values())
+    return m < 0.5, f"max média δ/ε² = {m:.3f} (esperado < 0,5)"
+
+
+def h_traceless(N: int) -> tuple[bool, str]:
+    out = []
+    ok = True
+    for e in (2, 3):
+        m, _ = rc.max_traceless_norm(e, e, e, 4, SEED)
+        pred = (np.floor(e * e / 2) / e) ** 0.5
+        ok &= abs(m - pred) < 1e-4
+        out.append(f"|E|={e}: {m:.4f} vs {pred:.4f}")
+    return ok, "; ".join(out)
+
+
+def h_trace_vs_hs(N: int) -> tuple[bool, str]:
+    n = 8
+    V = rc.saturating_code(n)
+    eps = rc.hs_defect_norms(V, n, 2 * n)[1]
+    e1 = rc.trace_blindness_lower(V, n, 2 * n, 60, 1)
+    return (eps < 0.4 and e1 > 0.99), f"ε_HS={eps:.3f}, ε₁≥{e1:.3f} (HS engana)"
+
+
+CHECKS = [
+    ("T", "dual_recovery_approx (HS)", t_dual_hs),
+    ("T", "dual_recovery_trace (traço)", t_dual_trace),
+    ("T", "approxBlind_step (min(|E|,√|R'|))", t_step),
+    ("T", "traceNorm ≤ √n·‖·‖_F (TN4)", t_tn4),
+    ("H", "ε_HS(Haar) ~ |R|^{-1/2}", h_scaling),
+    ("H", "δ/ε² < 0,5 (termo linear de DR6)", h_delta),
+    ("H", "norma em traço nulo = √(⌊e²/2⌋/e)", h_traceless),
+    ("H", "HS engana: ε_HS→0 mas ε₁≥1", h_trace_vs_hs),
+]
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--N", type=int, default=4, help="realizações por configuração")
+    ap.add_argument("--write", action="store_true", help="grava docs/validacao_resultados.md")
+    a = ap.parse_args()
+    lines = ["| tipo | verificação | resultado | detalhe |", "|---|---|---|---|"]
+    fail_t = 0
+    fail_h = 0
+    for kind, name, fn in CHECKS:
+        ok, det = fn(a.N)
+        lines.append(f"| {kind} | {name} | {'PASS' if ok else 'FAIL'} | {det} |".replace("|E|", "\\|E\\|").replace("|R'|", "\\|R'\\|").replace("|R|", "\\|R\\|"))
+        if not ok:
+            fail_t += kind == "T"
+            fail_h += kind == "H"
+    hdr = f"Semente {SEED}, N={a.N}. FAIL tipo T = bug; FAIL tipo H = hipótese refutada/N insuficiente.\n\n"
+    text = hdr + "\n".join(lines) + "\n"
+    print(text)
+    if a.write:
+        (ROOT / "docs" / "validacao_resultados.md").write_text("# Resultados da validação\n\n" + text)
+    return 1 if fail_t else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
