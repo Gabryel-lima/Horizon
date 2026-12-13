@@ -359,6 +359,21 @@ def h_optimal_recovery(N: int) -> tuple[bool, str]:
     return ok, f"H24: ótimo(LB)−Petz = {np.mean(dp):.4f} (máx {max(dp):.4f}); B−ótimo = {np.mean(db):.3f} (6 códigos, d=1)"
 
 
+def h_petz_optimal_env2(N: int) -> tuple[bool, str]:
+    """H29 (Haar, k=1): |E|=2 ⇒ Petz exatamente ótimo (ótimo−Petz<1e-10); controle |E|=4 ⇒ gap>1e-8."""
+    rng = np.random.default_rng(1212)
+    worst = 0.0
+    for nb in (2, 3):
+        for _ in range(4):
+            V, r, e = rc.hp_code_isometry(1, nb, nb, rng, "haar")
+            pe = rc.entanglement_fidelity(V, r, e, rc.petz_kraus(V, r, e))
+            worst = max(worst, abs(rc.optimal_recovery_fe(V, r, e, restarts=1, iters=300, seed=3, m=8) - pe))
+    V, r, e = rc.hp_code_isometry(1, 3, 2, rng, "haar")
+    pe = rc.entanglement_fidelity(V, r, e, rc.petz_kraus(V, r, e))
+    ctrl = rc.optimal_recovery_fe(V, r, e, restarts=1, iters=300, seed=3, m=16) - pe
+    return worst < 1e-10 and ctrl > 1e-8, f"H29: |E|=2: máx|ótimo−Petz|={worst:.1e} (8 códigos); controle |E|=4: {ctrl:.1e}"
+
+
 CHECKS = [
     ("T", "dual_recovery_approx (HS)", t_dual_hs),
     ("T", "dual_recovery_trace (traço)", t_dual_trace),
@@ -375,6 +390,7 @@ CHECKS = [
     ("H", "H22: folga B−F_e(Petz) estabiliza em n_B (Haar, k=1)", h_fe_gap_nb),
     ("H", "H23: folga B−F_e(Petz) tem pico em d=1 (Haar, k=1)", h_fe_gap_d),
     ("H", "H24: Petz quase ótimo (ótimo−Petz<0,03), B frouxa (Haar, d=1)", h_optimal_recovery),
+    ("H", "H29: Petz exatamente ótimo se |E|=2 (Haar, k=1)", h_petz_optimal_env2),
     ("H", "ε_HS(Haar) ~ |R|^{-1/2}", h_scaling),
     ("H", "δ/ε² < 0,5 (termo linear de DR6)", h_delta),
     ("H", "H6: ε₁ (traço) ~ |R|^{-1/2}", h_trace_scaling),

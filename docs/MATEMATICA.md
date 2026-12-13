@@ -1433,6 +1433,27 @@ $$\sigma_++\sigma_-=\frac{2}{|E|}\mathbb 1\ \Longrightarrow\ [\sigma_+,\sigma_-]
 
 **O que NÃO foi provado.** O que controla ótimo$-$Petz continua **aberto**. Só $k=1$, $n=4$, $n_B=3$; só 100 códigos; o ótimo é um limite inferior (§7.34).
 
+### 7.37 ótimo$-$Petz em função de $d$: H28 refutada; Petz exatamente ótimo quando $\lvert E\rvert=2$ (H29)
+
+`MODEL`. Ótimo = limite inferior de Reimpell–Werner (§7.34), com $m=4\lvert E\rvert$ Kraus e 300 iterações; conferi num código por ponto que $1500$ iterações dão o mesmo gap (até $4\times10^{-10}$, a escala resolvida).
+
+> **H28 (formulada *depois* de ver um código por ponto; declarado).** $\log_{10}(\text{ótimo}-\text{Petz})$ é linear em $d$ com $\gamma\in[3{,}5;4{,}5]$ em $\text{gap}\propto(\lvert R\rvert/\lvert E\rvert)^{-\gamma}$, para $n_B=3$ e $n_B=4$, $\lvert\gamma_4-\gamma_3\rvert<0{,}5$, $R^2\ge0{,}95$. Refutação: qualquer um falhar.
+
+**Resultado (semente 9090, 8 códigos por ponto, Haar, $k=1$): H28 refutada pelo critério declarado** ($R^2=0{,}895$ em ambos; $\gamma=10{,}3$ e $6{,}6$). Tabela da mediana do gap:
+
+| $n_B$ | $d=1$ | $d=2$ | $d=3$ | $d=4$ |
+|---|---|---|---|---|
+| 3 | $6{,}8\times10^{-4}$ | $2{,}2\times10^{-6}$ | $\sim4\times10^{-16}$ ($\lvert E\rvert=2$) | — |
+| 4 | $6{,}9\times10^{-4}$ | $2{,}3\times10^{-6}$ | $1{,}5\times10^{-8}$ | $\sim0$ ($\lvert E\rvert=2$) |
+
+**Por que o ajuste falhou:** os pontos com $\lvert E\rvert=2$ têm gap **exatamente zero** (ruído de máquina), e o log-ajuste os tratava como pontos comuns. Eu devia ter declarado a exclusão antes; não o fiz, então a hipótese está refutada como formulada. **Excluindo-os (pós-hoc):** (i) o gap depende de $d$ e **não de $n_B$** (d=1: $6{,}8$ vs $6{,}9\times10^{-4}$; d=2: $2{,}2$ vs $2{,}3\times10^{-6}$); (ii) a queda por unidade de $d$ é $\sim2{,}5$ décadas ($d=1\to2$) e $\sim2{,}1$ ($d=2\to3$, só $n_B=4$): **não é exponencial pura** em $d$ (γ efetivo $\approx4{,}2$ e $3{,}5$); com 2–3 pontos não distingo leis de potência de outras.
+
+> **H29 (formulada a partir do zero estrutural, testada em amostra nova).** Para Haar, $k=1$, $\lvert E\rvert=2$: $\lvert\text{ótimo}-\text{Petz}\rvert<10^{-12}$. Refutação: um código com gap $\ge10^{-12}$.
+
+**Resultado (semente 1212):** $n_B=2,3,4$ ($d=n_B$), 8 códigos cada, **24 códigos**, $\max\lvert\text{gap}\rvert=2{,}1\times10^{-15}$. Controle $\lvert E\rvert=4$: gap $\ge5{,}9\times10^{-7}$ (o zero não é artefato do otimizador). **H29 não refutada.** O caso $d=0$ (§7.33, $F_e=B=\frac14$) também tem gap $0$, mas por outro motivo ($\lvert R\rvert<\lvert E\rvert$).
+
+**O que NÃO foi provado.** *Por que* Petz é ótimo com $\lvert E\rvert=2$: não derivei. Provável ligação com $\lvert E\rvert=\lvert L\rvert$ (canal com dois operadores de Kraus), mas é palpite. Nada de $k\ge2$; $\lvert E\rvert=3$ não aplica ($\lvert E\rvert$ é potência de 2 neste modelo); a lei de decaimento do gap em $d$ continua indeterminada.
+
 
 ---
 
@@ -1462,6 +1483,7 @@ $$\sigma_++\sigma_-=\frac{2}{|E|}\mathbb 1\ \Longrightarrow\ [\sigma_+,\sigma_-]
 | EF1–EF6 | fidelidade de emaranhamento: produto tensorial, $F_e\le1$, desfasamento em $m$ setores ($\ge1/m$, $=1/m$ com postos iguais), apagamento $1/l^2$, desfasamento $\otimes$ apagamento $=1/(m\,l'^2)$ | `entFid_kron`, `entFid_le_one`, `one_div_card_le_entFid`, `entFid_dephase`, `entFid_erase`, `entFid_dephase_kron_erase` | `Quantum/EntanglementFidelity.lean` | `THEOREM` (aritmética dos canais-modelo; a ponte para Petz em estabilizadores é **conjectura**, §7.26) |
 | SD1–SD3 | dualidade simplética sobre $\mathbb F_2$: forma não degenerada, $\lvert S\rvert\cdot\lvert S^\perp\rvert=4^k$, $\lvert S^\perp\rvert/4^k=1/\lvert S\rvert$ | `sympForm_nondegenerate`, `card_mul_card_orthogonal`, `card_orthogonal_div` | `Codes/SymplecticDuality.lean` | `THEOREM` (só a contagem; a ponte para Petz é H17, numérica, §7.28) |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
+| H28/H29 | H28 (gap ótimo$-$Petz ∝ $(\lvert R\rvert/\lvert E\rvert)^{-4}$) **refutada**; H29: Petz exatamente ótimo se $\lvert E\rvert=2$ (24 códigos, gap $\le2\times10^{-15}$), $k=1$ (§7.37) | — | `experiments/petz_numerics/recovery.py` | H28 refutada; H29 numérica, não provada |
 | H27 | ótimo$-$Petz cresce com a dispersão espectral $q$ de $\sigma_+$ — **refutada** ($\rho=-0{,}69$; não monótona) (§7.36) | — | `experiments/petz_numerics/recovery.py` | refutada (numérica) |
 | H25/H26 | H25 (comutador $[\sigma_+,\sigma_-]$ explica ótimo$-$Petz) **refutada** (≡0); H26: $F=\sum\sqrt{\lambda_i(2/\lvert E\rvert-\lambda_i)}$ no modelo HP (§7.35) | — | `experiments/petz_numerics/recovery.py` | refutada / dedução no papel |
 | H24 | $F_e$ ótima (limite inferior, Reimpell–Werner) $-$ $F_e$(Petz) $\approx6\times10^{-4}$ em Haar $d=1$; $B$ frouxa por $0{,}11$ (§7.34) | — | `experiments/petz_numerics/recovery.py` | numérico, hipótese não refutada |
