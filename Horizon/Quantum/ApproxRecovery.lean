@@ -16,12 +16,13 @@ um fator escalar, com erro explícito:
 
     ‖ 𝒩†(𝒩(ρ)) − ‖ω‖_F² · ρ ‖_F  ≤  (2 S ε + |E|² ε²) ‖ρ‖_F ,     S = Σ_{a,b} |ω_{ab}| ;
 
-(com `ω` hermitiana, `dual_recovery_approx'` melhora para `(2 ε ‖ω‖_F + |L|² ε²) ‖ρ‖_F`, sem dependência em `|E|`).
+(`dual_recovery_approx'` melhora para `(2 ε ‖ω‖_F + |L|² ε²) ‖ρ‖_F`, sem dependência em `|E|`).
 
 No caso exato (`ε = 0`) é `𝒩†∘𝒩 = ‖ω‖_F² · id` — a recuperação **não precisa** da raiz inversa de
 Petz. **O que isto NÃO é:** um recuperador CPTP, nem uma cota em norma de traço, nem uma cota
-ótima: as constantes dependem de `|E|` (não foi comparado formalmente com Petz/Uhlmann), e só
-é útil quando `|E| ε ≪ 1` e `‖ω‖_F` não é pequeno.
+ótima: as constantes de `dual_recovery_approx` dependem de `|E|` (a versão refinada `dual_recovery_approx'`
+depende só de `|L|`); nada foi comparado formalmente com Petz/Uhlmann, e só é útil quando
+`|L| ε ≪ ‖ω‖_F`.
 -/
 
 open Matrix Kronecker
@@ -233,26 +234,27 @@ lemma term_expand (z : ℂ) (Δ ρ : Matrix l l ℂ) :
     Matrix.mul_one, smul_smul]
   module
 
-/-- Entrada trocada: `D_C(E_{mn})_{ab} = conj (D_KL(E_{ab})_{mn})` (precisa `ω` hermitiana). -/
-lemma defect_entry_swap (V : Matrix (r × e) l ℂ) {ω : Matrix e e ℂ} (hω : ωᴴ = ω)
+/-- Entrada trocada (sem hipótese sobre `ω`): `D_C(E_{mn})_{ab} = D_KL(E_{ba})_{nm}`. -/
+lemma defect_entry_swap (V : Matrix (r × e) l ℂ) (ω : Matrix e e ℂ)
     (a b : e) (m n : l) :
     defectC V ω (Matrix.single m n (1 : ℂ)) a b
-      = star (defectKL V ω (Matrix.single a b (1 : ℂ)) m n) := by
-  have h := defect_adjoint V hω (Matrix.single a b (1 : ℂ)) (Matrix.single m n (1 : ℂ))
-  rw [Matrix.conjTranspose_single, Matrix.trace_single_mul, Matrix.trace_mul_single] at h
-  simpa [Matrix.conjTranspose_apply] using h
+      = defectKL V ω (Matrix.single b a (1 : ℂ)) n m := by
+  have h := defect_adjoint' V ω (Matrix.single a b (1 : ℂ)) (Matrix.single m n (1 : ℂ))
+  rw [Matrix.conjTranspose_single, Matrix.trace_single_mul, Matrix.trace_single_mul] at h
+  simpa using h
 
 /-- **Parseval nas matrizes-unidade:** `Σ_{ab} ‖D_KL(E_{ab})‖_F² ≤ |L|² ε²` (em vez de `|E|² ε²`). -/
-lemma sum_defectKL_sq_le (V : Matrix (r × e) l ℂ) {ω : Matrix e e ℂ} (hω : ωᴴ = ω) {ε : ℝ}
+lemma sum_defectKL_sq_le (V : Matrix (r × e) l ℂ) (ω : Matrix e e ℂ) {ε : ℝ}
     (h : ApproxBlind V ω ε) :
     ∑ a, ∑ b, hsNorm (defectKL V ω (Matrix.single a b (1 : ℂ))) ^ 2
       ≤ (Fintype.card l : ℝ) ^ 2 * ε ^ 2 := by
-  have h1 : ∀ a b, hsNorm (defectKL V ω (Matrix.single a b (1 : ℂ))) ^ 2
+  have h1 : ∀ a b, hsNorm (defectKL V ω (Matrix.single b a (1 : ℂ))) ^ 2
       = ∑ m, ∑ n, ‖defectC V ω (Matrix.single m n (1 : ℂ)) a b‖ ^ 2 := by
     intro a b
-    rw [hsNorm_sq]
+    rw [hsNorm_sq, Finset.sum_comm]
     refine Finset.sum_congr rfl fun m _ => Finset.sum_congr rfl fun n _ => ?_
-    rw [defect_entry_swap V hω, norm_star]
+    rw [defect_entry_swap V ω a b m n]
+  rw [Finset.sum_comm]
   simp only [h1]
   have hswap : ∑ a, ∑ b, ∑ m, ∑ n, ‖defectC V ω (Matrix.single m n (1 : ℂ)) a b‖ ^ 2
       = ∑ m, ∑ n, ∑ a, ∑ b, ‖defectC V ω (Matrix.single m n (1 : ℂ)) a b‖ ^ 2 := by
@@ -310,13 +312,13 @@ theorem dual_recovery_approx (V : Matrix (r × e) l ℂ) (ω : Matrix e e ℂ) {
           nsmul_eq_mul, ← Finset.mul_sum, mul_assoc]
         ring
 
-/-- **Cota refinada (independente de `|E|`):** com `ω` hermitiana e `ε`-KL em HS,
+/-- **Cota refinada (independente de `|E|`, qualquer `ω`):** com `ε`-KL em HS,
 `‖𝒩†𝒩(ρ) − ‖ω‖_F² ρ‖_F ≤ (2 ε ‖ω‖_F + |L|² ε²) ‖ρ‖_F`. -/
-theorem dual_recovery_approx' (V : Matrix (r × e) l ℂ) {ω : Matrix e e ℂ} (hω : ωᴴ = ω) {ε : ℝ}
+theorem dual_recovery_approx' (V : Matrix (r × e) l ℂ) (ω : Matrix e e ℂ) {ε : ℝ}
     (hε : 0 ≤ ε) (h : ApproxKL V ω ε) (ρ : Matrix l l ℂ) :
     hsNorm (dualChan V (chan V ρ) - ((hsNorm ω ^ 2 : ℝ) : ℂ) • ρ)
       ≤ (2 * ε * hsNorm ω + (Fintype.card l : ℝ) ^ 2 * ε ^ 2) * hsNorm ρ := by
-  have hB : ApproxBlind V ω ε := (approxBlind_iff_approxKL V hω hε).mpr h
+  have hB : ApproxBlind V ω ε := (approxBlind_iff_approxKL' V ω hε).mpr h
   set Δ : e → e → Matrix l l ℂ := fun a b => defectKL V ω (Matrix.single a b (1 : ℂ)) with hΔ
   have hc : ((hsNorm ω ^ 2 : ℝ) : ℂ) • ρ
       = ∑ a, ∑ b, (ω b a * star (ω b a)) • ρ := by
@@ -377,7 +379,7 @@ theorem dual_recovery_approx' (V : Matrix (r × e) l ℂ) {ω : Matrix e e ℂ} 
       _ = (∑ a, ∑ b, hsNorm (Δ a b) ^ 2) * hsNorm ρ := by
           simp only [Finset.sum_mul]
       _ ≤ ((Fintype.card l : ℝ) ^ 2 * ε ^ 2) * hsNorm ρ :=
-          mul_le_mul_of_nonneg_right (sum_defectKL_sq_le V hω hB) (hsNorm_nonneg _)
+          mul_le_mul_of_nonneg_right (sum_defectKL_sq_le V ω hB) (hsNorm_nonneg _)
   calc _ ≤ hsNorm (ρ * (defectKL V ω ωᴴ)ᴴ + defectKL V ω ωᴴ * ρ)
         + hsNorm (∑ a, ∑ b, Δ a b * ρ * (Δ a b)ᴴ) := hsNorm_add_le _ _
     _ ≤ (hsNorm (ρ * (defectKL V ω ωᴴ)ᴴ) + hsNorm (defectKL V ω ωᴴ * ρ))

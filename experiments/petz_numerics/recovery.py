@@ -325,7 +325,7 @@ def dual_recovery_check(V: np.ndarray, r: int, e: int):
 
 
 def dual_recovery_refined_bound(V: np.ndarray, r: int, e: int) -> float:
-    """Cota refinada de `dual_recovery_approx'` (ω hermitiana), já dividida por τ:
+    """Cota refinada de `dual_recovery_approx'` (vale para qualquer ω), já dividida por τ:
     (2 ε √τ + |L|² ε²)/τ — independe de |E|."""
     l = V.shape[1]
     omega = complementary(V, r, e, np.eye(l) / l)
