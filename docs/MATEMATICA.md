@@ -1715,6 +1715,10 @@ e $\Lambda_b\le F_a$ (H20, §7.30) é, neste modelo, **Cauchy–Schwarz**. A igu
 
 **O que NÃO foi provado.** (a) **Todos os 8 têm $\lvert S\rvert=2$** (os únicos tamanhos $>1$ que a varredura achou primeiro); $\lvert S\rvert=4,8,\dots$ **não** foram testados aqui com início aleatório puro. (b) É limite inferior da otimização: ausência de excesso não prova a cota (a prova é a de §7.28). (c) $k\le2$, $n_B=3$. (d) Nada em Lean.
 
+### 7.52 H47: $\mathrm{Petz}\circ\mathcal N$ coincide com o twirl como **canal** (Choi), não só no PTM (pré-registro)
+
+**Motivo.** A §7.50 prova $\Lambda(P)=\mathbf 1[P\in S^\perp]P$ nos Paulis, o que por linearidade dá $\Lambda=$ twirl sobre $S$. Testes anteriores (H17) conferiram o PTM; H47 confere o **operador de Choi inteiro** (inclui coerências entre Paulis distintos), uma checagem independente da base de Pauli e do rótulo $S^\perp$. **H47 (declarada antes de rodar).** Em 12 códigos HP–Clifford com $(k,n_B,d)\in\{(1,3,1),(2,3,2),(2,3,3),(3,3,2)\}$, 3 sementes por tripla a partir de `4701` (sem filtrar $\lvert S\rvert$), $\max\lvert J(\mathcal R_{\rm Petz}\circ\mathcal N)-J(\tau_S)\rvert<10^{-8}$, onde $\tau_S(X)=\frac1{\lvert S\rvert}\sum_{s\in S}sXs^\dagger$ com $s$ construído a partir do **representante $O$ no ambiente** ($VP_s=(\mathbb 1\otimes O)V$, resolvendo $\mathrm{Tr}$ por mínimos quadrados), **sem** usar a lista de Paulis do código. **Refutação:** qualquer código $>10^{-8}$ (refuta a prova ou o teste).
+
 ## 9. Índice de resultados
 
 | ID | Resultado | Lean | Arquivo | Etiqueta |
