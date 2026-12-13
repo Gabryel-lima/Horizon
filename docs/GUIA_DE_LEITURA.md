@@ -32,6 +32,7 @@ Ordem de leitura: **§0–§5** (preliminares, traço parcial, canais) → **§6
 | KL aproximado (HS) | §6.12 | cegueira $\varepsilon$ ⇔ Knill–Laflamme $\varepsilon$ (qualquer $\omega$) | BL |
 | Evaporação discreta | §6.13 | complemento evolui por Kraus; cegueira persiste; linha do tempo do $[[5,1,3]]$ | Teorema 1, FQ |
 | Recuperação aproximada (dual, HS) | §6.14 | $\lVert\mathcal N^\dagger\mathcal N-\tau\,\mathrm{id}\rVert\lesssim\varepsilon$; **não** é canal (DR7) | AK, RC |
+| Norma de traço dual e recuperação em traço | §6.16–§6.17 | $\lVert A\rVert_1\le\sqrt n\lVert A\rVert_F$; recuperação do dual em traço com fator $\sqrt{\lvert L\rvert}$ (não é $O(\sqrt\varepsilon)$ nem CPTP) | §6.14 |
 | Cegueira aproximada sob emissão | §6.15 | $\varepsilon$-cego $\Rightarrow$ $\lvert E\rvert\varepsilon$-cego após 1 passo (2 passos: $\lvert E'\rvert\lvert E\rvert\varepsilon$); cota frouxa | §6.13, AK |
 
 ## 3. Experimentos numéricos (`MODEL`), §7
@@ -49,7 +50,7 @@ Ordem de leitura: **§0–§5** (preliminares, traço parcial, canais) → **§6
 
 ## 4. O que **não** está provado (lista honesta)
 
-* **Recuperação aproximada em norma de traço** (Uhlmann; $\varepsilon$-cego $\Rightarrow$ recuperação $O(\sqrt\varepsilon)$): o Mathlib não tem norma de traço, fidelidade nem SVD matricial (ver [`auditoria_mathlib_fase2.md`](auditoria_mathlib_fase2.md)).
+* **Recuperação CPTP em norma de traço com $O(\sqrt\varepsilon)$** (Uhlmann/KSW; o que **há** é só a cota do dual CP em traço, §6.17, e a norma de traço dual, §6.16; $\varepsilon$-cego $\Rightarrow$ recuperação $O(\sqrt\varepsilon)$ **não**): o Mathlib não tem norma de traço, fidelidade nem SVD matricial (ver [`auditoria_mathlib_fase2.md`](auditoria_mathlib_fase2.md)).
 * **Recuperador CPTP aproximado com cota**: só há mapa CP (dual); Petz aproximado exige perturbar $\mathcal N(\sigma)^{-1/2}$ (precisa de gap espectral).
 * **$\delta\sim\varepsilon^2$** (termo linear de DR6) é observação em Haar, não teorema.
 * **Constante justa em `approxBlind_step`**: provado só $\lvert E\rvert$; numericamente o pior caso é $\approx\sqrt{\lvert E\rvert/2}$ (§7.12, ajuste a 5 pontos) e o caso Haar $<1$ (§7.11); a cota em vários passos cresce geometricamente.
@@ -57,6 +58,10 @@ Ordem de leitura: **§0–§5** (preliminares, traço parcial, canais) → **§6
 * **Estender a isometria parcial $W$ a unitária** (§6.10); todos os $E$ com $\lvert E\rvert\le2$ no $[[5,1,3]]$ por simetria; distância $d=3$ em Lean.
 * **P5/P6** (caso de igualdade da DPI, Lieb): ver [`auditoria_physlib.md`](auditoria_physlib.md); entrariam como hipóteses nomeadas, nunca `axiom`.
 * Nada aqui diz que um buraco negro **real** é uma isometria de Haar ou que o decodificador é eficiente (Harlow–Hayden).
+
+## 4b. Validação com dados
+
+Ver [`VALIDACAO.md`](VALIDACAO.md) (registro de teoremas vs. hipóteses, o que refuta cada uma e a lista de dados pendentes) e `make validate`.
 
 ## 5. Como verificar
 

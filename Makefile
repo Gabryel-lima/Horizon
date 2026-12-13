@@ -158,6 +158,10 @@ test: $(VPY) ## Roda os testes Python (pytest)
 page-curve: $(VPY) ## Gera experiments/page_curve/page_curve.png
 	$(VPY) experiments/page_curve/page_curve.py
 
+.PHONY: validate
+validate: $(VPY) ## Roda o roteiro de validação (cotas provadas + hipóteses) e grava docs/validacao_resultados.md
+	$(VPY) experiments/validation/run_validation.py --N 6 --write
+
 .PHONY: figures
 figures: $(VPY) ## Gera as figuras de docs/figuras/
 	$(VPY) experiments/figures/make_figures.py

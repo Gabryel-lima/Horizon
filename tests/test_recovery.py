@@ -385,3 +385,10 @@ def test_dual_trace_bound_holds_numerically():
             assert err <= bound + 1e-9
     Vr, r, e = rc.split_qubits(rc.five_qubit_code(), 5, (4,))
     assert rc.dual_trace_check(Vr, r, e, 5, 0)[0] < 1e-9
+
+
+def test_validation_script_theorem_checks_pass(capsys, monkeypatch):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments" / "validation"))
+    import run_validation as rv
+    monkeypatch.setattr(sys, "argv", ["run_validation.py", "--N", "2"])
+    assert rv.main() == 0

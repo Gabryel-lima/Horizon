@@ -1,0 +1,33 @@
+# Validação das hipóteses com dados (roteiro)
+
+Este documento prepara a etapa de **validação com dados**: separa o que já é **teorema** (formalizado em Lean; os testes numéricos só conferem o enunciado/implementação) do que é **hipótese** (precisa de dados e pode ser refutada). Reprodução: `make validate` (grava [`validacao_resultados.md`](validacao_resultados.md)); sementes fixas; N declarado.
+
+**Regra de leitura.** Um FAIL em **T** = bug (de enunciado ou de implementação). Um FAIL em **H** = hipótese refutada **ou** N insuficiente. Passar não prova nada: só falhar informa.
+
+## 1. Registro
+
+| id | afirmação | status | onde | como refutar |
+|---|---|---|---|---|
+| T1 | $\lVert\tau^{-1}\mathcal N^\dagger\mathcal N-\mathrm{id}\rVert_{HS}\le(2S\varepsilon+\lvert E\rvert^2\varepsilon^2)/\tau$ | **teorema** (`dual_recovery_approx`, §6.14) | `t_dual_hs` | qualquer $V$ com erro/cota $>1$ ⇒ bug |
+| T2 | $\lVert\tau^{-1}\mathcal N^\dagger\mathcal N(\rho)-\rho\rVert_1\le\tau^{-1}\sqrt{\lvert L\rvert}(2\varepsilon\lVert\omega\rVert_F+\lvert L\rvert^2\varepsilon^2)\lVert\rho\rVert_F$ | **teorema** (`dual_recovery_trace`, §6.17) | `t_dual_trace` | idem |
+| T3 | $\varepsilon'\le\min(\lvert E\rvert,\sqrt{\lvert R'\rvert})\,\varepsilon$ por passo de emissão | **teorema** (`approxBlind_step`, `approxBlind_step_sqrt`, §6.15) | `t_step` | idem |
+| T4 | $\lVert A\rVert_1\le\sqrt n\lVert A\rVert_F$ | **teorema** (`traceNorm_le_sqrt_card_mul_hsNorm`, §6.16) | `t_tn4` | idem |
+| H1 | $\varepsilon_{\rm HS}(\text{Haar})\approx1{,}2\lvert R\rvert^{-1/2}$ ($\lvert L\rvert=2$) | observação numérica (§7.7) | `h_scaling` | inclinação $\ne-0{,}5$ com N grande |
+| H2 | $\delta/\varepsilon^2=O(1)$ (termo linear de DR6 é de 2ª ordem) | **conjectura**, sem prova (§6.14, §7.10) | `h_delta` | $\delta/\varepsilon^2$ crescendo com $\lvert R\rvert$ ou $\lvert L\rvert$ |
+| H3 | $\sup_U\lVert\Phi_U\rvert_{\rm tl}\rVert=\sqrt{\lfloor\lvert E\rvert^2/2\rfloor/\lvert E\rvert}$ | **conjectura** ajustada a $\lvert E\rvert\le6$ (§7.12) | `h_traceless` | $\lvert E\rvert\ge7$ fora da fórmula |
+| H4 | cegueira em HS pequena **não** implica cegueira em traço | demonstrado por **contraexemplo** (cálculo no papel + §7.15–7.16) | `h_trace_vs_hs` | (contraexemplo; é um fato) |
+
+## 2. O que ainda precisa de dados (ordem de prioridade)
+
+1. **Escala de $\varepsilon_1$ (traço) em Haar com $\lvert E\rvert$ grande** (§7.16 só tem $\lvert E\rvert=2$): testa a condição de Page $\lvert R\rvert\gg\lvert E\rvert\lvert L\rvert$ em norma de traço. *Falsifica H1 como critério de recuperação se $\varepsilon_1$ não cai como $\varepsilon_{\rm HS}$.*
+2. **H2 com $\lvert E\rvert>2$ e $\lvert L\rvert>4$**, $N\ge30$ (hoje $N=8$, barras 30–110%).
+3. **H3 para $\lvert E\rvert=7,8$** e $\lvert R'\rvert\ne\lvert E'\rvert$ com mais reinícios.
+4. **Dados de circuito (Hayden–Preskill Clifford vs Haar)**: ε em traço e erro de decodificação como função do nº de qubits de radiação.
+5. **Dados externos/reais** (quando houver): simuladores ruidosos ou hardware (M8 do plano) — o roteiro acima é o ponto de entrada; trocar `haar_isometry` pelo canal medido.
+
+## 3. Itens teóricos ainda abertos (não são validáveis com dados)
+
+* Cota $O(\sqrt\varepsilon)$ em norma de traço por **canal CPTP** (Uhlmann/KSW): falta fidelidade/Uhlmann no Mathlib. A rota que o projeto segue é a de Petz + conversão por $\sqrt d$; o recuperador dual dá garantia só para um mapa CP não-TP.
+* Definitude de `traceNorm` (só seminorma), $\lVert A\rVert_1=\sum\sigma_i$, $\lVert A\rVert_F\le\lVert A\rVert_1$, Hölder, caso retangular.
+* Petz aproximado (gap espectral), propagação em vários passos sem crescimento geométrico, extensão a subálgebras/dependência de estado.
+* Nada aqui afirma que um buraco negro real seja uma isometria de Haar nem que o decodificador seja eficiente.
