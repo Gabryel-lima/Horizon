@@ -6,7 +6,7 @@ authors:
   - family-names: "Lima da Silva"
     given-names: "Gabryel"
     alias: "Gabryel-lima"
-    # orcid: "https://orcid.org/0000-0000-0000-0000"   # PENDENTE: descomente e preencha com o seu ORCID iD
+    orcid: "https://orcid.org/0009-0000-9495-7177"
 repository-code: "https://github.com/Gabryel-lima/Horizon"
 license: Apache-2.0
 keywords:
