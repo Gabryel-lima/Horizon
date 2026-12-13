@@ -1485,7 +1485,14 @@ $$F_e(\mathcal R\circ\mathcal N)=\frac{1}{4^k}\sum_a\Lambda_{aa}\ \le\ \frac{\lv
 
 **Leitura (inferência).** $F_e$ é constante nas órbitas de $\sigma$ sob conjugação pelo grupo de Pauli. Isso é uma restrição sobre a forma de $F_e$, **não** a determina: $F_e$ é não linear em $\sigma$ (o pinching $\mathbb E_P\,P\sigma P^\dagger=\mathbb 1/l$ não serve de resumo, senão $F_e(\sigma)$ seria $1/\lvert S\rvert$, que H48 refuta). A fórmula fechada continua **não encontrada**.
 
-**O que NÃO foi provado.** (a) A simetria é numérica (1300 casos, uma $\sigma$ Wishart por código); só provei, no papel, a parte $P\in S$ (onde $\mathcal N(P\sigma P^\dagger)=\mathcal N(\sigma)$ por §6.26) e não a de $S^\perp$ nem a dos demais. (b) Não há fórmula fechada de $F_e(\sigma)$; o item 1 do resumo **segue aberto**. (c) Nada em Lean.
+**Prova no papel da simetria (H50 vira teorema para todo código covariante).** `THEOREM` **no papel** (revisão própria; **não formalizada em Lean**). *Hipótese:* $V:\mathbb C^l\to R\otimes E$ isometria com covariância $VP=\,Q_RQ_E\,V$ (a menos de fase) para o Pauli lógico $P$ considerado, com $Q_R,Q_E$ unitários em $R,E$ (é o que `StabIso` dá, §6.26, para **todo** $P$; vale para HP–Clifford). Seja $K_c=(\mathbb 1_R\otimes\langle c|)V$ e $\sigma$ qualquer estado de posto cheio, $\sigma'=P\sigma P^\dagger$.
+(1) $\mathcal N(\sigma')=\operatorname{Tr}_E(Q_RQ_E\,V\sigma V^\dagger\,Q_E^\dagger Q_R^\dagger)=U\mathcal N(\sigma)U^\dagger$, $U:=Q_R$ (o traço em $E$ absorve $Q_E$). Logo $\mathcal N(\sigma')^{-1/2}=U\mathcal N(\sigma)^{-1/2}U^\dagger$ (também com pseudoinversa).
+(2) $K_cP=\sum_dq_{cd}\,UK_d$, com $q_{cd}=\langle c|Q_E|d\rangle$ **unitária** (fase absorvida).
+(3) Com $M_a=\sigma^{1/2}K_a^\dagger\mathcal N(\sigma)^{-1/2}$ e $M'_a$ análogo para $\sigma'$: usando (1) e (2) (e $\sigma'^{1/2}=P\sigma^{1/2}P^\dagger$), $M'_aK_c=P\big(\sum_{d,e}\bar q_{ad}\,q_{ce}\,M_dK_e\big)P^\dagger$.
+(4) $\operatorname{Tr}(\sigma'M'_aK_c)=\sum_{d,e}\bar q_{ad}q_{ce}\operatorname{Tr}(\sigma M_dK_e)=(\bar q\,t\,q^{\mathsf T})_{ac}$, $t_{de}:=\operatorname{Tr}(\sigma M_dK_e)$. Como $q$ é unitária, $\sum_{a,c}\lvert(\bar qtq^{\mathsf T})_{ac}\rvert^2=\sum_{d,e}\lvert t_{de}\rvert^2$, isto é, $F_e(\sigma')=F_e(\sigma)$. $\square$
+Isto **prova a H50 para todo Pauli e todo $\sigma$** (inclusive $P\in S\cup S^\perp$ e os demais) em qualquer código covariante, e **explica** os $10^{-15}$ da numérica. Não usa Clifford além da covariância.
+
+**O que NÃO foi provado.** (a) A prova da simetria está **só no papel** (não em Lean: o Lean atual só trata $\sigma\propto\mathbb 1$ e o Petz com $\sigma$ genérico não está formalizado). (b) Não há fórmula fechada de $F_e(\sigma)$; o item 1 do resumo **segue aberto**. (c) Nada em Lean.
 
 ### 7.56 H51: cota $F_e\le B(V)$ para códigos HP **não** Clifford (pré-registro; item 3)
 
@@ -1976,7 +1983,7 @@ e $\Lambda_b\le F_a$ (H20, §7.30) é, neste modelo, **Cauchy–Schwarz**. A igu
 | H17-TP | Petz completado a canal TP tem $F_e=1/\lvert S\rvert$ exato | `tpPetz_tp`, `entFid_tpPetz` | `Codes/StabilizerPetzTP.lean` | `THEOREM` condicional a `StabIso` (§6.32) |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
 | H51 | cota $F_e\le B(V)$ (HP não Clifford): 96 casos, $\max(F_e-B)=1{,}1\times10^{-15}$; justa em Clifford, frouxa em Haar (§7.56) | — | `experiments/petz_numerics/h44_h45.py` | não refutada (numérico) |
-| H50 | simetria $F_e(\sigma)=F_e(P\sigma P^\dagger)$ para todo Pauli lógico: 1300 casos, $\max\lvert\Delta\rvert=3{,}7\times10^{-15}$ (§7.55) | — | `experiments/petz_numerics/h44_h45.py` | não refutada (numérico) |
+| H50 | simetria $F_e(\sigma)=F_e(P\sigma P^\dagger)$ para todo Pauli lógico: 1300 casos, $\max\lvert\Delta\rvert=3{,}7\times10^{-15}$ (§7.55) | prova no papel (covariância) | `experiments/petz_numerics/h44_h45.py` | teorema (papel) + numérica |
 | H49 | cota inferior $F_e(\sigma)\ge F_{\rm pred}(\sigma)$: 200 pares, 125 com $\lvert S\rvert>1$, folga mín. $3{,}2\times10^{-6}$ (§7.54) | — | `experiments/petz_numerics/h44_h45.py` | não refutada (numérico) |
 | H48 | $F_e(\sigma)$ do Petz com $\sigma$ genérico $\ne\frac1{\lvert S\rvert}\sum_{s\in S}\lvert\operatorname{Tr}(\sigma P_s)\rvert^2$: erro $0{,}11$–$0{,}22$ em 4/4 casos com $\lvert S\rvert>1$ (§7.53) | — | `experiments/petz_numerics/h44_h45.py` | refutada (numérico) |
 | H43 | em $V_p$ ($k=1$, $\lvert E\rvert=2$): $\Lambda_b=F_a\cos\alpha_{ab}$ (Cauchy–Schwarz, $7\times10^{-16}$); folga $B-F_e=\frac14\sum_b(\min_{a\ne b}F_a-\Lambda_b)$, zero em uniforme/puro/$(\frac12,\frac12,0,0)$, média $0{,}026$ genérica (§7.48) | — | `experiments/petz_numerics/recovery.py` | dedução no papel + numérico (confirmada) |
