@@ -1053,6 +1053,28 @@ Inclinações log–log (3 pontos, $\lvert R\rvert=16,64,256$): $\varepsilon_{\r
 
 **Limitações.** Cota inferior por otimização local; 4 reinícios; sem prova de que o supremo é atingido por algum $U$ — a conjectura continua **não provada** em Lean e a cota de `approxBlind_step` segue $\min(\lvert E\rvert,\sqrt{\lvert R'\rvert})$.
 
+### 7.22 Hayden–Preskill como código: Haar contra Clifford em norma de traço (`hp_clifford_vs_haar_table`, hipótese H7)
+
+`MODEL`. O protocolo de Hayden–Preskill (`experiments/hayden_preskill`) vira um código quântico: $V:\mathbb C^{2^k}\to(D\otimes R_e)\otimes Z$, $V\lvert m\rangle=(U\otimes\mathbb 1_{R_e})(\lvert m\rangle\otimes\lvert\Phi\rangle_{B R_e})$, com $\lvert R\rvert=2^{d+n_B}$ (radiação coletada $D$ + antiga $R_e$), $\lvert E\rvert=2^{k+n_B-d}$ ($Z$, o resto do buraco negro) e $\lvert L\rvert=2^k$. $V$ é isometria (conferido). $U$ Haar ou circuito Clifford (H, S, CNOT, profundidade $10n^2$, **não** uniforme no grupo de Clifford). $k=1$, $n_B=3$.
+
+**Honestidade sobre a ordem.** Uma rodada exploratória ($N=20$, semente 2026) mostrou o padrão; **a hipótese abaixo foi fixada depois dela** e confirmada numa rodada **nova** ($N=40$, semente 2027, 40 estados + 3 eixos de Pauli por amostra). A confirmação é independente da exploração, mas a hipótese não é prévia.
+
+**H7 (critério).** Para $d=1,2,3$: (i) em Haar, $\varepsilon_1$ é concentrado (desvio $<0{,}1$) e **nenhuma** amostra tem $\varepsilon_1<0{,}05$; (ii) em Clifford, $\varepsilon_1$ é **bimodal** em $\{0,1\}$: a fração com $\varepsilon_1<0{,}05$ está estritamente entre $0$ e $1$ e o desvio é $>0{,}2$. **Refutada** se Clifford tiver desvio $\le$ ao de Haar ou nenhuma amostra perto de $0$.
+
+| $d$ | $\lvert E\rvert$ | Haar $\varepsilon_{\rm HS}$ | Haar $\varepsilon_1$ ($\ge$) | Clifford $\varepsilon_{\rm HS}$ | Clifford $\varepsilon_1$ ($\ge$) | frac. Clifford com $\varepsilon_1<0{,}05$ |
+|---|---|---|---|---|---|---|
+| 1 | 8 | $0{,}276\pm0{,}013$ | $0{,}491\pm0{,}030$ | $0{,}375\pm0{,}219$ | $0{,}75\pm0{,}44$ | $0{,}25$ |
+| 2 | 4 | $0{,}204\pm0{,}027$ | $0{,}256\pm0{,}040$ | $0{,}177\pm0{,}310$ | $0{,}25\pm0{,}44$ | $0{,}75$ |
+| 3 | 2 | $0{,}159\pm0{,}046$ | $0{,}156\pm0{,}046$ | $0{,}050\pm0{,}221$ | $0{,}05\pm0{,}22$ | $0{,}95$ |
+
+$N=40$, média ± desvio-padrão amostral ($\mathrm{ddof}=1$); $d=0$ ($\varepsilon_1=1$) e $d=4$ ($\lvert E\rvert=1$, $\varepsilon_1=0$) são os extremos triviais e coincidem. Em Haar nenhuma amostra tem $\varepsilon_1<0{,}05$. Numa repetição de conferência em $d=2$ (40 circuitos Clifford, fluxo de sorteios distinto da tabela, semente 2027), **todos** os valores de $\varepsilon_1$, arredondados a 2 casas, foram $0$ (35) ou $1$ (5); a fração de zeros ($0{,}875$) difere da tabela ($0{,}75$) por flutuação amostral ($\mathrm{EP}\approx0{,}07$).
+
+**Resultado.** H7 **não refutada**. Em Clifford, $\varepsilon_1\in\{0,1\}$ (no conjunto amostrado): ou o código é cego a $E$ (decodificação perfeita) ou $E$ lê um observável lógico de Pauli por inteiro. A **média** de Clifford ($0{,}25$ em $d=2$) é próxima da de Haar, mas descreve uma mistura de $75\%$ de códigos perfeitos e $25\%$ de vazamento total — a média esconde o pior caso. Isto reproduz em norma de traço a distinção estabilizador/Haar que a informação mútua do `experiments/hayden_preskill` não separa.
+
+**Explicação (hipótese, não provada aqui).** Para um código estabilizador, o canal complementar de um Pauli lógico é ou nulo ou um Pauli de $E$ de norma unitária; não há "vazamento parcial". É uma conjectura de mecanismo, não verificada em Lean nem derivada neste texto.
+
+**Limitações.** $\varepsilon_1$ é cota inferior (amostragem + 3 Pauli); $k=1$, $n_B=3$ apenas; circuito Clifford não uniforme; não prova nada sobre buracos negros reais.
+
 ---
 
 ## 8. Ligação entre as camadas
@@ -1093,7 +1115,7 @@ Petz P4 (Lean)             ──►  petz_kraus: F_e = 1 em código cego (testa
 | DT1–DT2 | recuperação aproximada em **norma de traço** pelo dual reescalado, com fator $\sqrt{\lvert L\rvert}$; caso exato | `dual_recovery_trace`, `dual_recovery_trace_exact` | `Quantum/ApproxRecoveryTrace.lean` | `THEOREM` |
 | CP1–CP2 | completamento CPTP do dual escalado (Kraus explícita) e recuperação aproximada **por canal** em norma de traço, condicional em $\mathbb 1-cQ\succeq0$ | `exists_cptp_completion`, `approx_recovery_cptp_trace` | `Quantum/ApproxRecoveryCPTP.lean` | `THEOREM` (condicional) |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
-| N1–N9 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits, escala $\varepsilon_{\rm HS}\sim|R|^{-1/2}$ (Haar, §7.7), dependência em $|E|,|L|$ (§7.8), Petz vs. dual (§7.9), $\delta/\varepsilon^2$ vs. $|L|$ (§7.10), $\varepsilon'/\varepsilon$ num passo de emissão (§7.11), norma do canal de emissão em traço nulo (§7.12), Haar vs. pior caso (§7.13), saturação de $\sqrt{\lvert R'\rvert}$ (§7.14), código explícito saturante (§7.15), cegueira em norma de traço (§7.16), conferência da cota em traço do dual (§7.17), completamento CPTP e teste de $\mathcal N(\mathbb 1)\le\tau\mathbb 1$ (§7.18), escala de $\varepsilon_1$ em Haar com $\lvert E\rvert$ crescente (§7.19), $\delta/\varepsilon^2$ com $\lvert E\rvert,\lvert L\rvert$ maiores (§7.20), norma em traço nulo para $\lvert E\rvert=7,8,9$ (§7.21) | — | `experiments/…` | `MODEL` / numérico |
+| N1–N9 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits, escala $\varepsilon_{\rm HS}\sim|R|^{-1/2}$ (Haar, §7.7), dependência em $|E|,|L|$ (§7.8), Petz vs. dual (§7.9), $\delta/\varepsilon^2$ vs. $|L|$ (§7.10), $\varepsilon'/\varepsilon$ num passo de emissão (§7.11), norma do canal de emissão em traço nulo (§7.12), Haar vs. pior caso (§7.13), saturação de $\sqrt{\lvert R'\rvert}$ (§7.14), código explícito saturante (§7.15), cegueira em norma de traço (§7.16), conferência da cota em traço do dual (§7.17), completamento CPTP e teste de $\mathcal N(\mathbb 1)\le\tau\mathbb 1$ (§7.18), escala de $\varepsilon_1$ em Haar com $\lvert E\rvert$ crescente (§7.19), $\delta/\varepsilon^2$ com $\lvert E\rvert,\lvert L\rvert$ maiores (§7.20), norma em traço nulo para $\lvert E\rvert=7,8,9$ (§7.21), Hayden–Preskill como código, Haar contra Clifford em traço (§7.22) | — | `experiments/…` | `MODEL` / numérico |
 
 **Como verificar tudo.**
 

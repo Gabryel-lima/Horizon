@@ -12,6 +12,7 @@ Semente 2026, N=6. FAIL tipo T = bug; FAIL tipo H = hipótese refutada/N insufic
 | H | ε_HS(Haar) ~ \|R\|^{-1/2} | PASS | inclinação log–log de ε_HS vs \|R\| = -0.455 (esperado ≈ −0,5) |
 | H | δ/ε² < 0,5 (termo linear de DR6) | PASS | max média δ/ε² = 0.279 (esperado < 0,5) |
 | H | H6: ε₁ (traço) ~ \|R\|^{-1/2} | PASS | inclinação de ε₁ (traço, cota inf.) vs \|R\|, \|E\|=4: -0.496 (critério [−0,65, −0,35]) |
+| H | H7: Clifford bimodal vs Haar concentrado (HP) | PASS | d=2: Haar ε₁=0.26±0.02; Clifford ε₁=0.20±0.41, frac(ε₁<0,05)=0.80 |
 | H | norma em traço nulo = √(⌊e²/2⌋/e) | PASS | \|E\|=2: 1.0000 vs 1.0000; \|E\|=3: 1.1547 vs 1.1547; \|E\|=7: 1.8516 vs 1.8516 |
 | H | HS engana: ε_HS→0 mas ε₁≥1 | PASS | ε_HS=0.354, ε₁≥1.000 (HS engana) |
 | H | c=τ⁻¹ inadmissível em Haar (λmax(Q)>τ) | PASS | λ_max(Q)/τ médio=1.322 (>1: c=τ⁻¹ NÃO é admissível em Haar) |

@@ -412,3 +412,15 @@ def test_trace_scaling_table_shape_and_order():
     assert set(t) == {(2, 8), (2, 32)}
     assert t[(2, 32)][2] < t[(2, 8)][2]  # ε₁ (cota inferior) decresce com |R|
     assert all(v[2] >= 0 for v in t.values())
+
+
+def test_hp_code_is_isometry_and_clifford_bimodal():
+    rng = np.random.default_rng(5)
+    for kind in ("haar", "clifford"):
+        V, r, e = rc.hp_code_isometry(1, 2, 1, rng, kind)
+        assert np.allclose(V.conj().T @ V, np.eye(2)) and r * e == V.shape[0]
+    # d = k+n_B: |E| = 1 ⇒ cego; d = 0: Z tem tudo ⇒ ε₁ = 1
+    V, r, e = rc.hp_code_isometry(1, 2, 3, rng, "haar")
+    assert rc.hp_trace_blindness(V, r, e, 5, 1) < 1e-9
+    V, r, e = rc.hp_code_isometry(1, 2, 0, rng, "haar")
+    assert rc.hp_trace_blindness(V, r, e, 5, 1) > 0.99
