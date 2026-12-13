@@ -1481,7 +1481,11 @@ $$F_e(\mathcal R\circ\mathcal N)=\frac{1}{4^k}\sum_a\Lambda_{aa}\ \le\ \frac{\lv
 
 **Critério de refutação (fixado antes de rodar).** Os 40 códigos de §7.54 (mesmas sementes de código), uma $\sigma$ Wishart de posto cheio por código, todos os $4^k$ Paulis. **H50 é refutada** se $\lvert F_e(\sigma)-F_e(P\sigma P^\dagger)\rvert>10^{-9}$ em algum caso. Registro separadamente os $P\in S\cup S^\perp$ (onde há argumento) e os demais.
 
-**O que NÃO foi provado (a preencher).**
+**Resultado (`h50`, semente 4901; teste `test_h50_*`).** **H50 não foi refutada.** 40 códigos × $4^k$ Paulis = 1300 casos ($520$ com $P\in S\cup S^\perp$, $780$ nos demais): $\max\lvert\Delta F_e\rvert=3{,}7\times10^{-15}$ e $2{,}4\times10^{-15}$, nenhum acima de $10^{-9}$. **Controle exploratório (não pré-registrado):** com $W$ unitário aleatório em vez de Pauli, $F_e(W\sigma W^\dagger)\ne F_e(\sigma)$ em $5/9$ casos (diferença até $0{,}08$); logo a invariância é específica do grupo de Pauli, não trivial. (Os $4/9$ restantes incluem $\lvert S\rvert=1$, onde $F_e=1$.)
+
+**Leitura (inferência).** $F_e$ é constante nas órbitas de $\sigma$ sob conjugação pelo grupo de Pauli. Isso é uma restrição sobre a forma de $F_e$, **não** a determina: $F_e$ é não linear em $\sigma$ (o pinching $\mathbb E_P\,P\sigma P^\dagger=\mathbb 1/l$ não serve de resumo, senão $F_e(\sigma)$ seria $1/\lvert S\rvert$, que H48 refuta). A fórmula fechada continua **não encontrada**.
+
+**O que NÃO foi provado.** (a) A simetria é numérica (1300 casos, uma $\sigma$ Wishart por código); só provei, no papel, a parte $P\in S$ (onde $\mathcal N(P\sigma P^\dagger)=\mathcal N(\sigma)$ por §6.26) e não a de $S^\perp$ nem a dos demais. (b) Não há fórmula fechada de $F_e(\sigma)$; o item 1 do resumo **segue aberto**. (c) Nada em Lean.
 
 ## 8. Ligação entre as camadas
 
@@ -1955,6 +1959,7 @@ e $\Lambda_b\le F_a$ (H20, §7.30) é, neste modelo, **Cauchy–Schwarz**. A igu
 | H17-PHYS | forma física $V=(\mathbb 1_{R_e}\otimes W)(\lvert\Phi\rangle\otimes\lvert m\rangle)$: $F_e=1/\lvert S\rvert$ para $W$ Clifford em $(B,m)$ | `idKron_isCl`, `entFid_hp_physical` | `Codes/HPPhysical.lean` | `THEOREM` (§6.31) |
 | H17-TP | Petz completado a canal TP tem $F_e=1/\lvert S\rvert$ exato | `tpPetz_tp`, `entFid_tpPetz` | `Codes/StabilizerPetzTP.lean` | `THEOREM` condicional a `StabIso` (§6.32) |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
+| H50 | simetria $F_e(\sigma)=F_e(P\sigma P^\dagger)$ para todo Pauli lógico: 1300 casos, $\max\lvert\Delta\rvert=3{,}7\times10^{-15}$ (§7.55) | — | `experiments/petz_numerics/h44_h45.py` | não refutada (numérico) |
 | H49 | cota inferior $F_e(\sigma)\ge F_{\rm pred}(\sigma)$: 200 pares, 125 com $\lvert S\rvert>1$, folga mín. $3{,}2\times10^{-6}$ (§7.54) | — | `experiments/petz_numerics/h44_h45.py` | não refutada (numérico) |
 | H48 | $F_e(\sigma)$ do Petz com $\sigma$ genérico $\ne\frac1{\lvert S\rvert}\sum_{s\in S}\lvert\operatorname{Tr}(\sigma P_s)\rvert^2$: erro $0{,}11$–$0{,}22$ em 4/4 casos com $\lvert S\rvert>1$ (§7.53) | — | `experiments/petz_numerics/h44_h45.py` | refutada (numérico) |
 | H43 | em $V_p$ ($k=1$, $\lvert E\rvert=2$): $\Lambda_b=F_a\cos\alpha_{ab}$ (Cauchy–Schwarz, $7\times10^{-16}$); folga $B-F_e=\frac14\sum_b(\min_{a\ne b}F_a-\Lambda_b)$, zero em uniforme/puro/$(\frac12,\frac12,0,0)$, média $0{,}026$ genérica (§7.48) | — | `experiments/petz_numerics/recovery.py` | dedução no papel + numérico (confirmada) |

@@ -219,6 +219,28 @@ def h49(seed0: int = 4901, n_seeds: int = 5, cases=H49_CASES):
     return rows
 
 
+def h50(seed0: int = 4901, n_seeds: int = 5, cases=H49_CASES):
+    """H50: F_e(σ) = F_e(PσP†) para todo Pauli lógico P (pré-registrado, §7.55).
+    Linhas: (k,nb,d,|S|,P∈S∪S⊥?,|ΔF|). Mesmas sementes de código de h49; σ Wishart quadrada."""
+    import itertools
+    rng = np.random.default_rng(seed0)
+    rows = []
+    for k, nb, d in cases:
+        for _ in range(n_seeds):
+            seed = int(rng.integers(1 << 30))
+            V, r, e, S = clifford_case(k, nb, d, seed)
+            l = V.shape[1]
+            sigma = _sigmas(l, rng)[0]
+            perp = set(sh.commutant_paulis(S, k))
+            f0 = fe_sigma(V, r, e, sigma)
+            for v in itertools.product((0, 1), repeat=2 * k):
+                lab = (tuple(v[:k]), tuple(v[k:]))
+                P = rc.logical_pauli(*lab)
+                f1 = fe_sigma(V, r, e, P @ sigma @ P.conj().T)
+                rows.append((k, nb, d, len(S), lab in perp or lab in set(S), abs(f1 - f0)))
+    return rows
+
+
 if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "h48":
     for row in h48():
         print(row)
@@ -232,3 +254,8 @@ if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "h49":
     print("min(fe-pred) |S|>1:", min(r[4] - r[5] for r in big))
     print("min(fe-pred) todos:", min(r[4] - r[5] for r in rows))
     print("razão fe/pred (|S|>1) min/mediana/max:", min(r[4] / r[5] for r in big if r[5] > 1e-12), float(np.median([r[4] / r[5] for r in big if r[5] > 1e-12])), max(r[4] / r[5] for r in big if r[5] > 1e-12))
+
+if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "h50":
+    rows = h50()
+    for name, sel in (("S∪S⊥", [r for r in rows if r[4]]), ("demais", [r for r in rows if not r[4]])):
+        print(name, "casos:", len(sel), "max|ΔF|:", max((r[5] for r in sel), default=None), "n(|ΔF|>1e-9):", sum(r[5] > 1e-9 for r in sel))

@@ -894,3 +894,11 @@ def test_h49_lower_bound_sigma_generic():
     big = [r for r in rows if r[3] > 1]
     assert len(big) >= 100
     assert all(r[4] - r[5] > -1e-9 for r in rows)
+
+
+def test_h50_pauli_symmetry_fe_sigma():
+    """H50 (§7.55): F_e(σ) = F_e(PσP†) para todo Pauli lógico P (não refutada)."""
+    import h44_h45 as h
+    rows = h.h50()
+    assert len(rows) == 1300
+    assert all(r[5] < 1e-9 for r in rows)
