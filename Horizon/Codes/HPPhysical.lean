@@ -100,4 +100,39 @@ theorem entFid_hp_physical (h : r + e = nB + (nB + k))
 
 #print axioms entFid_hp_physical
 
+/-- Reetiquetar qubits por `τ ∈ S_N` é um automorfismo linear de `𝔽₂ᴺ`. -/
+def permLin {N : ℕ} (τ : Equiv.Perm (Fin N)) : (Fin N → ZMod 2) ≃ₗ[ZMod 2] (Fin N → ZMod 2) :=
+  LinearEquiv.funCongrLeft (ZMod 2) (ZMod 2) τ
+
+/-- **Ordem dos qubits é irrelevante.** Se `W` é Clifford, `P_τ W P_τ†` também é, para todo
+reetiquetamento `τ` (em particular `(m,B)` ↔ `(B,m)`), e continua unitário. -/
+theorem isCl_relabel {N : ℕ} (τ : Equiv.Perm (Fin N))
+    (W : Matrix (Fin N → ZMod 2) (Fin N → ZMod 2) ℂ) (hW : IsCl W) :
+    IsCl (permMat (permLin τ) * W * (permMat (permLin τ))ᴴ) := by
+  have hp : (permMat (permLin τ))ᴴ = permMat (permLin τ).symm := by
+    ext i j
+    simp only [Matrix.conjTranspose_apply, permMat, apply_ite star, star_one, star_zero]
+    simp [LinearEquiv.eq_symm_apply, eq_comm]
+  rw [hp]
+  exact ((permMat_isCl _).mul hW).mul (permMat_isCl _)
+
+theorem relabel_unitary {N : ℕ} (τ : Equiv.Perm (Fin N))
+    (W : Matrix (Fin N → ZMod 2) (Fin N → ZMod 2) ℂ) (h1 : Wᴴ * W = 1) (h2 : W * Wᴴ = 1) :
+    (permMat (permLin τ) * W * (permMat (permLin τ))ᴴ)ᴴ *
+        (permMat (permLin τ) * W * (permMat (permLin τ))ᴴ) = 1 ∧
+      (permMat (permLin τ) * W * (permMat (permLin τ))ᴴ) *
+        (permMat (permLin τ) * W * (permMat (permLin τ))ᴴ)ᴴ = 1 := by
+  obtain ⟨p1, p2⟩ := permMat_unitary (permLin τ)
+  constructor
+  · simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]
+    calc _ = permMat (permLin τ) * (Wᴴ * ((permMat (permLin τ))ᴴ * permMat (permLin τ)) * W) *
+          (permMat (permLin τ))ᴴ := by simp only [Matrix.mul_assoc]
+      _ = 1 := by rw [p1, Matrix.mul_one, h1, Matrix.mul_one, p2]
+  · simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]
+    calc _ = permMat (permLin τ) * (W * ((permMat (permLin τ))ᴴ * permMat (permLin τ)) * Wᴴ) *
+          (permMat (permLin τ))ᴴ := by simp only [Matrix.mul_assoc]
+      _ = 1 := by rw [p1, Matrix.mul_one, h2, Matrix.mul_one, p2]
+
+#print axioms isCl_relabel
+
 end Horizon
