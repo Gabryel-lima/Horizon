@@ -172,3 +172,15 @@ def test_lean_five_qubit_amplitudes_match_python():
         cols.append([int(x) for x in body.split(",")])
     A = np.array(cols).T
     assert np.allclose(4 * rc.five_qubit_code(), A)
+
+
+def test_hs_duality_of_blindness_and_knill_laflamme_defects():
+    """ApproxBlind ε ⇔ ApproxKL ε (Lean): as normas de operador HS→HS dos dois defeitos coincidem."""
+    rng = np.random.default_rng(21)
+    for (l, r, e) in [(2, 4, 3), (2, 8, 4), (3, 6, 3)]:
+        V = rc.haar_isometry(l, r, e, rng)
+        ec, ek = rc.hs_defect_norms(V, r, e)
+        assert abs(ec - ek) < 1e-9 and ec > 1e-3
+    Vb, r, e = _blind_isometry(2, 2, 2, 3, rng)       # cego exato ⇒ defeitos nulos (ω = 𝒩ᶜ(1/l))
+    ec, ek = rc.hs_defect_norms(Vb, r, e)
+    assert ec < 1e-9 and ek < 1e-9
