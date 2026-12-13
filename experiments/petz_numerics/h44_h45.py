@@ -1,0 +1,96 @@
+"""H44/H45 (docs/MATEMATICA.md §7.49): twirl de Petz em k=3 e cota de otimalidade vs. recuperações aleatórias.
+Critérios declarados no pré-registro (commit anterior a este arquivo)."""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import numpy as np
+import scipy.linalg as sl
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import recovery as rc
+import stabilizer_hp as sh
+
+SEED = 4401
+TOL = 1e-8
+
+
+def clifford_case(k: int, nb: int, d: int, seed: int):
+    x, z = sh.clifford_images(k + nb, k, np.random.default_rng(seed), 150)
+    V, r, e = rc.hp_code_isometry(k, nb, d, np.random.default_rng(seed), "clifford", 150)
+    S = sh.leaked_logical_paulis(x, z, d, k)
+    return V, r, e, S
+
+
+def ptm_error_and_fe(V, r, e, k, S):
+    labs, ptm = rc.petz_ptm(V, r, e, k)
+    perp = set(sh.commutant_paulis(S, k))
+    pred = np.diag([1.0 if lab in perp else 0.0 for lab in labs])
+    fe = rc.entanglement_fidelity(V, r, e, rc.petz_kraus(V, r, e))
+    return float(np.abs(ptm - pred).max()), abs(fe - 1 / len(S))
+
+
+def h44(n_per: int = 6):
+    rng = np.random.default_rng(SEED)
+    rows = []
+    for k, nb, d in ((3, 3, 2), (3, 3, 4), (2, 4, 2), (2, 4, 4)):
+        for _ in range(n_per):
+            seed = int(rng.integers(1 << 30))
+            V, r, e, S = clifford_case(k, nb, d, seed)
+            ep, ef = ptm_error_and_fe(V, r, e, k, S)
+            rows.append((k, nb, d, len(S), ep, ef))
+    return rows
+
+
+def h44c(n_cases: int = 12):
+    rng = np.random.default_rng(SEED + 1)
+    out = []
+    from hayden_preskill import clifford_unitary  # noqa: F401 (path set below)
+    for i in range(n_cases):
+        k, nb, d = (2, 3, 2) if i % 2 == 0 else (2, 3, 3)
+        seed = int(rng.integers(1 << 30))
+        x, z = sh.clifford_images(k + nb, k, np.random.default_rng(seed), 150)
+        S = sh.leaked_logical_paulis(x, z, d, k)
+        import hayden_preskill as hp
+        U0 = hp.clifford_unitary(k + nb, np.random.default_rng(seed), 150)
+        G = rng.normal(size=(2 ** (k + nb),) * 2) + 1j * rng.normal(size=(2 ** (k + nb),) * 2)
+        G = (G + G.conj().T) / 2
+        th = float(rng.uniform(0.2, 0.6))
+        W = sl.expm(-1j * th * G / np.linalg.norm(G, 2))
+        V, r, e = rc.hp_code_from_unitary(W @ U0, k, nb, d)
+        ep, _ = ptm_error_and_fe(V, r, e, k, S)
+        out.append(ep)
+    return out
+
+
+def h45(n_per: int = 4):
+    rng = np.random.default_rng(SEED + 2)
+    rows = []
+    for k, nb, d in ((1, 3, 1), (1, 3, 2), (2, 3, 2), (2, 3, 3)):
+        for _ in range(n_per):
+            seed = int(rng.integers(1 << 30))
+            V, r, e, S = clifford_case(k, nb, d, seed)
+            opt = rc.optimal_recovery_fe(V, r, e, restarts=4, iters=400, seed=seed)
+            rows.append((k, nb, d, len(S), opt, opt - 1 / len(S)))
+    return rows
+
+
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "hayden_preskill"))
+    which = sys.argv[1] if len(sys.argv) > 1 else "all"
+    if which in ("h44", "all"):
+        rows = h44()
+        print("H44 (k,nb,d,|S|,erro PTM,|Fe-1/|S||):")
+        for r_ in rows:
+            print("  ", r_[:4], f"{r_[4]:.2e} {r_[5]:.2e}")
+        print("  máx erro PTM", max(r_[4] for r_ in rows), "máx erro Fe", max(r_[5] for r_ in rows),
+              "| |S|>1 em", sum(r_[3] > 1 for r_ in rows), "/", len(rows))
+    if which in ("h44c", "all"):
+        c = h44c()
+        print("H44c erros:", [f"{v:.1e}" for v in c], "frac>1e-3:", np.mean(np.array(c) > 1e-3))
+    if which in ("h45", "all"):
+        rows = h45()
+        print("H45 (k,nb,d,|S|,opt,opt-1/|S|):")
+        for r_ in rows:
+            print("  ", r_[:4], f"{r_[4]:.8f} {r_[5]:+.2e}")
