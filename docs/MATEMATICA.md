@@ -623,6 +623,18 @@ Pela pureza global $S(A)=S(B)$, o caso $d_A>d_B$ é simétrico. **Leitura:** a e
 $$I(\mathrm{Ref}:D\,R_e)=k+S(DR_e)-S(Z),\qquad I=2k\iff\text{decodificável}.$$
 (O máximo é $2k$, não $k$, porque $\mathrm{Ref}$ e o diário são emaranhados.) Controle: $I(\mathrm{Ref}:D)$ sem radiação antiga. `FACT` (Hayden–Preskill 2007): após o tempo de Page bastam pouco mais que $k$ qubits de radiação.
 
+**Versão Clifford** (`--kind clifford`, `clifford_unitary`). Troca a unitária de Haar por um circuito **aleatório de portas $H$, $S$, CNOT** de profundidade $10n^2$ ($n=k+n_B$). `MODEL`: este circuito é Clifford (estados de estabilizador, $I$ inteiro em cada realização) mas **não é uniforme** no grupo de Clifford — é só um embaralhador dentro do grupo. Resultado ($k=1$, $n_B=5$, $N=20$ realizações, semente 20261210, média ± desvio-padrão amostral) para $I(\mathrm{Ref}:D\,R_e)$ em bits (máximo $2k=2$):
+
+| $d$ | Haar | Clifford |
+|---|---|---|
+| 1 | $1{,}406\pm0{,}011$ | $1{,}30\pm0{,}57$ |
+| 2 | $1{,}861\pm0{,}007$ | $1{,}75\pm0{,}44$ |
+| 3 | $1{,}967\pm0{,}003$ | $1{,}95\pm0{,}22$ |
+| 4 | $1{,}992\pm0{,}001$ | $2{,}00\pm0{,}00$ |
+| 5 | $1{,}9985\pm0{,}0007$ | $2{,}00\pm0{,}00$ |
+
+A média de Clifford segue a de Haar dentro das barras, mas com **flutuação grande por realização** (cada realização dá $I\in\{0,1,2\}$, nunca um valor intermediário) e satura em $2$ já em $d=4$ ($=k+3$) — como esperado de um código de estabilizador, onde a decodificação é exata ou nula. **Limitações:** $n_B=5$ é pequeno; o circuito não é uniforme em Clifford; a escala do déficit com $d$ não foi ajustada; nada aqui diz que o decodificador é eficiente.
+
 ### 7.3 Semiclássico: escalas de Hawking (`experiments/semiclassical/exemplars.py`)
 
 `MODEL` (Schwarzschild, corpo negro geométrico, um canal sem massa, sem fatores de corpo cinza):

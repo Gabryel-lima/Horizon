@@ -47,3 +47,23 @@ def test_with_early_beats_without_before_the_end():
 def test_mean_nondecreasing_in_d():
     r = _run(samples=10)
     assert np.all(np.diff(r["with_early"]) > -0.05)
+
+
+def test_clifford_unitary_is_unitary_and_stabilizer_like():
+    rng = np.random.default_rng(3)
+    for n in (2, 4):
+        u = hp.clifford_unitary(n, rng)
+        assert np.allclose(u.conj().T @ u, np.eye(2**n))
+        # Clifford ⇒ |u_ij|² ∈ {0, 2^-m} (módulos "planos" nas linhas não nulas)
+        sq = np.round(np.abs(u) ** 2, 9)
+        for row in sq:
+            nz = row[row > 0]
+            assert np.allclose(nz, nz[0])
+
+
+def test_clifford_hayden_preskill_recovers_with_enough_radiation():
+    """Clifford: I(Ref:D R_e) = 0 em d=0 e = 2k exatamente em d = k+n_B (toda a saída); nunca excede 2k."""
+    r = hp.sweep(1, 3, 6, 11, kind="clifford")
+    assert abs(r["with_early"][0]) < 1e-9
+    assert abs(r["with_early"][-1] - 2.0) < 1e-6
+    assert np.all(r["with_early"] <= 2.0 + 1e-6)

@@ -40,14 +40,43 @@ def _entropy_bits(psi: np.ndarray, subset: list[int]) -> float:
     return float(-(p * np.log2(p)).sum())
 
 
-def hayden_preskill_state(k: int, n_b: int, rng: np.random.Generator) -> np.ndarray:
-    """Estado final como tensor de qubits, eixos: [Ref(k), R_e(n_B), saída(k+n_B)]."""
+def clifford_unitary(n: int, rng: np.random.Generator, depth: int | None = None) -> np.ndarray:
+    """Unitária Clifford de n qubits a partir de um circuito ALEATÓRIO de portas H, S e CNOT
+    (profundidade `depth`, padrão 10 n²). **Não** é uniforme no grupo de Clifford; é só um circuito
+    embaralhador que fica dentro do grupo (estabilizador)."""
+    depth = 10 * n * n if depth is None else depth
+    dim = 2**n
+    u = np.eye(dim, dtype=complex)
+    idx = np.arange(dim)
+    for _ in range(depth):
+        g = rng.integers(3 if n > 1 else 2)
+        if g == 2:                                   # CNOT(c → t)
+            c, t = rng.choice(n, size=2, replace=False)
+            cb = (idx >> (n - 1 - c)) & 1
+            perm = idx ^ (cb << (n - 1 - t))
+            u = u[perm, :]
+        else:
+            q = int(rng.integers(n))
+            bit = (idx >> (n - 1 - q)) & 1
+            if g == 0:                               # H
+                partner = idx ^ (1 << (n - 1 - q))
+                u = np.where(bit[:, None] == 0, u + u[partner, :], u[partner, :] - u) / np.sqrt(2)
+            else:                                    # S
+                u = u * np.where(bit == 1, 1j, 1)[:, None]
+    return u
+
+
+def hayden_preskill_state(k: int, n_b: int, rng: np.random.Generator,
+                          kind: str = "haar") -> np.ndarray:
+    """Estado final como tensor de qubits, eixos: [Ref(k), R_e(n_B), saída(k+n_B)].
+    `kind`: "haar" (unitária de Haar) ou "clifford" (circuito Clifford aleatório)."""
     d_k, d_b = 2**k, 2**n_b
     bell_k = np.eye(d_k) / np.sqrt(d_k)           # (Ref, Diário)
     bell_b = np.eye(d_b) / np.sqrt(d_b)           # (R_e, B)
     psi = np.einsum("ra,eb->reab", bell_k, bell_b)  # (Ref, R_e, Diário, B)
     psi = psi.reshape(d_k, d_b, d_k * d_b)
-    u = unitary_group.rvs(d_k * d_b, random_state=rng)
+    u = (unitary_group.rvs(d_k * d_b, random_state=rng) if kind == "haar"
+         else clifford_unitary(k + n_b, rng))
     psi = np.einsum("reo,po->rep", psi, u)        # aplica U no índice (Diário,B)
     return psi.reshape((2,) * (k + n_b + k + n_b))
 
@@ -65,13 +94,13 @@ def mutual_infos(k: int, n_b: int, d: int, psi: np.ndarray) -> tuple[float, floa
     return i_with, i_without
 
 
-def sweep(k: int, n_b: int, samples: int, seed: int) -> dict[str, np.ndarray]:
+def sweep(k: int, n_b: int, samples: int, seed: int, kind: str = "haar") -> dict[str, np.ndarray]:
     rng = np.random.default_rng(seed)
     ds = np.arange(0, k + n_b + 1)
     a = np.zeros((samples, len(ds)))
     b = np.zeros_like(a)
     for s in range(samples):
-        psi = hayden_preskill_state(k, n_b, rng)
+        psi = hayden_preskill_state(k, n_b, rng, kind)
         for j, d in enumerate(ds):
             a[s, j], b[s, j] = mutual_infos(k, n_b, int(d), psi)
     return dict(d=ds, with_early=a.mean(0), with_std=a.std(0, ddof=1),
@@ -84,9 +113,10 @@ def main() -> None:
     ap.add_argument("--nb", type=int, default=5)
     ap.add_argument("--samples", type=int, default=20)
     ap.add_argument("--seed", type=int, default=20261210)
+    ap.add_argument("--kind", choices=("haar", "clifford"), default="haar")
     args = ap.parse_args()
-    r = sweep(args.k, args.nb, args.samples, args.seed)
-    print(f"k = {args.k} (diário), n_B = {args.nb}, {args.samples} amostras. Máximo de I = 2k = {2 * args.k}")
+    r = sweep(args.k, args.nb, args.samples, args.seed, args.kind)
+    print(f"[{args.kind}] k = {args.k} (diário), n_B = {args.nb}, {args.samples} amostras. Máximo de I = 2k = {2 * args.k}")
     print(f"{'d':>3} {'I(Ref:D R_e)':>13} {'±':>7} {'I(Ref:D)':>10} {'±':>7}")
     for j, d in enumerate(r["d"]):
         print(f"{d:3d} {r['with_early'][j]:13.4f} {r['with_std'][j]:7.4f} "
