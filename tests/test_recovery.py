@@ -619,3 +619,12 @@ def test_h25_refuted_commutator_and_h26_spectral_fidelity():
                 assert np.linalg.norm(sp @ sm - sm @ sp) < 1e-12
                 F = np.linalg.svd(rc._psd_sqrt(sp) @ rc._psd_sqrt(sm), compute_uv=False).sum()
                 assert abs(F - rc.env_fidelity_spectral(sp, e)) < 1e-8
+
+
+def test_h27_spectral_dispersion_limits():
+    rng = np.random.default_rng(7070)
+    V, r, e = rc.hp_code_isometry(1, 3, 1, rng, "clifford", 100)
+    assert rc.env_spectral_dispersion(V, r, e) < 1e-10               # Clifford: σ_± iguais ou ortogonais
+    V, r, e = rc.hp_code_isometry(1, 3, 1, rng, "haar")
+    q = rc.env_spectral_dispersion(V, r, e)
+    assert 0.1 < q < 0.25                                            # Haar: longe de ambos os extremos

@@ -952,3 +952,15 @@ def env_fidelity_spectral(sig_plus: np.ndarray, e: int) -> float:
     (código de Hayden–Preskill: marginal do ambiente com entrada maximamente mista é 1/e)."""
     lam = np.clip(np.linalg.eigvalsh((sig_plus + sig_plus.conj().T) / 2), 0.0, 2.0 / e)
     return float(np.sum(np.sqrt(lam * (2.0 / e - lam))))
+
+
+def env_spectral_dispersion(V: np.ndarray, r: int, e: int) -> float:
+    """q = média sobre os 3 Paulis de (1/|E|) Σ_i u_i(1−u_i), u_i = λ_i |E|/2 (λ_i = autovalores de σ_+).
+    q = 0 se os λ_i ∈ {0, 2/|E|} (Clifford: σ_± iguais ou ortogonais) e q = 1/4 se σ_+ = σ_- = 1/|E|
+    (cego para esse Pauli). Usada em H27 (refutada)."""
+    qs = []
+    for a in (1, 2, 3):
+        sp, _ = env_states_pm(V, r, e, a)
+        u = np.clip(np.linalg.eigvalsh((sp + sp.conj().T) / 2) * e / 2, 0.0, 1.0)
+        qs.append(np.sum(u * (1 - u)) / e)
+    return float(np.mean(qs))
