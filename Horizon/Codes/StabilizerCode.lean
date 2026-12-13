@@ -291,4 +291,81 @@ theorem exists_intertwine (a : PauliVec k) (ha : a ∈ (sympForm k).orthogonal C
 
 end StabIso
 
+/-- Conjugar por `𝟙 ⊗ U` (`U` unitário) não muda o traço parcial `Tr_E`. -/
+lemma traceE_conj_kron (U : Matrix (Fin e → ZMod 2) (Fin e → ZMod 2) ℂ) (hU : Uᴴ * U = 1)
+    (Z : Matrix ((Fin r → ZMod 2) × (Fin e → ZMod 2)) ((Fin r → ZMod 2) × (Fin e → ZMod 2)) ℂ) :
+    traceE (((1 : Matrix (Fin r → ZMod 2) (Fin r → ZMod 2) ℂ) ⊗ₖ U) * Z *
+      ((1 : Matrix (Fin r → ZMod 2) (Fin r → ZMod 2) ℂ) ⊗ₖ U)ᴴ) = traceE Z := by
+  apply eq_of_trace_mul_eq
+  intro Y
+  rw [trace_mul_traceE, trace_mul_traceE]
+  set W : Matrix ((Fin r → ZMod 2) × (Fin e → ZMod 2)) ((Fin r → ZMod 2) × (Fin e → ZMod 2)) ℂ :=
+    (1 : Matrix (Fin r → ZMod 2) (Fin r → ZMod 2) ℂ) ⊗ₖ U with hW
+  have key : Wᴴ * (Y ⊗ₖ (1 : Matrix (Fin e → ZMod 2) (Fin e → ZMod 2) ℂ)) * W
+      = Y ⊗ₖ (1 : Matrix (Fin e → ZMod 2) (Fin e → ZMod 2) ℂ) := by
+    rw [hW, Matrix.conjTranspose_kronecker, Matrix.conjTranspose_one, ← Matrix.mul_kronecker_mul,
+      ← Matrix.mul_kronecker_mul]
+    simp [hU]
+  calc ((Y ⊗ₖ (1 : Matrix (Fin e → ZMod 2) (Fin e → ZMod 2) ℂ)) * (W * Z * Wᴴ)).trace
+      = (Wᴴ * (Y ⊗ₖ (1 : Matrix (Fin e → ZMod 2) (Fin e → ZMod 2) ℂ)) * W * Z).trace := by
+        rw [show (Y ⊗ₖ (1 : Matrix (Fin e → ZMod 2) (Fin e → ZMod 2) ℂ)) * (W * Z * Wᴴ)
+            = ((Y ⊗ₖ (1 : Matrix (Fin e → ZMod 2) (Fin e → ZMod 2) ℂ)) * W * Z) * Wᴴ by
+              simp only [Matrix.mul_assoc], Matrix.trace_mul_comm]
+        simp only [Matrix.mul_assoc]
+    _ = ((Y ⊗ₖ (1 : Matrix (Fin e → ZMod 2) (Fin e → ZMod 2) ℂ)) * Z).trace := by rw [key]
+
+/-- **T2 (§7.50).** Se `b` age só no ambiente (`V P_b = μ Qm(0,q) V`) e `ω(b,a) = 1`, então
+`𝒩(P_a) = 0`. -/
+theorem chan_pauli_eq_zero
+    (V : Matrix ((Fin r → ZMod 2) × (Fin e → ZMod 2)) (Fin k → ZMod 2) ℂ) (hiso : Vᴴ * V = 1)
+    (b a : PauliVec k) (q : PauliVec e) (μ : ℂ)
+    (hb : V * pauli k b = μ • (Qm ((0 : PauliVec r), q) * V)) (hω : sympForm k b a = 1) :
+    chan V (pauli k a) = 0 := by
+  set Q := Qm ((0 : PauliVec r), q) with hQ
+  have hQu : Qᴴ * Q = 1 := Qm_unitary_left _
+  have hQE : Q = (1 : Matrix (Fin r → ZMod 2) (Fin r → ZMod 2) ℂ) ⊗ₖ pauli e q := Qm_E q
+  -- |μ|² = 1
+  have hμ : star μ * μ = 1 := by
+    have h1 : (V * pauli k b)ᴴ * (V * pauli k b) = 1 := by
+      rw [Matrix.conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc Vᴴ, hiso, Matrix.one_mul,
+        pauli_unitary_left]
+    rw [hb] at h1
+    have h2 : (μ • (Q * V))ᴴ * (μ • (Q * V)) = (star μ * μ) •
+        (1 : Matrix (Fin k → ZMod 2) (Fin k → ZMod 2) ℂ) := by
+      rw [Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
+        Matrix.conjTranspose_mul]
+      rw [show Vᴴ * Qᴴ * (Q * V) = Vᴴ * (Qᴴ * Q) * V by simp only [Matrix.mul_assoc], hQu,
+        Matrix.mul_one, hiso]
+    rw [h2] at h1
+    have := congrFun (congrFun h1 (fun _ => 0)) (fun _ => 0)
+    simpa using this
+  -- P_b P_a P_b† = - P_a
+  have hneg : pauli k b * pauli k a * (pauli k b)ᴴ = -pauli k a := by
+    rw [pauli_comm, hω, Matrix.smul_mul, Matrix.mul_assoc, pauli_unitary_right, Matrix.mul_one]
+    simp [sg, ZMod]
+    exact neg_one_smul ℂ _
+  have h1 : chan V (pauli k b * pauli k a * (pauli k b)ᴴ) = chan V (pauli k a) := by
+    unfold chan
+    have : V * (pauli k b * pauli k a * (pauli k b)ᴴ) * Vᴴ
+        = (star μ * μ) • (Q * (V * pauli k a * Vᴴ) * Qᴴ) := by
+      have e1 : V * (pauli k b * pauli k a * (pauli k b)ᴴ) * Vᴴ
+          = (V * pauli k b) * pauli k a * (V * pauli k b)ᴴ := by
+        simp [Matrix.conjTranspose_mul, Matrix.mul_assoc]
+      rw [e1, hb, Matrix.conjTranspose_smul, Matrix.conjTranspose_mul]
+      simp only [Matrix.smul_mul, Matrix.mul_smul, smul_smul, Matrix.mul_assoc]
+    rw [this, hμ, one_smul, hQE]
+    exact traceE_conj_kron (r := r) (e := e) (pauli e q) (pauli_unitary_left q) (V * pauli k a * Vᴴ)
+  rw [hneg] at h1
+  have hneg' : chan V (-pauli k a) = -chan V (pauli k a) := by
+    unfold chan
+    rw [Matrix.mul_neg, Matrix.neg_mul]
+    ext i j
+    simp [traceE, Finset.sum_neg_distrib]
+  rw [hneg'] at h1
+  have h2 : (2 : ℂ) • chan V (pauli k a) = 0 := by
+    rw [two_smul]
+    nth_rewrite 1 [← h1]
+    simp
+  exact (smul_eq_zero.mp h2).resolve_left two_ne_zero
+
 end Horizon
