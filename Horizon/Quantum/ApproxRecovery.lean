@@ -429,6 +429,44 @@ theorem dual_recovery_scaled (V : Matrix (r × e) l ℂ) (ω : Matrix e e ℂ) {
         mul_le_mul_of_nonneg_left (dual_recovery_approx V ω h ρ) (inv_nonneg.mpr hτ.le)
     _ = _ := by field_simp
 
+/-! ### O recuperador dual **não** é, em geral, um canal (não preserva traço) -/
+
+lemma trace_dualChan (V : Matrix (r × e) l ℂ) (X : Matrix r r ℂ) :
+    (dualChan V X).trace = (chan V (1 : Matrix l l ℂ) * X).trace := by
+  unfold dualChan
+  rw [chan_eq_sum_kraus, Matrix.sum_mul, Matrix.trace_sum, Matrix.trace_sum]
+  refine Finset.sum_congr rfl fun a _ => ?_
+  rw [Matrix.trace_mul_comm, Matrix.mul_one, Matrix.mul_assoc]
+
+lemma trace_chan_one (V : Matrix (r × e) l ℂ) (hV : Vᴴ * V = 1) :
+    (chan V (1 : Matrix l l ℂ)).trace = (Fintype.card l : ℂ) := by
+  unfold chan
+  rw [trace_traceE, Matrix.mul_one, Matrix.trace_mul_comm, hV]
+  simp
+
+/-- **`c·𝒩†` preserva o traço se, e somente se, `c·𝒩(1) = 1`.** (`c·𝒩†` é completamente positivo
+por construção — é um mapa de Kraus com operadores `√c·K_a†` — então isto decide se é um canal.) -/
+theorem dual_tp_iff (V : Matrix (r × e) l ℂ) (c : ℂ) :
+    (∀ X : Matrix r r ℂ, (c • dualChan V X).trace = X.trace) ↔
+      c • chan V (1 : Matrix l l ℂ) = 1 := by
+  constructor
+  · intro h
+    apply eq_of_trace_mul_eq
+    intro X
+    rw [Matrix.mul_one, ← h X, Matrix.trace_smul, trace_dualChan, Matrix.mul_smul,
+      Matrix.trace_smul, Matrix.trace_mul_comm]
+  · intro h X
+    rw [Matrix.trace_smul, trace_dualChan, smul_eq_mul, ← smul_eq_mul, ← Matrix.trace_smul,
+      ← Matrix.smul_mul, h, Matrix.one_mul]
+
+/-- **Condição necessária de dimensão:** se `c·𝒩†` preserva o traço (e `V` é isometria), então
+`c · |L| = |R|`. Com `c = τ⁻¹`: `|L| = τ |R|`, onde `τ = ‖ω‖_F²`. -/
+theorem dual_tp_card (V : Matrix (r × e) l ℂ) (hV : Vᴴ * V = 1) (c : ℂ)
+    (h : c • chan V (1 : Matrix l l ℂ) = 1) :
+    c * (Fintype.card l : ℂ) = (Fintype.card r : ℂ) := by
+  have := congrArg Matrix.trace h
+  rwa [Matrix.trace_smul, trace_chan_one V hV, smul_eq_mul, Matrix.trace_one] at this
+
 end Recovery
 
 end Horizon
@@ -436,5 +474,7 @@ end Horizon
 #print axioms Horizon.dual_recovery_approx
 #print axioms Horizon.dual_recovery_approx_split
 #print axioms Horizon.dual_recovery_approx'
+#print axioms Horizon.dual_tp_iff
+#print axioms Horizon.dual_tp_card
 #print axioms Horizon.dual_recovery_exact
 #print axioms Horizon.dual_recovery_scaled

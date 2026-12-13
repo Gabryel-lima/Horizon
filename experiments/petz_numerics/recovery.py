@@ -348,6 +348,16 @@ def dual_recovery_split(V: np.ndarray, r: int, e: int):
     return err, delta, float(eps * np.sqrt(tau)), (2 * delta + l * l * eps * eps) / tau
 
 
+def dual_tp_defect(V: np.ndarray, r: int, e: int) -> tuple[float, float, float]:
+    """Espelho de `dual_tp_iff`/`dual_tp_card`: τ⁻¹𝒩† preserva traço ⇔ τ⁻¹ 𝒩(1_l) = 1_r.
+    Devolve (‖τ⁻¹𝒩(1_l) − 1_r‖_F, τ, |L|/(τ|R|)) — o último vale 1 se a condição de dimensão passa."""
+    l = V.shape[1]
+    omega = complementary(V, r, e, np.eye(l) / l)
+    tau = float(np.linalg.norm(omega) ** 2)
+    N1 = sum(K @ K.conj().T for K in kraus_ops(V, r, e))
+    return float(np.linalg.norm(N1 / tau - np.eye(r))), tau, l / (tau * r)
+
+
 def dual_recovery_table(l: int, es, rs, N: int, seed: int):
     """Tabela da §6.14: {(e, r): (erro_med, erro_dp, cota_med, cota_dp, razão_mín, cota2_med, cota2_dp, razão2_mín)}
     (ddof=1); cota = DR4 (|E|²ε²), cota2 = refinada DR5 (|L|²ε²)."""
