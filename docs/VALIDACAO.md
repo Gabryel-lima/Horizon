@@ -52,6 +52,7 @@ Este documento prepara a etapa de **validação com dados**: separa o que já é
 | H40 | ótimo$-(\sum\sqrt{\lambda_i})^2/(le)\in[3\times10^{-3},1{,}2\times10^{-2}]$ em $n=4,6$ (Haar $k=1$ $d=1$); fechado $=F^2(\sigma_E)$ | numérico (§7.45): $4{,}9\times10^{-3}$ e $5{,}3\times10^{-3}$; coincide com $F^2(\sigma_E)$ a $2\times10^{-15}$; minha sugestão de erro $\sim10^{-3}$ estava errada | `test_h40_*` | fora do intervalo ou estimador $>$ ótimo |
 | H41 | $e\lVert G\rVert_F/F^2\propto e^{-p}$, $p\in[0{,}2;0{,}8]$ (Haar $k=1$ $d=1$, $e=8$–$64$) | **refutada** (§7.46): inclinação $+1{,}49$; normalização errada | `test_h41_h42_*` | inclinação fora de $[-0{,}8;-0{,}2]$ |
 | H42 | $\kappa=\lVert G\rVert_F/(\sqrt eF^2)$ constante em $e$ ($d=2$, $<5\%$), prospectiva a partir de observação pós-hoc em $d=1$ | **refutada** (§7.46): $17\%$ ($0{,}0123$, $0{,}0135$, $0{,}0146$); $\kappa$ depende de $d$ ($0{,}078$ vs $0{,}013$) | `test_h41_h42_*` | variação $\ge5\%$ |
+| H43 | em $V_p$: $\Lambda_b=F_a\cos\alpha_{ab}$ (Cauchy–Schwarz) e $B-F_e=\frac14\sum_b(\min_{a\ne b}F_a-\Lambda_b)$, zero nos casos especiais | **confirmada** (§7.48): $7\times10^{-16}$; folga média $0{,}026$ | `test_h43_*`, `h_pauli_cauchy_schwarz` | desvio $\ge10^{-12}$ ou zero fora dos casos |
 | H4 | cegueira em HS pequena **não** implica cegueira em traço | demonstrado por **contraexemplo** (cálculo no papel + §7.15–7.16) | `h_trace_vs_hs` | (contraexemplo; é um fato) |
 
 ## 2. O que ainda precisa de dados (ordem de prioridade)
