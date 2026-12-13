@@ -28,8 +28,9 @@ Consequência usada em §7.28: se a recuperação de Petz de um código estabili
 **projeção sobre o comutante** de `S` (preserva os Paulis em `S^⊥`, anula os demais — verificado
 numericamente em §7.28, **não** provado), então `F_e = |S^⊥| / 4^k = 1/|S|`.
 
-**O que NÃO está provado aqui:** o fato físico de que `Petz ∘ 𝒩` é essa projeção; só a aritmética
-simplética (a identidade de contagem) está formalizada.
+**O que NÃO está provado aqui:** o fato físico de que `Petz ∘ 𝒩` é essa projeção (H17, numérico), a
+identidade `F_e = (1/4^k) Σ_a Λ_aa` (PTM) e a identificação "subgrupo de Paulis = subespaço,
+comutante = `orthogonal`"; só a aritmética simplética (a identidade de contagem) está formalizada.
 -/
 
 open Module
@@ -72,8 +73,6 @@ theorem sympForm_nondegenerate (k : ℕ) : (sympForm k).Nondegenerate := by
     simp only [sympForm_apply]
     rw [dotProduct_comm a.1 b.2, dotProduct_comm a.2 b.1, add_comm]
   exact key b fun a => by rw [← hsym]; exact hb a
-
-instance : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
 
 /-- `finrank 𝔽₂ (PauliVec k) = 2k`. -/
 lemma finrank_pauliVec (k : ℕ) : finrank (ZMod 2) (PauliVec k) = 2 * k := by
