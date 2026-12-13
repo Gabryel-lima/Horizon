@@ -209,6 +209,45 @@ def _mean(rows, fam, nb, tau, d):
     return float(np.mean(sel)), (float(np.std(sel, ddof=1)) if len(sel) > 1 else 0.0)
 
 
+# ---------------- Fase 4: emaranhamento parcial com a radiação antiga (§7.60) ----------------
+def hp_partial(U: np.ndarray, k: int, nb: int, d: int, theta: float, with_re: bool):
+    """V|m> = (U ⊗ 1_{R_e})(|m> ⊗ |ψ>_{B R_e}), ψ = ⊗_j (cosθ|00> + sinθ|11>) em (B_j, R_e,j).
+    Saída: D = d primeiros qubits de U, Z = restantes. with_re: R = (D,R_e), E = Z; senão R = D, E = (Z,R_e).
+    Devolve (V, r, e) no formato de `recovery` (linhas (r,e), r major)."""
+    n = k + nb
+    psi = np.zeros((2**nb, 2**nb), dtype=complex)           # ψ[b, c]
+    for j in range(2**nb):
+        bits = [(j >> (nb - 1 - q)) & 1 for q in range(nb)]
+        psi[j, j] = np.prod([np.cos(theta) if x == 0 else np.sin(theta) for x in bits])
+    # Ū[o, m, b] = U[o, (m,b)] ;  out[o, c, m] = Σ_b U[o,(m,b)] ψ[b,c]
+    Ut = U.reshape(2**n, 2**k, 2**nb)
+    out = np.einsum("omb,bc->ocm", Ut, psi)                  # (o, R_e, m)
+    out = out.reshape(2**d, 2 ** (n - d), 2**nb, 2**k)       # (D, Z, R_e, m)
+    if with_re:
+        T = np.transpose(out, (0, 2, 1, 3))                   # (D, R_e, Z, m)
+        r, e = 2**d * 2**nb, 2 ** (n - d)
+    else:
+        T = out                                               # (D, Z, R_e, m)
+        r, e = 2**d, 2 ** (n - d) * 2**nb
+    return T.reshape(r * e, 2**k), r, e
+
+
+def h60(seed: int = 6001, N: int = 20, k: int = 1, nb: int = 4, tau: float = 10.0,
+        thetas=(0.0, np.pi / 8, np.pi / 4)):
+    """Linhas (theta, d, com_Re, fe)."""
+    rng = np.random.default_rng(seed)
+    n = k + nb
+    rows = []
+    for _ in range(N):
+        U = syk_unitaries(n, (tau,), np.random.default_rng(int(rng.integers(1 << 30))))[tau]
+        for th in thetas:
+            for d in range(1, n + 1):
+                for with_re in (True, False):
+                    V, r, e = hp_partial(U, k, nb, d, th, with_re)
+                    rows.append((float(th), d, with_re, float(rc.entanglement_fidelity(V, r, e, rc.petz_kraus(V, r, e)))))
+    return rows
+
+
 if __name__ == "__main__":
     which = sys.argv[1] if len(sys.argv) > 1 else "h52"
     if which == "evap":
@@ -218,6 +257,14 @@ if __name__ == "__main__":
             for fam, tau in (("passo", 2.0), ("passo", 0.5), ("haar", None)):
                 ds = sorted({r[3] for r in rows if r[1] == nb})
                 print(nb, fam, tau, [(d, round(_mean(rows, fam, nb, tau, d)[0], 4), round(_mean(rows, fam, nb, tau, d)[1], 4)) for d in ds])
+    elif which == "h60":
+        rows = h60()
+        for th in (0.0, np.pi / 8, np.pi / 4):
+            for wr in (True, False):
+                print("theta", round(th, 3), "com Re" if wr else "sem Re", [
+                    (d, round(float(np.mean([r[3] for r in rows if r[0] == th and r[1] == d and r[2] == wr])), 3),
+                     round(float(np.std([r[3] for r in rows if r[0] == th and r[1] == d and r[2] == wr], ddof=1)), 3))
+                    for d in range(1, 6)])
     elif which == "syk":
         rows = h55_h56()
         print("casos:", len(rows), "max(fe-B):", max(r[5] - r[6] for r in rows))

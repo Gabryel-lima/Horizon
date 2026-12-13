@@ -1576,6 +1576,30 @@ Em Clifford exato $F_a\in\{0,1\}$ ($F_a=0\iff a\in S$) e $B(V)=\lvert S^\perp\rv
 
 **O que NÃO foi provado.** (a) $n\le6$ qubits, $k=1$, $N=20$, $\tau$ fixo por etapa (não varri $\tau$ entre scrambling parcial e total). (b) A lei $1-F_e\sim4^{-d}$ é observação, não ajuste nem prova. (c) “Buraco velho” = $n_B$ qubits **perfeitamente** emaranhados com $R_e$ (o mesmo Bell de HP); um buraco com emaranhamento parcial com a radiação antiga não foi simulado. (d) SYK por etapa, instância independente a cada passo (não um Hamiltoniano único contínuo). (e) $d$ limitado a $n-1$. (f) Nada em Lean.
 
+### 7.60 Simulador, fase 4: quanto vale a radiação antiga? (pré-registro H60)
+
+`MODEL`. Resposta ao item 1 das condições de §7.59 (decodificador usa $R_e$) e ao item (c) (buraco “velho” = Bell perfeito). Cada qubit de $B$ é emaranhado com um qubit de $R_e$ no estado $\cos\theta\lvert00\rangle+\sin\theta\lvert11\rangle$ ($\theta=\pi/4$: Bell, buraco velho; $\theta=0$: produto, buraco “jovem”, sem emaranhamento com a radiação antiga). Um embaralhamento SYK$_4$ $U$ ($\tau=10$, $n=k+n_B=5$ qubits, $k=1$, $n_B=4$) age em $(m,B)$; $D$ são os $d$ primeiros qubits de saída e $Z$ os restantes. Dois decodificadores, ambos Petz com $\sigma=\mathbb 1/l$: **com $R_e$** ($R=D\otimes R_e$, $E=Z$) e **sem $R_e$** ($R=D$, $E=Z\otimes R_e$, isto é, a radiação antiga é inacessível). Em $\theta=\pi/4$ o primeiro coincide com `hp_code_from_unitary` (testado).
+
+> **H60.** (a) Sem $R_e$ e com $\theta=\pi/4$: $\bar F_e(d=2)\le0{,}6$ e a diferença para o caso com $R_e$ é $\ge0{,}3$ em $d=2$. (b) Com $R_e$, $d=2$ e $d=3$: $\bar F_e(\theta=0)<\bar F_e(\pi/8)<\bar F_e(\pi/4)$ (médias estritamente ordenadas). *Refutação:* qualquer uma falha.
+
+**Protocolo (fixado antes de rodar).** $N=20$ instâncias SYK (semente 6001), $\theta\in\{0,\pi/8,\pi/4\}$, $d=1,\dots,5$, as duas decodificações. Registro $\bar F_e$ e desvio-padrão amostral. Limite declarado: $n=5$, $k=1$.
+
+**Resultado (`h60` em `experiments/bh_sim/bh_sim.py`, $N=20$; $\bar F_e$ com desvio-padrão amostral).** **H60 não foi refutada.** Sanidade: em $\theta=\pi/4$, `hp_partial` coincide exatamente com `hp_code_from_unitary` e é isometria (testado).
+
+| $\theta$ | decodificador | $d=1$ | $d=2$ | $d=3$ | $d=4$ | $d=5$ |
+|---|---|---|---|---|---|---|
+| $\pi/4$ (Bell) | com $R_e$ | 0,780 (0,018) | 0,954 (0,007) | 0,989 (0,003) | 0,998 (0,002) | 1 |
+| $\pi/4$ | sem $R_e$ | 0,261 (0,007) | 0,270 (0,007) | 0,307 (0,008) | 0,453 (0,012) | 1 |
+| $\pi/8$ | com $R_e$ | 0,549 (0,015) | 0,818 (0,018) | 0,946 (0,015) | 0,989 (0,008) | 1 |
+| $\pi/8$ | sem $R_e$ | 0,268 (0,009) | 0,308 (0,018) | 0,441 (0,020) | 0,721 (0,018) | 1 |
+| $0$ (jovem) | com = sem $R_e$ | 0,292 (0,020) | 0,417 (0,044) | 0,792 (0,057) | 0,959 (0,029) | 1 |
+
+* (a) **Confirmada:** sem $R_e$ em $d=2$, $\bar F_e=0{,}270\le0{,}6$; diferença para com $R_e$: $0{,}684\ge0{,}3$.
+* (b) **Confirmada:** $d=2$: $0{,}417<0{,}818<0{,}954$; $d=3$: $0{,}792<0{,}946<0{,}989$.
+* **Leitura (inferência, $n=5$, $k=1$).** (i) **Buraco velho, com $R_e$:** recuperação quase completa com $d=2$–$3$ qubits. (ii) **Sem $R_e$:** $\bar F_e\approx0{,}26$–$0{,}31$ para $d\le3$, perto do valor de “chute” $1/4$ ($=1/l^2$ para $l=2$; é a referência de **não** recuperar nada), e só sobe quando $D$ já contém quase tudo ($d=4$: $0{,}45$; $d=5$ =tudo: $1$). Ou seja, **a recuperação rápida de HP depende de acesso à radiação antiga**. (iii) **Buraco jovem ($\theta=0$):** $\bar F_e$ sobe só depois de emitir mais da metade dos qubits ($d=3$: $0{,}79$; $d=4$: $0{,}96$), a mesma estrutura do tempo de Page. (iv) O emaranhamento parcial interpola de forma suave entre os dois extremos ($\theta=\pi/8$).
+
+**O que NÃO foi provado.** (a) $n=5$ qubits, $k=1$, um $\tau=10$, $N=20$; o “tempo de Page” em (iii) é leitura de um só $n$ (não variei $n$ nem vi o cruzamento em $d\approx n/2$ com mais de um ponto). (b) “Sem $R_e$” trata $R_e$ como ambiente, que é a hipótese mais pessimista; acesso **parcial** à radiação antiga (alguns qubits de $R_e$) não foi simulado. (c) O decodificador Petz conhece $V$; complexidade do decodificador não foi tratada. (d) O valor $1/4$ como referência é aritmética, não medi um decodificador trivial. (e) Nada em Lean.
+
 ## 8. Ligação entre as camadas
 
 ```text
@@ -2048,6 +2072,7 @@ e $\Lambda_b\le F_a$ (H20, §7.30) é, neste modelo, **Cauchy–Schwarz**. A igu
 | H17-PHYS | forma física $V=(\mathbb 1_{R_e}\otimes W)(\lvert\Phi\rangle\otimes\lvert m\rangle)$: $F_e=1/\lvert S\rvert$ para $W$ Clifford em $(B,m)$ | `idKron_isCl`, `entFid_hp_physical` | `Codes/HPPhysical.lean` | `THEOREM` (§6.31) |
 | H17-TP | Petz completado a canal TP tem $F_e=1/\lvert S\rvert$ exato | `tpPetz_tp`, `entFid_tpPetz` | `Codes/StabilizerPetzTP.lean` | `THEOREM` condicional a `StabIso` (§6.32) |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
+| H60 | valor da radiação antiga: sem $R_e$ em $d=2$ $F_e=0{,}27$ contra $0{,}95$ com; ordem em $\theta$ confirmada (§7.60) | — | `experiments/bh_sim/bh_sim.py` | não refutada |
 | H57–H59 | evaporação passo a passo: H58 (τ=2) refutada e H57 trivial; H59 (τ=10): passo a passo = Haar a $\le0{,}003$; $1-F_e\sim4^{-d}$ (§7.59) | — | `experiments/bh_sim/bh_sim.py`, `bh_run.py` | H59(i) não refutada; (ii) inconclusiva em $n_B=3$ |
 | H55–H56 | simulador fase 2: $F_e\le B$ em SYK$_4$ ($N=10$ Majoranas; 360 casos, $1{,}4\times10^{-15}$); $F_e(t\!=\!50)$ = Haar a $\le0{,}006$ (§7.58) | — | `experiments/bh_sim/bh_sim.py` | não refutadas |
 | H52–H54 | simulador fase 1: $F_e\le B$ em circuitos locais com $T$ (120 casos, $4\times10^{-15}$); H53 (folga cresce com $\tau$) refutada; Page validada ($\le0{,}071$ bit) (§7.57) | — | `experiments/bh_sim/bh_sim.py` | H52, H54 não refutadas; H53 refutada |

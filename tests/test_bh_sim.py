@@ -60,3 +60,24 @@ def test_stepwise_unitary_and_batch_runner():
     assert len(rows) == 2 and all(r[4] - r[5] < 1e-9 for r in rows)      # B vale
     # reprodutibilidade: mesma semente, mesmo resultado
     assert bh_run._one(("passo", 3, 10.0, 1, 7, 2)) == rows
+
+
+def test_hp_partial_matches_hp_code_and_isometry():
+    import recovery as rc
+    U = b.syk_unitaries(5, (10.0,), np.random.default_rng(0))[10.0]
+    V1, r1, e1 = rc.hp_code_from_unitary(U, 1, 4, 2)
+    V2, r2, e2 = b.hp_partial(U, 1, 4, 2, np.pi / 4, True)
+    assert (r1, e1) == (r2, e2) and np.allclose(V1, V2)
+    for th in (0.0, np.pi / 8):
+        for wr in (True, False):
+            V, r, e = b.hp_partial(U, 1, 4, 3, th, wr)
+            assert np.allclose(V.conj().T @ V, np.eye(2), atol=1e-10)
+
+
+def test_h60_order_and_value_of_old_radiation():
+    rows = b.h60(N=6)
+    m = lambda th, d, wr: np.mean([r[3] for r in rows if abs(r[0] - th) < 1e-12 and r[1] == d and r[2] == wr])
+    for d in (2, 3):                                                   # (b)
+        assert m(0.0, d, True) < m(np.pi / 8, d, True) < m(np.pi / 4, d, True)
+    assert m(np.pi / 4, 2, False) <= 0.6                                # (a)
+    assert m(np.pi / 4, 2, True) - m(np.pi / 4, 2, False) >= 0.3
