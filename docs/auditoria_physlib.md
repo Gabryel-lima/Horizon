@@ -55,3 +55,20 @@ Método: compilar os módulos `QuantumInfo.Entropy.SSA`, `QuantumInfo.Entropy.DP
 4. **Regras do Physlib para contribuições com IA** (`AI-POLICY.md`): o autor humano responde por cada linha, verifica pessoalmente as referências bibliográficas e conduz toda a comunicação com os revisores (não um agente). Na prática, uma contribuição só faz sentido quando **você** entende e consegue defender cada passo da prova. Isso reforça o motivo de você fazer o Lema 0 por conta própria.
 
 **Custo:** compilar o Physlib do zero é demorado. O projeto tem cache próprio em `lake-cache.physlib.io`, que hoje não está liberado na rede do ambiente.
+
+## 6. Atualização (2026-12-13): o que a DPI do Physlib dá, e o que não dá, para o P5/P6
+
+Reauditado no commit `9dca6d9` do Physlib (Lean e Mathlib `v4.36.0`, iguais aos do Horizon). Leitura direta do código, sem compilar o Physlib.
+
+**FACT (lido no código):**
+- `sandwichedRenyiEntropy_DPI (hα : 1 ≤ α) (ρ σ : MState d₁) (Φ : CPTPMap d₁ d₂) : D̃_α(Φ ρ‖Φ σ) ≤ D̃_α(ρ‖σ)` está em `QuantumInfo/Entropy/DPI.lean` (prova de Frank–Lieb / Leditzky–Rouzé–Datta; para α = 1 é a entropia relativa de Umegaki).
+- Uma busca por `petz`, `recoverab` e `sufficien` em `QuantumInfo/` **não** acha nada que seja o mapa de Petz, suficiência ou recuperação. Os `sorry` restantes (`ForMathlib/HermitianMat/CFC.lean`, `ForMathlib/Misc.lean`, `ClassicalInfo/Capacity.lean`) não estão no caminho da DPI.
+- O Horizon **não** depende do Physlib hoje (`lakefile.toml` só pede o Mathlib), e usa `Matrix … ℂ` cru, não `MState`/`CPTPMap`.
+
+**INFERÊNCIA (raciocínio, não verificado em Lean):** a DPI **não implica** o P5. O P5 é a *igualdade*: $D(\rho\|\sigma)=D(\mathcal N\rho\|\mathcal N\sigma)\Rightarrow\mathcal R_{\sigma,\mathcal N}\mathcal N(\rho)=\rho$ (Petz). Isso exige o caso de igualdade na prova da DPI (desigualdade de Jensen para operadores, ou a desigualdade reforçada de Junge–Renner–Sutter–Wilde–Winter, que dá P5 e P6 de uma vez, com interpolação complexa). A DPI do Physlib só dá o sentido "$\le$" e **não** expõe o caso de igualdade; usá-la como caixa-preta não basta.
+
+**Decisão sobre o plano (itens do P5/P6):**
+1. **Não** adotar o Physlib agora. Custo: compilar o Physlib (cache `lake-cache.physlib.io` bloqueado na rede do ambiente), reescrever a ponte `Matrix ↔ MState/CPTPMap`, e ainda assim faltaria o caso de igualdade. O ganho para o Teorema 1 é nulo (já provado sem DPI).
+2. **P5 e P6 entram como hipóteses explícitas** (como o plano já prevê), nunca como `axiom`: por exemplo, uma proposição `PetzEquality σ 𝒩` ("igualdade na DPI implica `ℛ𝒩 = id` no suporte"), passada como argumento dos teoremas que a usarem.
+3. Para o **caso aproximado**, o caminho mais curto em Lean provavelmente **não** passa por entropia: é a versão *operacional* (Knill–Laflamme aproximado, Bény–Oreshkov), em norma de traço/diamante, via o próprio complemento (`‖𝒩ᶜ(ρ) − Tr(ρ)ω‖`). É álgebra linear e já temos a infraestrutura de Kraus/Gram. É a próxima etapa recomendada.
+4. Se o objetivo virar contribuir ao Physlib, o Petz P1–P4 + Teorema 1 + estrutura de Harlow já são material para um PR lá (sujeito à `AI-POLICY.md`: o autor humano deve entender e defender cada prova).
