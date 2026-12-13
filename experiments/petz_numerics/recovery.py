@@ -429,6 +429,38 @@ def step_blind_ratio_table(l: int, e: int, rp: int, ep: int, rs, N: int, seed: i
     return out
 
 
+def traceless_norm(Ks: list[np.ndarray]) -> float:
+    """‖Φ|_{traço nulo}‖_{HS→HS} do canal Φ(X) = Σ_j K_j X K_j† (Ks: matrizes e'×e)."""
+    e = Ks[0].shape[1]
+    S = sum(np.kron(K, K.conj()) for K in Ks)
+    u = np.eye(e).reshape(-1)
+    P = np.eye(e * e) - np.outer(u, u) / e
+    return float(np.linalg.norm(S @ P, 2))
+
+
+def emission_kraus(x: np.ndarray, e: int, rp: int, ep: int) -> list[np.ndarray]:
+    """Kraus (K_j)_{ba} = U_{(j,b),a} de uma isometria U : E → R'⊗E' parametrizada por x (QR)."""
+    n = rp * ep
+    A = (x[: n * e] + 1j * x[n * e:]).reshape(n, e)
+    Q, _ = np.linalg.qr(A)
+    return [Q.reshape(rp, ep, e)[j] for j in range(rp)]
+
+
+def max_traceless_norm(e: int, rp: int, ep: int, restarts: int, seed: int):
+    """Busca numérica (L-BFGS, `restarts` sementes) do **máximo** de `traceless_norm` sobre
+    isometrias de emissão. É um limite inferior do sup verdadeiro (otimização local).
+    Devolve (melhor, desvio-padrão amostral dos ótimos locais entre as sementes)."""
+    from scipy.optimize import minimize
+    rng = np.random.default_rng(seed)
+    vals = []
+    for _ in range(restarts):
+        x0 = rng.normal(size=2 * rp * ep * e)
+        r = minimize(lambda x: -traceless_norm(emission_kraus(x, e, rp, ep)), x0,
+                     method="L-BFGS-B", options={"maxiter": 500})
+        vals.append(-r.fun)
+    return float(max(vals)), float(np.std(vals, ddof=1))
+
+
 def dual_recovery_table(l: int, es, rs, N: int, seed: int):
     """Tabela da §6.14: {(e, r): (erro_med, erro_dp, cota_med, cota_dp, razão_mín, cota2_med, cota2_dp, razão2_mín)}
     (ddof=1); cota = DR4 (|E|²ε²), cota2 = refinada DR5 (|L|²ε²)."""

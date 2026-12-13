@@ -334,3 +334,10 @@ def test_step_blind_ratio_respects_proved_bound():
         assert 0 < m < 4.0 and m < 1.5
     z = rc.step_blind_ratio_table(2, 4, 4, 1, (8,), 3, 5)
     assert z[8][0] < 1e-9
+
+
+def test_traceless_norm_far_below_trivial_bound():
+    """Máx. numérico da norma em traço nulo ≈ √(⌊e²/2⌋/e) (ajuste, e=2,3), < |E| (cota provada)."""
+    for e in (2, 3):
+        m, sd = rc.max_traceless_norm(e, e, e, 3, 3)
+        assert abs(m - (np.floor(e * e / 2) / e) ** 0.5) < 1e-4 and m < e
