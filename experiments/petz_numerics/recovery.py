@@ -830,3 +830,29 @@ def env_fidelity_bound_pairs(V: np.ndarray, r: int, e: int):
                 out.append((float(diag[b]), F[a]))
     return out
 
+
+
+def direct_term_any_recovery(V: np.ndarray, r: int, e: int, Ms: list[np.ndarray]):
+    """H20 (k=1): para uma recuperação arbitrária (Kraus Ms: r -> 2) devolve, para cada par (b,a)
+    de Paulis lógicos anticomutantes, (Λ_bb, ‖Λ(|+⟩⟨−|)‖₁, F_a) e F_a como em
+    `env_fidelity_bound_pairs`. Dedução no papel (§7.30): ‖Λ(|+⟩⟨−|)‖₁ ≤ F_a, logo Λ_bb ≤ F_a, para
+    TODA recuperação."""
+    labs, _ = petz_ptm(V, r, e, 1)
+    Ps = [logical_pauli(*lab) for lab in labs]
+    Ks = kraus_ops(V, r, e)
+    T = [M @ K for M in Ms for K in Ks]
+    pairs = iter(env_fidelity_bound_pairs(V, r, e))
+    out = []
+    for b in range(1, 4):
+        for a in range(1, 4):
+            if not np.allclose(Ps[a] @ Ps[b], -Ps[b] @ Ps[a]):
+                continue
+            F = next(pairs)[1]
+            Ha = Ps[a] if np.allclose(Ps[a], Ps[a].conj().T) else 1j * Ps[a]
+            _, vec = np.linalg.eigh(Ha)
+            m, p_ = vec[:, 0], vec[:, 1]
+            LE = sum(Tm @ np.outer(p_, m.conj()) @ Tm.conj().T for Tm in T)
+            D = float(np.linalg.svd(LE, compute_uv=False).sum())      # norma de traço
+            lam = float(np.real(sum(np.trace(Ps[b].conj().T @ (Tm @ Ps[b] @ Tm.conj().T)) for Tm in T))) / 2
+            out.append((lam, D, F))
+    return out

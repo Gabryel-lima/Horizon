@@ -533,3 +533,26 @@ def test_h18_env_fidelity_bound_all_pairs():
     # H18: Λ_bb ≤ F_a (a refutação do PR #61 era bug: XZ é anti-hermitiano e `eigh` o tratava como hermitiano)
     assert worst < 1e-9
     assert nontriv > 0
+
+
+def test_h20_direct_term_bounded_by_env_fidelity_any_recovery():
+    import scipy.linalg as sl
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments" / "hayden_preskill"))
+    from hayden_preskill import clifford_unitary
+    rng = np.random.default_rng(1618)
+    worst_d, worst_l, cnt = -9.0, -9.0, 0
+    for _ in range(10):
+        seed = int(rng.integers(1 << 30))
+        U0 = clifford_unitary(4, np.random.default_rng(seed), 100)
+        G = rng.normal(size=(16, 16)) + 1j * rng.normal(size=(16, 16))
+        G = (G + G.conj().T) / 2
+        U = sl.expm(-1j * rng.uniform(0, 0.8) * G / np.linalg.norm(G, 2)) @ U0
+        V, r, e = rc.hp_code_from_unitary(U, 1, 3, 2)
+        recs = [rc.petz_kraus(V, r, e)]
+        for _ in range(3):                                        # r -> 2 ⊗ m, traça m: Kraus aleatórios
+            W = unitary_group.rvs(r, random_state=rng)
+            recs.append([W.reshape(2, r // 2, r)[:, j, :] for j in range(r // 2)])
+        for Ms in recs:
+            for lam, D, F in rc.direct_term_any_recovery(V, r, e, Ms):
+                worst_d = max(worst_d, D - F); worst_l = max(worst_l, lam - F); cnt += 1
+    assert cnt > 0 and worst_d < 1e-9 and worst_l < 1e-9

@@ -276,6 +276,31 @@ def h_env_fidelity_bound(N: int) -> tuple[bool, str]:
     return worst < 1e-9, f"H18: máx(Λ_bb−F_a)={worst:.1e} em {tot} pares (≤0: cota vale)"
 
 
+def h_direct_term_any_recovery(N: int) -> tuple[bool, str]:
+    """H20 (k=1): ‖Λ(|+⟩⟨−|)‖₁ ≤ F_a e Λ_bb ≤ F_a para recuperações arbitrárias (Petz e isometrias aleatórias)."""
+    import scipy.linalg as sl
+    from scipy.stats import unitary_group
+    sys.path.insert(0, str(ROOT / "experiments" / "hayden_preskill"))
+    from hayden_preskill import clifford_unitary
+    rng = np.random.default_rng(1618)
+    wd, wl, cnt = -9.0, -9.0, 0
+    for _ in range(40):
+        seed = int(rng.integers(1 << 30))
+        U0 = clifford_unitary(4, np.random.default_rng(seed), 100)
+        G = rng.normal(size=(16, 16)) + 1j * rng.normal(size=(16, 16))
+        G = (G + G.conj().T) / 2
+        U = sl.expm(-1j * rng.uniform(0, 0.8) * G / np.linalg.norm(G, 2)) @ U0
+        V, r, e = rc.hp_code_from_unitary(U, 1, 3, 2)
+        recs = [rc.petz_kraus(V, r, e)]
+        for _ in range(3):
+            W = unitary_group.rvs(r, random_state=rng)
+            recs.append([W.reshape(2, r // 2, r)[:, j, :] for j in range(r // 2)])
+        for Ms in recs:
+            for lam, D, F in rc.direct_term_any_recovery(V, r, e, Ms):
+                wd = max(wd, D - F); wl = max(wl, lam - F); cnt += 1
+    return wd < 1e-9 and wl < 1e-9, f"H20: máx(‖Λ(|+⟩⟨−|)‖₁−F)={wd:.1e}, máx(Λ_bb−F)={wl:.1e} em {cnt} pares×recuperações"
+
+
 CHECKS = [
     ("T", "dual_recovery_approx (HS)", t_dual_hs),
     ("T", "dual_recovery_trace (traço)", t_dual_trace),
@@ -287,6 +312,7 @@ CHECKS = [
     ("T", "H17: PTM(Petz∘N) = projeção no comutante de S", t_ptm_commutant),
     ("T", "tableau simplético = unitária (HP Clifford)", t_stabilizer_tableau),
     ("H", "H18: Λ_bb ≤ F(σ₊,σ₋) (códigos aproximados, k=1)", h_env_fidelity_bound),
+    ("H", "H20: ‖Λ(|+⟩⟨−|)‖₁ ≤ F(σ₊,σ₋) para toda recuperação (k=1)", h_direct_term_any_recovery),
     ("H", "ε_HS(Haar) ~ |R|^{-1/2}", h_scaling),
     ("H", "δ/ε² < 0,5 (termo linear de DR6)", h_delta),
     ("H", "H6: ε₁ (traço) ~ |R|^{-1/2}", h_trace_scaling),
