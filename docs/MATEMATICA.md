@@ -1445,6 +1445,18 @@ $$F_e(\mathcal R\circ\mathcal N)=\frac{1}{4^k}\sum_a\Lambda_{aa}\ \le\ \frac{\lv
 
 ---
 
+### 7.53 H48: $\mathcal R_{\rm Petz,\sigma}\circ\mathcal N$ para $\sigma$ genérico é o twirl sobre $S$? (pré-registro)
+
+`MODEL`. Até aqui (§7.50, §6.27–6.32) tudo vale para $\sigma=\mathbb 1/l$. Pergunta: para $\sigma$ **qualquer** (posto cheio), com $\mathcal R_\sigma(Y)=\sigma^{1/2}\mathcal N^\dagger(\mathcal N(\sigma)^{-1/2}Y\mathcal N(\sigma)^{-1/2})\sigma^{1/2}$ (Kraus $M_a=\sigma^{1/2}K_a^\dagger\mathcal N(\sigma)^{-1/2}$), a fidelidade de emaranhamento com entrada $\sigma$, $F_e(\sigma)=\sum_i\lvert\operatorname{Tr}(\sigma M_iK_c)\rvert^2$, coincide com a do twirl sobre $S$? **Hipótese H48:** $F_e(\sigma)=\frac1{\lvert S\rvert}\sum_{s\in S}\lvert\operatorname{Tr}(\sigma P_s)\rvert^2$ (para $\sigma=\mathbb 1/l$ dá $1/\lvert S\rvert$).
+
+**Critério de refutação (fixado antes de rodar).** 8 códigos HP–Clifford ($(k,n_B,d)\in\{(2,3,2),(2,3,3),(3,3,2),(2,4,2)\}$, 2 sementes cada, circuito de profundidade 150), $\sigma$ = matriz de Wishart $GG^\dagger/\operatorname{Tr}$ de posto cheio (semente fixa), $\lvert S\rvert$ registrado. **H48 é refutada** se $\max\lvert F_e(\sigma)-F_{\rm pred}(\sigma)\rvert>10^{-8}$ em algum caso. Se for refutada, a generalização de §6.27 para $\sigma$ genérico **não é verdadeira nessa forma** e não há o que formalizar.
+
+**Resultado (`h48` em `experiments/petz_numerics/h44_h45.py`; teste `test_h48_*`).** **H48 refutada.** Nos quatro casos com $\lvert S\rvert>1$ o erro é grande: $\lvert S\rvert=2$: $0{,}220$ e $0{,}113$; $\lvert S\rvert=4$: $0{,}143$ e $0{,}120$ (critério: $>10^{-8}$). Os quatro casos com $\lvert S\rvert=1$ dão erro $\sim10^{-14}$ (trivial: $F_e=1$ e $F_{\rm pred}=1$). Em todos os casos com $\lvert S\rvert>1$, $F_e(\sigma)>F_{\rm pred}(\sigma)$: com $\sigma$ não uniforme o Petz recupera **mais** do que o twirl uniforme sobre $S$ preveria (ex.: $0{,}736$ contra $0{,}517$).
+
+**Interpretação (inferência, não testada).** A prova da §7.50 usa $\mathcal N(\mathbb 1/l)=\Pi_R/\operatorname{tr}\Pi_R$ (L2), isto é, que $\rho$ é projetor normalizado e $h$ comuta com ele; para $\sigma$ genérico $\mathcal N(\sigma)$ não é proporcional a um projetor e $\mathcal R_\sigma\circ\mathcal N$ deixa de ser o twirl por Paulis. Fórmula fechada para $F_e(\sigma)$: **não tenho**; $\sigma\ne\mathbb 1/l$ fica como limite declarado, **sem** formalização (o enunciado que se queria formalizar é falso).
+
+**O que NÃO foi provado.** (a) Só 8 códigos, $k\le3$, $n_B\le4$, uma $\sigma$ por código (Wishart). (b) Refutei **uma** fórmula candidata; não classifiquei $F_e(\sigma)$. (c) Nada em Lean.
+
 ## 8. Ligação entre as camadas
 
 ```text
@@ -1917,6 +1929,7 @@ e $\Lambda_b\le F_a$ (H20, §7.30) é, neste modelo, **Cauchy–Schwarz**. A igu
 | H17-PHYS | forma física $V=(\mathbb 1_{R_e}\otimes W)(\lvert\Phi\rangle\otimes\lvert m\rangle)$: $F_e=1/\lvert S\rvert$ para $W$ Clifford em $(B,m)$ | `idKron_isCl`, `entFid_hp_physical` | `Codes/HPPhysical.lean` | `THEOREM` (§6.31) |
 | H17-TP | Petz completado a canal TP tem $F_e=1/\lvert S\rvert$ exato | `tpPetz_tp`, `entFid_tpPetz` | `Codes/StabilizerPetzTP.lean` | `THEOREM` condicional a `StabIso` (§6.32) |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
+| H48 | $F_e(\sigma)$ do Petz com $\sigma$ genérico $\ne\frac1{\lvert S\rvert}\sum_{s\in S}\lvert\operatorname{Tr}(\sigma P_s)\rvert^2$: erro $0{,}11$–$0{,}22$ em 4/4 casos com $\lvert S\rvert>1$ (§7.53) | — | `experiments/petz_numerics/h44_h45.py` | refutada (numérico) |
 | H43 | em $V_p$ ($k=1$, $\lvert E\rvert=2$): $\Lambda_b=F_a\cos\alpha_{ab}$ (Cauchy–Schwarz, $7\times10^{-16}$); folga $B-F_e=\frac14\sum_b(\min_{a\ne b}F_a-\Lambda_b)$, zero em uniforme/puro/$(\frac12,\frac12,0,0)$, média $0{,}026$ genérica (§7.48) | — | `experiments/petz_numerics/recovery.py` | dedução no papel + numérico (confirmada) |
 | H41/H42 | gradiente de $F^2$ em $\omega=\mathbb 1/e$: H41 ($\gamma\propto e^{-0{,}5}$) refutada ($+1{,}49$); H42 ($\kappa$ constante em $e$, $d=2$) refutada (17%); $\kappa\approx0{,}078$ ($d=1$) vs $0{,}013$ ($d=2$) (§7.46) | — | `experiments/petz_numerics/recovery.py` | refutadas (numérico) |
 | H40 | cota inferior fechada $F_e^{\rm ótimo}\ge(\sum\sqrt{\lambda_i})^2/(le)$ ($\lambda_i$ de $J_c$), erro $\approx5\times10^{-3}$ plano em $n=4,6$ (Haar $k=1$ $d=1$) (§7.45) | — | `experiments/petz_numerics/recovery.py` | dedução no papel (cond. a (B)) + numérico |

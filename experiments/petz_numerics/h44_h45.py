@@ -151,3 +151,40 @@ def h47(per: int = 3, seed0: int = 4701):
             diff, nS = choi_diff_twirl(V, r, e, k)
             rows.append((k, nb, d, nS, len(S), diff))
     return rows
+
+
+def petz_kraus_sigma(V, r, e, sigma):
+    """Kraus do Petz com σ genérico: M_a = σ^{1/2} K_a† 𝒩(σ)^{-1/2}."""
+    w, U = np.linalg.eigh(sigma)
+    sq = (U * np.sqrt(np.clip(w, 0, None))) @ U.conj().T
+    S = rc._pinv_sqrt(rc.channel(V, r, e, sigma))
+    return [sq @ K.conj().T @ S for K in rc.kraus_ops(V, r, e)]
+
+
+def fe_sigma(V, r, e, sigma):
+    Ms = petz_kraus_sigma(V, r, e, sigma)
+    Ks = rc.kraus_ops(V, r, e)
+    return float(sum(abs(np.trace(sigma @ M @ K)) ** 2 for M in Ms for K in Ks))
+
+
+def h48(seed0: int = 4801):
+    """H48: F_e(σ) = (1/|S|) Σ_{s∈S} |Tr(σ P_s)|² para σ de posto cheio (pré-registrado, §7.53)."""
+    rng = np.random.default_rng(seed0)
+    rows = []
+    for k, nb, d in ((2, 3, 2), (2, 3, 3), (3, 3, 2), (2, 4, 2)):
+        for _ in range(2):
+            seed = int(rng.integers(1 << 30))
+            V, r, e, S = clifford_case(k, nb, d, seed)
+            l = V.shape[1]
+            G = rng.normal(size=(l, l)) + 1j * rng.normal(size=(l, l))
+            sigma = G @ G.conj().T
+            sigma /= np.trace(sigma).real
+            fe = fe_sigma(V, r, e, sigma)
+            pred = sum(abs(np.trace(sigma @ rc.logical_pauli(*s))) ** 2 for s in S) / len(S)
+            rows.append((k, nb, d, len(S), fe, pred, abs(fe - pred)))
+    return rows
+
+
+if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "h48":
+    for row in h48():
+        print(row)

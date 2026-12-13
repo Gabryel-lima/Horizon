@@ -874,3 +874,13 @@ def test_h47_petz_equals_twirl_as_channel_choi():
     rows = hh.h47(per=1)
     assert max(r[5] for r in rows) < 1e-8
     assert all(r[3] == r[4] for r in rows)
+
+
+def test_h48_refuted_sigma_generic():
+    """H48 (σ genérico, §7.53) é refutada: erro > 1e-8 nos casos com |S|>1; |S|=1 é trivial."""
+    import h44_h45 as h
+    rows = h.h48()
+    big = [r for r in rows if r[3] > 1]
+    assert len(big) >= 3
+    assert all(r[6] > 1e-3 for r in big)
+    assert all(r[6] < 1e-8 for r in rows if r[3] == 1)
