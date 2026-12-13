@@ -125,6 +125,32 @@ def fig_haar_scaling() -> None:
     fig.savefig(OUT / "fig5_haar_hs_scaling.png"); plt.close(fig)
 
 
+def fig_haar_l_e() -> None:
+    Nn = 8
+    fig, ax = plt.subplots(1, 2, figsize=(9, 3.5))
+    es = (2, 4, 8, 16, 32)
+    for c, r in zip(C, (2, 4)):
+        d = rc.haar_hs_scaling(2, es, (r,), Nn, 7)
+        m = np.array([d[(e, r)][0] for e in es]); sd = np.array([d[(e, r)][1] for e in es])
+        ax[0].errorbar(es, m, yerr=sd, fmt="o-", color=c, capsize=2, label=rf"$|R|={r}$")
+        ax[0].axhline(r ** -0.5, color=c, ls=":", lw=1)
+    ax[0].set_xscale("log"); ax[0].set_xticks(es); ax[0].set_xticklabels([str(e) for e in es]); ax[0].minorticks_off()
+    ax[0].set_ylim(0, 1)
+    ax[0].set_xlabel(r"$|E|$"); ax[0].set_ylabel(r"$\varepsilon_{\rm HS}$")
+    ax[0].set_title(rf"(a) $|L|=2$; pontilhado = guia visual $|R|^{{-1/2}}$ ($N={Nn}$)", fontsize=9); ax[0].legend()
+    ls, r0, e0 = (2, 4, 8), 16, 4
+    m, sd = [], []
+    for l in ls:
+        v = rc.haar_hs_scaling(l, (e0,), (r0,), Nn, 7)[(e0, r0)]
+        m.append(v[0]); sd.append(v[1])
+    ax[1].errorbar(ls, m, yerr=sd, fmt="o-", color=C[2], capsize=2, label=r"$\varepsilon_{\rm HS}$")
+    ax[1].plot(ls, np.sqrt(np.array(ls) / r0), "k:", label=r"guia visual $\sqrt{|L|/|R|}$")
+    ax[1].set_xscale("log"); ax[1].set_xticks(ls); ax[1].set_xticklabels([str(x) for x in ls]); ax[1].minorticks_off()
+    ax[1].set_xlabel(r"$|L|$"); ax[1].set_ylabel(r"$\varepsilon_{\rm HS}$")
+    ax[1].set_title(rf"(b) $|R|={r0}$, $|E|={e0}$ ($N={Nn}$)", fontsize=9); ax[1].legend()
+    fig.savefig(OUT / "fig6_haar_l_e.png"); plt.close(fig)
+
+
 if __name__ == "__main__":
-    fig_petz(); fig_five_qubit(); fig_page_time(); fig_evaporation(); fig_haar_scaling()
+    fig_petz(); fig_five_qubit(); fig_page_time(); fig_evaporation(); fig_haar_scaling(); fig_haar_l_e()
     print("figuras em", OUT)

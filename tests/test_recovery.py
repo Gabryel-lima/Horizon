@@ -237,3 +237,12 @@ def test_haar_hs_defect_decays_like_inverse_sqrt_r():
         m = [d[(e, r)][0] for r in rs]
         assert all(a > b for a, b in zip(m, m[1:]))              # decresce com |R|
         assert -0.65 < rc.loglog_slope(rs, m) < -0.35
+
+
+def test_haar_hs_defect_grows_with_L_and_saturates_in_E():
+    """Empírico: ε_HS cresce com |L| (r fixo) e NÃO vai a zero quando |E| cresce (r=2)."""
+    a = rc.haar_hs_scaling(2, (4,), (16,), 6, 3)[(4, 16)][0]
+    b = rc.haar_hs_scaling(8, (4,), (16,), 6, 3)[(4, 16)][0]
+    assert b > 1.5 * a
+    big = rc.haar_hs_scaling(2, (32,), (2,), 6, 3)[(32, 2)][0]
+    assert 0.6 < big < 0.85          # ≈ 1/√2, longe de 0

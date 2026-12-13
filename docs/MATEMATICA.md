@@ -610,6 +610,18 @@ com pseudo-inversa no suporte. Como $\mathcal N^\dagger(A)=\sum_aK_a^\dagger AK_
 
 **Limitações.** Só $|L|=2$ e $|E|\le8$: a independência de $|E|$ pode não persistir para $|E|\gg|R|$ nem para $|L|$ maior; a constante $1{,}2$ é ajuste, o expoente $-1/2$ **não** foi derivado (a heurística de flutuação de matrizes de Haar o sugere, mas não foi provada aqui). A norma é HS→HS: converter em garantia de recuperação em traço exige a fase 2 (seção 6.12), ainda pendente.
 
+### 7.8 Dependência em $|E|$ e $|L|$ do defeito HS de Haar (`fig_haar_l_e`)
+
+`MODEL` (numérico; **não** é teorema). Mesma $\varepsilon_{\rm HS}$ da §7.7.
+
+![Figura 6](figuras/fig6_haar_l_e.png)
+
+**Figura 6.** $N=8$ realizações por ponto (semente 7), barras = desvio-padrão amostral ($\mathrm{ddof}=1$). (a) $|L|=2$, $|R|\in\{2,4\}$, $|E|=2,\dots,32$: $\varepsilon_{\rm HS}$ **não cai a zero** com $|E|$ crescente; **satura** perto de $|R|^{-1/2}$ (linhas pontilhadas = guia visual). Medidas isoladas adicionais ($|R|=2$): $|E|=64\to0{,}717\pm0{,}004$, $|E|=128\to0{,}713\pm0{,}002$ ($N=8$), vs. $1/\sqrt2=0{,}707$. (b) $|R|=16$, $|E|=4$, $|L|=2,4,8$: $0{,}30,\ 0{,}44,\ 0{,}69$, crescendo aproximadamente como $\sqrt{|L|/|R|}$ (guia visual; o ajuste não é exato).
+
+**Leitura (hipótese, não provada).** Em HS, $\varepsilon_{\rm HS}\approx c\sqrt{|L|/|R|}$ com $c\lesssim1$, e a dependência em $|E|$ é fraca. Isso **não** contradiz Page: a norma HS é cega a $|E|$ porque $\lVert X\rVert_1\le\sqrt{d}\,\lVert X\rVert_F$ (seção 6.12). Convertida pela desigualdade (informalmente), a cota em traço fica $\sim\sqrt{|E|}\,\varepsilon_{\rm HS}\sim\sqrt{|E||L|/|R|}$, que só é pequena para $|R|\gg|E||L|$ — a condição de Page/Hayden–Preskill. Ou seja, **o fator $\sqrt d$ da conversão HS→traço carrega a física**; por isso a fase 2 (norma de traço) é necessária, e a HS sozinha não serve como critério de recuperação.
+
+**Limitações.** $N=8$ é pequeno (barras grandes para $|R|=2$); $|L|\le8$, $|R|\le16$ em (b); a conversão para traço é uma **cota superior** informal, não um valor medido.
+
 ---
 
 ## 8. Ligação entre as camadas
@@ -645,7 +657,7 @@ Petz P4 (Lean)             ──►  petz_kraus: F_e = 1 em código cego (testa
 | AK0–AK3 | KL aproximado, fase 1 (Hilbert–Schmidt): adjunção, dualidade ε↔ε, caso ε=0 | `defect_adjoint`, `approxBlind_iff_approxKL`, `approxBlind_zero_iff` | `Quantum/ApproxBlind.lean` | `THEOREM` |
 | EV0–EV4, ET1–ET3 | modelo discreto de evaporação: complemento evolui por Kraus, cegueira e recuperação persistem; linha do tempo do $[[5,1,3]]$ | `stepV_eq`, `chanC_step`, `blind_step`, `stepV_isometry`, `recovery_persists`, `five_qubit_timeline`, `five_qubit_recovery_timeline`, `emitU_isometry`, `stepV_fiveV` | `Quantum/Evaporation.lean`, `Codes/EvaporacaoCincoQubits.lean` | `THEOREM` |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
-| N1–N6 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits, escala $\varepsilon_{\rm HS}\sim|R|^{-1/2}$ (Haar, §7.7) | — | `experiments/…` | `MODEL` / numérico |
+| N1–N7 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits, escala $\varepsilon_{\rm HS}\sim|R|^{-1/2}$ (Haar, §7.7), dependência em $|E|,|L|$ (§7.8) | — | `experiments/…` | `MODEL` / numérico |
 
 **Como verificar tudo.**
 
