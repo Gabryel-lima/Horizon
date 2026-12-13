@@ -1672,6 +1672,14 @@ e $\Lambda_b\le F_a$ (H20, §7.30) é, neste modelo, **Cauchy–Schwarz**. A igu
 
 **O que NÃO foi provado.** (a) A identidade vale na família $V_p$ ($k=1$, $\lvert E\rvert=2$); **não** mostrei nada para $\lvert E\rvert>2$ ou $k\ge2$, onde a folga $\approx0{,}12$ de Haar $d=1$ ($n\le8$) ainda não tem explicação. (b) Não há cota **melhor que $B$** (que use a complementaridade entre $F_X,F_Y,F_Z$): só entendi por que $B$ perde. (c) Os casos de folga zero são instâncias, não uma caracterização (não provei "$B=F_e\iff\ldots$"). (d) Nada disto é Lean.
 
+### 7.49 H44/H45: o twirl de Petz em $k=3$ e a cota de otimalidade testada contra recuperações aleatórias (pré-registro)
+
+**Escolha da linha, e por quê.** Entre as pendências da §7.47 (formalizar Uhlmann, $k\ge2$, cota com complementaridade, $n\to\infty$) e da §7.28 (H17), escolho **H17/H15 fora do regime em que foram testadas** ($k\le2$, $n_B=3$). Razões: (i) é barato e **falsificável**; (ii) a previsão decorre de **simetria** (grupo de Clifford normaliza Paulis), a categoria que, pela §7.47, acertou; (iii) a "cota de otimalidade" da §7.28 é só dedução no papel e **nunca foi confrontada com recuperações que não são Petz**. Crítica prévia honesta: H44 é uma extrapolação em $k$ e tem prior alto de passar; seu valor está em (a) tirar H17 do "$k\le2$" e (b) o **controle negativo** (sem Clifford tem que falhar) que mostra que o teste não é vacuoso.
+
+**H44 (declarada antes de rodar).** Para circuitos Clifford (profundidade 150), com $(k,n_B,d)\in\{(3,3,2),(3,3,4),(2,4,2),(2,4,4)\}$ e 6 circuitos por tripla (sementes derivadas de `SEED=4401`): $\max_{ab}\lvert\Lambda_{ab}-\delta_{ab}\mathbf 1[P_a\in S^\perp]\rvert<10^{-8}$ e $\lvert F_e(\mathrm{Petz}\circ\mathcal N)-1/\lvert S\rvert\rvert<10^{-8}$. **Refutação:** qualquer circuito violando um dos dois. Sem exclusões. **Controle negativo (H44c):** Clifford perturbado por $\exp(-i\theta G)$, $\theta\in[0{,}2,0{,}6]$, $G$ hermitiano aleatório normalizado: espera-se $\max_{ab}\lvert\Lambda_{ab}-\text{previsto}\rvert>10^{-3}$ em **pelo menos 80%** dos 12 casos (se o teste não distingue, é vacuoso).
+
+**H45 (declarada antes de rodar).** Em $(k,n_B,d)\in\{(1,3,1),(1,3,2),(2,3,2),(2,3,3)\}$, 4 circuitos Clifford cada, `optimal_recovery_fe` (Reimpell–Werner, 4 inícios, 3 deles **aleatórios**) devolve $F_e\le1/\lvert S\rvert+10^{-8}$ (a cota vale para **toda** recuperação, logo o limite inferior da otimização não pode excedê-la) e o melhor início atinge $\ge1/\lvert S\rvert-10^{-6}$ (atinge a cota). **Refutação:** qualquer excesso $>10^{-8}$ (refutaria a dedução do papel ou acusaria bug) ou, secundariamente, otimização que não chega a $1/\lvert S\rvert-10^{-6}$ (seria máximo local, não refutação da cota).
+
 ## 9. Índice de resultados
 
 | ID | Resultado | Lean | Arquivo | Etiqueta |
