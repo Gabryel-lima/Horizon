@@ -1595,6 +1595,24 @@ com $\lambda_i$ os autovalores de $J_c$ ($F(\rho,\mathbb 1/N)=\operatorname{Tr}\
 
 **O que NÃO foi provado.** (B) (§7.40); o erro de $0{,}5\%$ para $n\to\infty$, ou em Clifford/$k\ge2$/$d\ne1$ (só Haar, $d=1$); que a cota seja justa em geral (em Clifford vale com igualdade quando $F_a\in\{0,1\}$? **não testei**).
 
+### 7.46 Gradiente de $F^2$ em $\omega=\mathbb 1/e$: H41 e H42 refutadas; $\kappa$ depende de $d$ (`grad_f2_uniform_norm`)
+
+`MODEL`. Pergunta (§7.45): o erro do estimador fechado vem de $\omega^*\ne\mathbb 1/e$; qual a escala do gradiente de $F^2(\omega)=F(J_c,\frac{\mathbb 1}{l}\otimes\omega)^2$ em $\omega=\mathbb 1/e$ (projetado nas direções hermitianas de traço nulo)? Derivadas centrais numéricas ($h=10^{-5}/e$), base ortonormal de Frobenius.
+
+> **H41 (formulada antes de rodar).** $\gamma(e)=e\lVert G\rVert_F/F^2$ decai como $e^{-p}$, $p\in[0{,}2;0{,}8]$ (central $-0{,}5$), em Haar $k=1$, $d=1$, $e=8,16,32,64$ (6 códigos cada, semente 1717). Refutação: inclinação fora de $[-0{,}8;-0{,}2]$.
+
+**Resultado H41: refutada por larga margem.** $\gamma=1{,}80;\ 5{,}03;\ 13{,}98;\ 39{,}81$; inclinação **$+1{,}49$** (cresce). Minha normalização ($\cdot e$) estava errada.
+
+**Observação pós-hoc (vista depois de refutar H41).** $\kappa=\lVert G\rVert_F/(\sqrt e\,F^2)=0{,}0797;\ 0{,}0787;\ 0{,}0773;\ 0{,}0777$ (variação de $3\%$ em $e=8$–$64$): é a sensibilidade de $F^2$ à perturbação **relativa** $\varepsilon=\lVert\Delta\omega\rVert_F/\lVert\omega\rVert_F$ ($\lVert\mathbb 1/e\rVert_F=1/\sqrt e$), independente de $e$ em $d=1$.
+
+> **H42 (prospectiva, formulada a partir dessa observação).** Em $d=2$ ($e=4,8,16$; $n_B=3,4,5$; semente 1818; 6 códigos) $\kappa$ é constante em $e$ com variação relativa $<5\%$ (valor não previsto).
+
+**Resultado H42: refutada.** $\kappa=0{,}0123\pm0{,}0036;\ 0{,}0135\pm0{,}0023;\ 0{,}0146\pm0{,}0003$: variação $17\%$ (sobe devagar; em $e=4$ o dp é grande, então parte pode ser efeito de tamanho pequeno — não separei).
+
+**O que resta.** (i) $\kappa$ depende **fortemente de $d$**: $\sim0{,}078$ ($d=1$) vs $\sim0{,}013$ ($d=2$), razão $\sim6$, coerente com $g_1$ muito menor em $d=2$ (§7.37); (ii) em $d=1$ é plano até $e=64$ (3%); em $d=2$ não é (17%). Nada disso é lei: uma observação pós-hoc, um teste prospectivo (em outro $d$) refutado. (iii) O que o resultado **não** mostra: relação quantitativa $g_1\approx\frac12\hat h\delta^2$ com $\hat h$ e $\delta$ medidos aqui (a Hessiana não foi calculada).
+
+**O que NÃO foi provado.** Qualquer lei para $\kappa(e,d)$; o valor de $\hat h$; $e>64$; Clifford/$k\ge2$.
+
 
 ---
 
@@ -1624,6 +1642,7 @@ com $\lambda_i$ os autovalores de $J_c$ ($F(\rho,\mathbb 1/N)=\operatorname{Tr}\
 | EF1–EF6 | fidelidade de emaranhamento: produto tensorial, $F_e\le1$, desfasamento em $m$ setores ($\ge1/m$, $=1/m$ com postos iguais), apagamento $1/l^2$, desfasamento $\otimes$ apagamento $=1/(m\,l'^2)$ | `entFid_kron`, `entFid_le_one`, `one_div_card_le_entFid`, `entFid_dephase`, `entFid_erase`, `entFid_dephase_kron_erase` | `Quantum/EntanglementFidelity.lean` | `THEOREM` (aritmética dos canais-modelo; a ponte para Petz em estabilizadores é **conjectura**, §7.26) |
 | SD1–SD3 | dualidade simplética sobre $\mathbb F_2$: forma não degenerada, $\lvert S\rvert\cdot\lvert S^\perp\rvert=4^k$, $\lvert S^\perp\rvert/4^k=1/\lvert S\rvert$ | `sympForm_nondegenerate`, `card_mul_card_orthogonal`, `card_orthogonal_div` | `Codes/SymplecticDuality.lean` | `THEOREM` (só a contagem; a ponte para Petz é H17, numérica, §7.28) |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
+| H41/H42 | gradiente de $F^2$ em $\omega=\mathbb 1/e$: H41 ($\gamma\propto e^{-0{,}5}$) refutada ($+1{,}49$); H42 ($\kappa$ constante em $e$, $d=2$) refutada (17%); $\kappa\approx0{,}078$ ($d=1$) vs $0{,}013$ ($d=2$) (§7.46) | — | `experiments/petz_numerics/recovery.py` | refutadas (numérico) |
 | H40 | cota inferior fechada $F_e^{\rm ótimo}\ge(\sum\sqrt{\lambda_i})^2/(le)$ ($\lambda_i$ de $J_c$), erro $\approx5\times10^{-3}$ plano em $n=4,6$ (Haar $k=1$ $d=1$) (§7.45) | — | `experiments/petz_numerics/recovery.py` | dedução no papel (cond. a (B)) + numérico |
 | H39 | ótimo$-$Petz $\approx7{,}5$–$7{,}8\times10^{-4}$ em $n=6,7$ (Haar $k=1$ $d=1$), plano em $n$ (§7.44) | — | `experiments/petz_numerics/recovery.py` | numérico, hipótese não refutada |
 | H38 | folga $B-F_e(\mathrm{Petz})$ e $F_e(\mathrm{Petz})\approx0{,}765$ estáveis até $n=8$ (Haar, $k=1$, $d=1$): $0{,}1234\to0{,}1245\to0{,}1259$ — H38 refutada por $0{,}0005$ (limite apertado), plano substantivamente (§7.43) | — | `experiments/petz_numerics/recovery.py` | numérico, refutada por margem mínima |

@@ -1072,3 +1072,28 @@ def fe_lower_closed(V: np.ndarray, r: int, e: int) -> float:
     l = V.shape[1]
     lam = np.clip(np.linalg.eigvalsh(choi_complementary(V, r, e)), 0.0, None)
     return float(np.sqrt(lam).sum() ** 2 / (l * e))
+
+
+def grad_f2_uniform_norm(V: np.ndarray, r: int, e: int) -> tuple[float, float]:
+    """‖P∇F²(ω)‖_F em ω = 1/e (P = projeção nas direções hermitianas de traço nulo, base ortonormal
+    de Frobenius, derivadas centrais) e F²(1/e). Devolve (‖G‖_F, F²(1/e)). Custo O(e²) avaliações."""
+    l = V.shape[1]
+    sJ = _psd_sqrt(choi_complementary(V, r, e))
+
+    def F2(w):
+        ev, U = np.linalg.eigh(w)
+        sw = (U * np.sqrt(np.clip(ev, 0.0, None))) @ U.conj().T
+        return np.linalg.svd(sJ @ np.kron(np.eye(l) / np.sqrt(l), sw), compute_uv=False).sum() ** 2
+
+    basis = []
+    for i in range(e):
+        for j in range(i + 1, e):
+            m = np.zeros((e, e), complex); m[i, j] = m[j, i] = 1 / np.sqrt(2); basis.append(m)
+            m = np.zeros((e, e), complex); m[i, j] = -1j / np.sqrt(2); m[j, i] = 1j / np.sqrt(2); basis.append(m)
+    for i in range(e - 1):
+        m = np.zeros((e, e), complex); m[: i + 1, : i + 1] = np.eye(i + 1); m[i + 1, i + 1] = -(i + 1)
+        basis.append(m / np.linalg.norm(m))
+    w0 = np.eye(e) / e
+    h = 1e-5 / e
+    g = np.array([(F2(w0 + h * B) - F2(w0 - h * B)) / (2 * h) for B in basis])
+    return float(np.linalg.norm(g)), float(F2(w0))
