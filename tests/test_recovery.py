@@ -768,3 +768,15 @@ def test_h39_petz_near_optimal_at_n6_haar_d1():
         o = rc.optimal_recovery_fe(V, r, e, restarts=1, iters=150, seed=1, m=4 * e)
         o2 = rc.optimal_recovery_fe(V, r, e, restarts=1, iters=300, seed=2, m=4 * e, petz_start=False)
         assert 2e-4 < o - pe < 2e-3 and abs(o - o2) < 1e-5
+
+
+def test_h40_closed_form_lower_bound_of_optimal_fe():
+    rng = np.random.default_rng(1616)
+    for _ in range(3):
+        V, r, e = rc.hp_code_isometry(1, 3, 1, rng, "haar")
+        est = rc.fe_lower_closed(V, r, e)
+        _, fs, f0 = rc.optimal_omega(V, r, e)
+        assert abs(est - f0) < 1e-10                                    # = F²(σ_E), σ_E = 1/e
+        pe = rc.entanglement_fidelity(V, r, e, rc.petz_kraus(V, r, e))
+        o = rc.optimal_recovery_fe(V, r, e, restarts=1, iters=150, seed=1, m=4 * e)
+        assert est <= pe + 1e-9 and est <= o + 1e-9 and 3e-3 < o - est < 1.2e-2

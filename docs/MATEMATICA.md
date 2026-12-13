@@ -1579,6 +1579,22 @@ $b',b''$ os outros dois. Daí $F_e(\mathrm{Petz})=\frac14\bigl(1+\sum_{b\ne0}\La
 
 **O que NÃO foi provado.** Nada para $n\to\infty$; uma família só (Haar, $d=1$); a otimalidade global (sem condição dual); $k\ge2$ e Clifford perturbado em $n\ge6$.
 
+### 7.45 Cota inferior fechada da $F_e$ ótima, sem otimização (`fe_lower_closed`, H40, numérica)
+
+`MODEL` + dedução no papel (condicional a (B), §7.40). Em (B), $\omega=\mathbb 1/e$ é uma escolha viável de $\omega$, então
+$$F_e^{\rm ótimo}\ \ge\ F\bigl(J_c,\tfrac{\mathbb 1}{le}\bigr)^2=\frac{\bigl(\operatorname{Tr}\sqrt{J_c}\bigr)^2}{l\,e}=\frac{\bigl(\sum_i\sqrt{\lambda_i}\bigr)^2}{l\,e},$$
+com $\lambda_i$ os autovalores de $J_c$ ($F(\rho,\mathbb 1/N)=\operatorname{Tr}\sqrt\rho/\sqrt N$). No modelo HP $\sigma_E=\mathcal N^c(\mathbb 1/l)=\mathbb 1/e$ (§7.35), então isto **é** $F^2(\sigma_E)$ de §7.41. Só precisa do espectro de $J_c=WW^\dagger/l$, cujos autovalores não nulos são os de uma matriz $r\times r$: não exige recuperação nem otimização.
+
+*Sobre minha sugestão anterior.* Propus esse estimador esperando erro $\sim10^{-3}$; **estava errado**: $g_1$ já tinha sido medido em $3$–$8\times10^{-3}$ ($n=4$, §7.41).
+
+> **H40 (formulada antes de rodar).** ótimo$-(\sum\sqrt{\lambda_i})^2/(le)\in[3\times10^{-3},\,1{,}2\times10^{-2}]$ em $n=4$ e $n=6$ (Haar, $k=1$, $d=1$, 6 códigos cada, semente 1616); o fechado coincide com $F^2(\sigma_E)$ numérico até $10^{-8}$; e o estimador não excede o ótimo. Refutação: o contrário.
+
+**Resultado: não refutada.** $n=4$: erro $4{,}9\times10^{-3}$ ($3{,}6$–$5{,}8\times10^{-3}$); $n=6$: $5{,}3\times10^{-3}$ ($4{,}8$–$5{,}9\times10^{-3}$); $\lvert\text{fechado}-F^2(\sigma_E)\rvert\le2\times10^{-15}$. Petz fica entre os dois ($\mathrm{Petz}-\text{estimador}=4{,}3$ e $4{,}5\times10^{-3}$), $\varphi\approx0{,}86$ (§7.42).
+
+**Leitura.** O estimador fechado erra $\sim0{,}5\%$ de $F_e$ ($\approx0{,}77$) e esse erro é **quase plano** em $n$; Petz erra $\sim8\times10^{-4}$ (§7.44), seis vezes menos, mas exige construir $\mathcal R$. Para uma estimativa de ordem de grandeza da $F_e$ ótima em $n$ grande, o fechado basta; para quantidades finas, não.
+
+**O que NÃO foi provado.** (B) (§7.40); o erro de $0{,}5\%$ para $n\to\infty$, ou em Clifford/$k\ge2$/$d\ne1$ (só Haar, $d=1$); que a cota seja justa em geral (em Clifford vale com igualdade quando $F_a\in\{0,1\}$? **não testei**).
+
 
 ---
 
@@ -1608,6 +1624,7 @@ $b',b''$ os outros dois. Daí $F_e(\mathrm{Petz})=\frac14\bigl(1+\sum_{b\ne0}\La
 | EF1–EF6 | fidelidade de emaranhamento: produto tensorial, $F_e\le1$, desfasamento em $m$ setores ($\ge1/m$, $=1/m$ com postos iguais), apagamento $1/l^2$, desfasamento $\otimes$ apagamento $=1/(m\,l'^2)$ | `entFid_kron`, `entFid_le_one`, `one_div_card_le_entFid`, `entFid_dephase`, `entFid_erase`, `entFid_dephase_kron_erase` | `Quantum/EntanglementFidelity.lean` | `THEOREM` (aritmética dos canais-modelo; a ponte para Petz em estabilizadores é **conjectura**, §7.26) |
 | SD1–SD3 | dualidade simplética sobre $\mathbb F_2$: forma não degenerada, $\lvert S\rvert\cdot\lvert S^\perp\rvert=4^k$, $\lvert S^\perp\rvert/4^k=1/\lvert S\rvert$ | `sympForm_nondegenerate`, `card_mul_card_orthogonal`, `card_orthogonal_div` | `Codes/SymplecticDuality.lean` | `THEOREM` (só a contagem; a ponte para Petz é H17, numérica, §7.28) |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
+| H40 | cota inferior fechada $F_e^{\rm ótimo}\ge(\sum\sqrt{\lambda_i})^2/(le)$ ($\lambda_i$ de $J_c$), erro $\approx5\times10^{-3}$ plano em $n=4,6$ (Haar $k=1$ $d=1$) (§7.45) | — | `experiments/petz_numerics/recovery.py` | dedução no papel (cond. a (B)) + numérico |
 | H39 | ótimo$-$Petz $\approx7{,}5$–$7{,}8\times10^{-4}$ em $n=6,7$ (Haar $k=1$ $d=1$), plano em $n$ (§7.44) | — | `experiments/petz_numerics/recovery.py` | numérico, hipótese não refutada |
 | H38 | folga $B-F_e(\mathrm{Petz})$ e $F_e(\mathrm{Petz})\approx0{,}765$ estáveis até $n=8$ (Haar, $k=1$, $d=1$): $0{,}1234\to0{,}1245\to0{,}1259$ — H38 refutada por $0{,}0005$ (limite apertado), plano substantivamente (§7.43) | — | `experiments/petz_numerics/recovery.py` | numérico, refutada por margem mínima |
 | H36/H37 | $\varphi$ (fração de $g_1$ recuperada por Petz): Haar concentrado ($0{,}86\pm0{,}03$, $d=1$; $0{,}98$, $d=2$), mas Clifford perturbado varia ($0{,}89\pm0{,}20$): constância em Haar é concentração de medida (§7.42) | — | `experiments/petz_numerics/recovery.py` | numérico; H37 prevista e confirmada |
