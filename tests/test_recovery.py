@@ -466,3 +466,17 @@ def test_figcheck_rejects_overlap_and_accepts_clean(tmp_path):
     fig, ax = plt.subplots(); ax.plot(x, x, label="legenda fora"); ax.legend(loc="upper left", bbox_to_anchor=(1.02, 1))
     figcheck.save_fig(fig, tmp_path / "boa.png")
     assert (tmp_path / "boa.png").exists()
+
+
+def test_petz_infidelity_clifford_formula_and_haar_independence():
+    import stabilizer_hp as sh
+    rng = np.random.default_rng(9)
+    for _ in range(6):
+        seed = int(rng.integers(1 << 30))
+        x, z = sh.clifford_images(4, 1, np.random.default_rng(seed), 120)
+        V, r, e = rc.hp_code_isometry(1, 3, 2, np.random.default_rng(seed), "clifford", 120)
+        assert abs(rc.hp_petz_infidelity(V, r, e) - (1 - 2.0 ** (-sh.leak_dim(x, z, 2)))) < 1e-8
+    p = sh.uniform_leak_dim_probs_exact(3, 2)
+    assert abs(sum(p) - 1) < 1e-12 and abs(p[0] - (1 - sh.uniform_leak_prob_exact(3, 2))) < 1e-12
+    t = rc.hp_haar_nb_table(1, (2, 3), 1, 4, 5)
+    assert t[3][0] < t[2][0]

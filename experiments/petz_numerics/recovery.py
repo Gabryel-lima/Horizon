@@ -737,3 +737,22 @@ def hp_depth_table(k: int, n_b: int, d: int, depths, N: int, n_states: int, seed
         out[dep] = (float(b.mean()), float(b.std(ddof=1)), float(np.mean(b < 0.05)), N,
                     float(np.mean((b < 0.05) | (b > 0.95))))
     return out
+
+
+def hp_petz_infidelity(V: np.ndarray, r: int, e: int) -> float:
+    """1 − F_e(ℛ_Petz ∘ 𝒩) (decodificação **explícita** por Petz, entrada maximamente emaranhada)."""
+    return 1.0 - entanglement_fidelity(V, r, e, petz_kraus(V, r, e))
+
+
+def hp_haar_nb_table(k: int, n_bs, d: int, N: int, seed: int):
+    """Hipótese H12/H13 (Haar): {n_b: (ε_HS média, dp, (1−F_e) média, dp, |R|)} para HP com U de Haar
+    (ddof=1; um default_rng(seed) na ordem dos laços). d fixo."""
+    rng = np.random.default_rng(seed)
+    out = {}
+    for nb in n_bs:
+        a, b = [], []
+        for _ in range(N):
+            V, r, e = hp_code_isometry(k, nb, d, rng, "haar")
+            a.append(hs_defect_norms(V, r, e)[1]); b.append(hp_petz_infidelity(V, r, e))
+        out[nb] = (float(np.mean(a)), float(np.std(a, ddof=1)), float(np.mean(b)), float(np.std(b, ddof=1)), r)
+    return out
