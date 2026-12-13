@@ -20,7 +20,9 @@ lineares). Provamos aqui, sem `sorry`:
 * `traceNorm_le_sqrt_card_mul_hsNorm`: **`‖A‖₁ ≤ √n · ‖A‖_F`** — a conversão HS→traço, em Lean,
   com o fator `√d` que carrega a física de Page (docs/MATEMATICA.md, seções 6.12 e 7.16).
 
-**O que isto NÃO é:** `traceNorm` está provada apenas **seminorma** (falta `‖A‖₁ = 0 → A = 0`) e só para matrizes **quadradas**; não provamos que `‖A‖₁ = Σ σ_i(A)` (ou `Tr|A|`), nem `‖A‖_F ≤ ‖A‖₁`, nem
+* `traceNorm_eq_zero_iff`: **definitude** `‖A‖₁ = 0 ↔ A = 0` (via reflexões de Householder `1 − 2vv†` e polarização) — logo `traceNorm` é uma **norma** (matrizes quadradas).
+
+**O que isto NÃO é:** só vale para matrizes **quadradas**; não provamos que `‖A‖₁ = Σ σ_i(A)` (ou `Tr|A|`), nem `‖A‖_F ≤ ‖A‖₁`, nem
 Hölder `|Tr(AB)| ≤ ‖A‖₁‖B‖_op`; a definição é a dual e só essas propriedades estão provadas.
 -/
 
@@ -98,8 +100,116 @@ theorem traceNorm_smul (c : ℂ) (A : Matrix n n ℂ) : traceNorm (c • A) = �
           mul_le_mul_of_nonneg_left h hpos.le
       _ = traceNorm (c • A) := by field_simp
 
+/-- Reflexão de Householder `1 − 2 v v†` (unitária se `‖v‖ = 1`). -/
+def householder (v : n → ℂ) : Matrix n n ℂ := 1 - (2 : ℂ) • Matrix.vecMulVec v (star v)
+
+lemma householder_mem (v : n → ℂ) (hv : star v ⬝ᵥ v = 1) :
+    householder v ∈ Matrix.unitaryGroup n ℂ := by
+  rw [Matrix.mem_unitaryGroup_iff]
+  set P : Matrix n n ℂ := Matrix.vecMulVec v (star v) with hP
+  have hPs : star P = P := by
+    ext i j
+    simp [hP, Matrix.star_apply, Matrix.vecMulVec_apply, mul_comm]
+  have hPP : P * P = P := by
+    ext i j
+    simp only [hP, Matrix.mul_apply, Matrix.vecMulVec_apply]
+    have : ∑ k, star v k * v k = 1 := by simpa [dotProduct] using hv
+    calc ∑ k, v i * star v k * (v k * star v j)
+        = v i * (∑ k, star v k * v k) * star v j := by
+          rw [Finset.mul_sum, Finset.sum_mul]
+          exact Finset.sum_congr rfl fun k _ => by ring
+      _ = v i * star v j := by rw [this]; ring
+  have hW : star (householder v) = householder v := by
+    unfold householder
+    rw [← hP, star_sub, star_smul, hPs]
+    simp
+  rw [hW]
+  unfold householder
+  rw [← hP]
+  have : (1 - (2 : ℂ) • P) * (1 - (2 : ℂ) • P) = 1 - (4 : ℂ) • P + (4 : ℂ) • (P * P) := by
+    simp only [sub_mul, mul_sub, one_mul, mul_one, smul_mul_assoc, mul_smul_comm]
+    module
+  rw [this, hPP]; module
+
+lemma trace_householder_mul (v : n → ℂ) (A : Matrix n n ℂ) :
+    (householder v * A).trace = A.trace - 2 * (star v ⬝ᵥ A.mulVec v) := by
+  unfold householder
+  rw [Matrix.sub_mul, Matrix.one_mul, Matrix.trace_sub, Matrix.smul_mul, Matrix.trace_smul]
+  congr 2
+  simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.vecMulVec_apply, dotProduct,
+    Matrix.mulVec]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  ring
+
+/-- Se `Tr(W A) = 0` para toda unitária `W`, então `A = 0` (usa reflexões de Householder). -/
+theorem eq_zero_of_forall_trace_unitary {A : Matrix n n ℂ}
+    (h : ∀ W : Matrix.unitaryGroup n ℂ, ((W : Matrix n n ℂ) * A).trace = 0) : A = 0 := by
+  have hTr : A.trace = 0 := by simpa using h 1
+  have hq : ∀ v : n → ℂ, star v ⬝ᵥ v = 1 → star v ⬝ᵥ A.mulVec v = 0 := by
+    intro v hv
+    have := h ⟨householder v, householder_mem v hv⟩
+    rw [trace_householder_mul, hTr] at this
+    simpa using this
+  have hall : ∀ x : n → ℂ, star x ⬝ᵥ A.mulVec x = 0 := by
+    intro x
+    by_cases hx : x = 0
+    · simp [hx]
+    · set c : ℝ := ∑ i, ‖x i‖ ^ 2 with hcdef
+      have hc : star x ⬝ᵥ x = (c : ℂ) := by
+        simp only [dotProduct, Pi.star_apply, hcdef]
+        push_cast
+        refine Finset.sum_congr rfl fun i _ => ?_
+        rw [Complex.star_def, Complex.conj_mul']
+      have hc0 : c ≠ 0 := by
+        intro h0
+        apply hx
+        funext i
+        have := (Finset.sum_eq_zero_iff_of_nonneg (fun i _ => pow_nonneg (norm_nonneg (x i)) 2)).mp
+          (by rw [← hcdef]; exact h0) i (Finset.mem_univ i)
+        simpa using this
+      have hcpos : 0 < c := lt_of_le_of_ne (Finset.sum_nonneg fun i _ => by positivity) (Ne.symm hc0)
+      set v : n → ℂ := ((Real.sqrt c : ℝ) : ℂ)⁻¹ • x with hv
+      have hs : (Real.sqrt c : ℝ) ≠ 0 := (Real.sqrt_pos.mpr hcpos).ne'
+      have hv1 : star v ⬝ᵥ v = 1 := by
+        rw [hv, star_smul, smul_dotProduct, dotProduct_smul, hc]
+        simp only [smul_eq_mul, star_inv₀, Complex.star_def, Complex.conj_ofReal]
+        rw [← mul_assoc, ← mul_inv, ← Complex.ofReal_mul, Real.mul_self_sqrt hcpos.le]
+        simp [hc0]
+      have hq' := hq v hv1
+      have hx' : x = ((Real.sqrt c : ℝ) : ℂ) • v := by
+        rw [hv, smul_smul, mul_inv_cancel₀ (by exact_mod_cast hs), one_smul]
+      rw [hx', Matrix.mulVec_smul, star_smul, smul_dotProduct, dotProduct_smul, hq']
+      simp
+  -- polarização: forma quadrática nula ⇒ operador nulo
+  have hT : Matrix.toEuclideanLin A = 0 := by
+    rw [← inner_map_self_eq_zero]
+    intro x
+    have := hall (WithLp.ofLp x)
+    rw [EuclideanSpace.inner_eq_star_dotProduct, Matrix.toLpLin_apply]
+    have h2 : star (WithLp.ofLp x) ⬝ᵥ A.mulVec (WithLp.ofLp x) = 0 := this
+    rw [dotProduct_comm, star_dotProduct, ← star_zero ℂ, ← h2]
+  exact (map_eq_zero_iff _ (Matrix.toEuclideanLin (m := n) (n := n) (𝕜 := ℂ)).injective).mp hT
+
+/-- **Definitude**: `‖A‖₁ = 0 ↔ A = 0`. Junto com TN1–TN3 e a triangular, `traceNorm` é uma **norma**. -/
+theorem traceNorm_eq_zero_iff (A : Matrix n n ℂ) : traceNorm A = 0 ↔ A = 0 := by
+  constructor
+  · intro h0
+    refine eq_zero_of_forall_trace_unitary fun W => ?_
+    have := norm_trace_mul_le_traceNorm W A
+    rw [h0] at this
+    exact norm_le_zero_iff.mp this
+  · rintro rfl
+    have := traceNorm_le_sqrt_card_mul_hsNorm (0 : Matrix n n ℂ)
+    have h0 : hsNorm (0 : Matrix n n ℂ) = 0 := hsNorm_eq_zero.mpr rfl
+    rw [h0, mul_zero] at this
+    exact le_antisymm this (traceNorm_nonneg _)
+
 end Horizon
 
 #print axioms Horizon.traceNorm_le_sqrt_card_mul_hsNorm
 #print axioms Horizon.traceNorm_add_le
 #print axioms Horizon.traceNorm_smul
+#print axioms Horizon.traceNorm_eq_zero_iff

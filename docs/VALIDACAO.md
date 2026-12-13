@@ -28,6 +28,6 @@ Este documento prepara a etapa de **validação com dados**: separa o que já é
 ## 3. Itens teóricos ainda abertos (não são validáveis com dados)
 
 * Cota $O(\sqrt\varepsilon)$ em norma de traço por **canal CPTP** (Uhlmann/KSW): falta fidelidade/Uhlmann no Mathlib. A rota que o projeto segue é a de Petz + conversão por $\sqrt d$; o recuperador dual dá garantia só para um mapa CP não-TP.
-* Definitude de `traceNorm` (só seminorma), $\lVert A\rVert_1=\sum\sigma_i$, $\lVert A\rVert_F\le\lVert A\rVert_1$, Hölder, caso retangular.
+* (Definitude de `traceNorm` já provada: é norma.) Faltam: $\lVert A\rVert_1=\sum\sigma_i$, $\lVert A\rVert_F\le\lVert A\rVert_1$, Hölder, caso retangular.
 * Petz aproximado (gap espectral), propagação em vários passos sem crescimento geométrico, extensão a subálgebras/dependência de estado.
 * Nada aqui afirma que um buraco negro real seja uma isometria de Haar nem que o decodificador seja eficiente.
