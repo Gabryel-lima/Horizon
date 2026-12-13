@@ -50,7 +50,7 @@ Ordem de leitura: **§0–§5** (preliminares, traço parcial, canais) → **§6
 
 ## 4. O que **não** está provado (lista honesta)
 
-* **Recuperação CPTP em norma de traço com $O(\sqrt\varepsilon)$** (Uhlmann/KSW; o que **há** é só a cota do dual CP em traço, §6.17, e a norma de traço dual, §6.16; $\varepsilon$-cego $\Rightarrow$ recuperação $O(\sqrt\varepsilon)$ **não**): o Mathlib não tem norma de traço, fidelidade nem SVD matricial (ver [`auditoria_mathlib_fase2.md`](auditoria_mathlib_fase2.md)).
+* **Recuperação CPTP em norma de traço com $O(\sqrt\varepsilon)$** (há um completamento CPTP condicional e fraco do dual, §6.18, que **nem recupera códigos exatos** com $\omega$ não plano; o canal exato continua sendo Petz, §6.8) (Uhlmann/KSW; o que **há** é só a cota do dual CP em traço, §6.17, e a norma de traço dual, §6.16; $\varepsilon$-cego $\Rightarrow$ recuperação $O(\sqrt\varepsilon)$ **não**): o Mathlib não tem norma de traço, fidelidade nem SVD matricial (ver [`auditoria_mathlib_fase2.md`](auditoria_mathlib_fase2.md)).
 * **Recuperador CPTP aproximado com cota**: só há mapa CP (dual); Petz aproximado exige perturbar $\mathcal N(\sigma)^{-1/2}$ (precisa de gap espectral).
 * **$\delta\sim\varepsilon^2$** (termo linear de DR6) é observação em Haar, não teorema.
 * **Constante justa em `approxBlind_step`**: provado só $\lvert E\rvert$; numericamente o pior caso é $\approx\sqrt{\lvert E\rvert/2}$ (§7.12, ajuste a 5 pontos) e o caso Haar $<1$ (§7.11); a cota em vários passos cresce geometricamente.

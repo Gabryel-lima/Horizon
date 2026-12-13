@@ -606,6 +606,23 @@ def cptp_completion_check(V: np.ndarray, r: int, e: int, n_states: int, seed: in
     return {"lam_over_tau": lam / tau, "c_tau": c * tau, "erro": worst, "cota": float(bound), "ok": ok}
 
 
+def cptp_completion_table(es, rs, N: int, n_states: int, seed: int):
+    """Tabela da §7.18: um único `default_rng(seed)` compartilhado, percorrendo `es` e depois `rs`
+    (ordem do laço). {(e, r): (λmax/τ média, cτ média, erro média, erro dp ddof=1, cota média)} com |L| = 2."""
+    rng = np.random.default_rng(seed)
+    out = {}
+    for e in es:
+        for r in rs:
+            L, CT, W, B = [], [], [], []
+            for _ in range(N):
+                V = haar_isometry(2, r, e, rng)
+                d = cptp_completion_check(V, r, e, n_states, 1)
+                L.append(d["lam_over_tau"]); CT.append(d["c_tau"]); W.append(d["erro"]); B.append(d["cota"])
+            out[(e, r)] = (float(np.mean(L)), float(np.mean(CT)), float(np.mean(W)),
+                           float(np.std(W, ddof=1)), float(np.mean(B)))
+    return out
+
+
 def dual_recovery_table(l: int, es, rs, N: int, seed: int):
     """Tabela da §6.14: {(e, r): (erro_med, erro_dp, cota_med, cota_dp, razão_mín, cota2_med, cota2_dp, razão2_mín)}
     (ddof=1); cota = DR4 (|E|²ε²), cota2 = refinada DR5 (|L|²ε²)."""

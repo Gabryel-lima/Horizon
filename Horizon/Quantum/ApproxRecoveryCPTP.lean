@@ -19,7 +19,8 @@ se `Δ := 1 − c·𝒩(1_L) ⪰ 0` (hipótese explícita `hΔ`), então
 **Hipóteses e limites:** (i) `hΔ` é **hipótese**, não consequência de `ε`-cegueira; para `c = τ⁻¹` ela
 exige `𝒩(1_L) ≤ τ·1` e **falha** em códigos de Haar (λ_max(Q)/τ ≈ 1,1–2,2, docs 6.18);
 com `c = 1/λ_max(Q)` vale sempre, ao custo do termo `|cτ − 1|` (que decai devagar com `|R|`);
-(ii) a constante usa cegueira em **HS**, não é a cota `O(√ε)` de Uhlmann/KSW; (iii) o erro real
+(ii) **mesmo com `ε = 0` a construção só recupera se `ω` tiver espectro plano** (senão `cτ < 1` e o erro é `(1−cτ)`-ordem; docs 6.18);
+(iii) a constante usa cegueira em **HS**, não é a cota `O(√ε)` de Uhlmann/KSW; (iv) o erro real
 medido (§7.18) cai bem mais devagar do que o do mapa de Petz.
 -/
 
@@ -133,7 +134,7 @@ lemma vecMulVec_single_eq (l0 : l) :
       eq_comm (a := l0)]
 
 /-- **Recuperação aproximada por canal CPTP em norma de traço** (condicional em `c·𝒩(1_L) ≤ 1`).
-Para `c > 0` com `Δ = 1 − c Q ⪰ 0` existe uma família de Kraus `M` com `Σ M†M = 1` (canal) tal que
+Para `c ≥ 0` com `Δ = 1 − c Q ⪰ 0` existe uma família de Kraus `M` com `Σ M†M = 1` (canal) tal que
 `‖ℛ(𝒩(ρ)) − ρ‖₁ ≤ (1+√|L|) · √|L| · ( c (2ε‖ω‖_F + |L|²ε²) + |cτ − 1| ) · ‖ρ‖_F`, `τ = ‖ω‖_F²`.
 O caso `c = τ⁻¹` zera o segundo termo, mas **exige** `Q ≤ τ·1`, que **falha** em códigos de Haar
 (docs 6.18); com `c = 1/λ_max(Q)` a hipótese vale sempre, ao custo de `|cτ − 1|`. -/
