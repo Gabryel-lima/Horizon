@@ -723,6 +723,24 @@ $$F_e=\frac{\sum_i\lvert\operatorname{Tr}M_i\rvert^2}{l^2}\qquad(\texttt{entFid}
 
 ---
 
+### 6.21 $F_e$ a partir de uma base de operadores com propriedade de twirl — `Horizon/Quantum/EntanglementPTM.lean`
+
+`THEOREM` (Lean, sem `sorry`; axiomas `propext, Classical.choice, Quot.sound`). Formaliza a **identidade abstrata** por trás de $F_e=\frac1{4^k}\sum_a\Lambda_{aa}$ (§7.28).
+
+**Hipótese (twirl).** $B:\kappa\to M_l(\mathbb C)$ e $c\in\mathbb C$ com $\displaystyle\sum_a B_a^\dagger XB_a=c\,\operatorname{Tr}(X)\,\mathbb 1$ para toda $X$.
+
+**Expressões.** Para $\Lambda(X)=\sum_iM_iXM_i^\dagger$ (Lean: `sum_trace_conj_chan`, `entFid_eq_sum_trace_basis`):
+$$\sum_a\operatorname{Tr}\!\bigl(B_a^\dagger\Lambda(B_a)\bigr)=c\sum_i\operatorname{Tr}(M_i)\overline{\operatorname{Tr}(M_i)},\qquad c\,l^2\,F_e=\sum_a\operatorname{Tr}\!\bigl(B_a^\dagger\Lambda(B_a)\bigr),\quad F_e=\frac{\sum_i\lvert\operatorname{Tr}M_i\rvert^2}{l^2}.$$
+**Legenda.** $l$ = dimensão; $M_i$ = Kraus de $\Lambda$; $B_a$ = base; $c$ = constante do twirl.
+
+**Prova (passo a passo).** (1) Troque as somas em $a$ e $i$. (2) $\operatorname{Tr}(B_a^\dagger M_iB_aM_i^\dagger)=\operatorname{Tr}\bigl((B_a^\dagger M_iB_a)M_i^\dagger\bigr)$ (associatividade). (3) Some em $a$ usando a hipótese com $X=M_i$: obtém-se $c\operatorname{Tr}(M_i)\operatorname{Tr}(M_i^\dagger)$. (4) $\operatorname{Tr}(M_i^\dagger)=\overline{\operatorname{Tr}M_i}$ e $z\bar z=\lvert z\rvert^2$.
+
+**Instância provada (`matrixUnit_twirl`, `entFid_eq_sum_matrixUnits`).** Unidades matriciais $E_{pq}$ satisfazem a hipótese com $c=1$ (não vacuidade), e então $l^2F_e=\sum_{p,q}\operatorname{Tr}(E_{pq}^\dagger\Lambda(E_{pq}))$.
+
+**Leitura física.** $F_e$ é a média dos "autovalores de Pauli" porque os Paulis formam uma base de erro ortogonal com twirl $c=l$: então $\sum_a\operatorname{Tr}(P_a^\dagger\Lambda P_a)=l^3F_e$, isto é $F_e=\frac1{l^2}\sum_a\Lambda_{aa}$ com $\Lambda_{aa}=\operatorname{Tr}(P_a^\dagger\Lambda(P_a))/l$ e $l^2=4^k$.
+
+**O que NÃO está provado.** (a) **Os Paulis tensoriais satisfazem a hipótese com $c=2^k$ e $\lvert\kappa\rvert=4^k$** (falta formalizar a base de Pauli em $k$ qubits); portanto a identidade $F_e=\frac1{4^k}\sum\Lambda_{aa}$ da §7.28 **ainda não** está em Lean para Paulis, só a parte abstrata. (b) Nada sobre Petz nem sobre H17. (c) Não há hipótese de CPTP (não precisa).
+
 ## 7. Modelos numéricos e semiclássicos (Python)
 
 Tudo aqui é `MODEL` ou verificação numérica. **Sucesso numérico não é prova.**
@@ -1748,6 +1766,7 @@ e $\Lambda_b\le F_a$ (H20, §7.30) é, neste modelo, **Cauchy–Schwarz**. A igu
 | CP1–CP2 | completamento CPTP do dual escalado (Kraus explícita) e recuperação aproximada **por canal** em norma de traço, condicional em $\mathbb 1-cQ\succeq0$ | `exists_cptp_completion`, `approx_recovery_cptp_trace` | `Quantum/ApproxRecoveryCPTP.lean` | `THEOREM` (condicional) |
 | EF1–EF6 | fidelidade de emaranhamento: produto tensorial, $F_e\le1$, desfasamento em $m$ setores ($\ge1/m$, $=1/m$ com postos iguais), apagamento $1/l^2$, desfasamento $\otimes$ apagamento $=1/(m\,l'^2)$ | `entFid_kron`, `entFid_le_one`, `one_div_card_le_entFid`, `entFid_dephase`, `entFid_erase`, `entFid_dephase_kron_erase` | `Quantum/EntanglementFidelity.lean` | `THEOREM` (aritmética dos canais-modelo; a ponte para Petz em estabilizadores é **conjectura**, §7.26) |
 | SD1–SD3 | dualidade simplética sobre $\mathbb F_2$: forma não degenerada, $\lvert S\rvert\cdot\lvert S^\perp\rvert=4^k$, $\lvert S^\perp\rvert/4^k=1/\lvert S\rvert$ | `sympForm_nondegenerate`, `card_mul_card_orthogonal`, `card_orthogonal_div` | `Codes/SymplecticDuality.lean` | `THEOREM` (só a contagem; a ponte para Petz é H17, numérica, §7.28) |
+| FP1–FP2 | $F_e$ via base com twirl: $\sum_a\operatorname{Tr}(B_a^\dagger\Lambda B_a)=c\,l^2F_e$; instância: unidades matriciais ($c=1$) | `sum_trace_conj_chan`, `entFid_eq_sum_trace_basis`, `matrixUnit_twirl`, `entFid_eq_sum_matrixUnits` | `Quantum/EntanglementPTM.lean` | `THEOREM` (abstrato; Paulis **pendente**, §6.21) |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
 | H43 | em $V_p$ ($k=1$, $\lvert E\rvert=2$): $\Lambda_b=F_a\cos\alpha_{ab}$ (Cauchy–Schwarz, $7\times10^{-16}$); folga $B-F_e=\frac14\sum_b(\min_{a\ne b}F_a-\Lambda_b)$, zero em uniforme/puro/$(\frac12,\frac12,0,0)$, média $0{,}026$ genérica (§7.48) | — | `experiments/petz_numerics/recovery.py` | dedução no papel + numérico (confirmada) |
 | H41/H42 | gradiente de $F^2$ em $\omega=\mathbb 1/e$: H41 ($\gamma\propto e^{-0{,}5}$) refutada ($+1{,}49$); H42 ($\kappa$ constante em $e$, $d=2$) refutada (17%); $\kappa\approx0{,}078$ ($d=1$) vs $0{,}013$ ($d=2$) (§7.46) | — | `experiments/petz_numerics/recovery.py` | refutadas (numérico) |
