@@ -1559,6 +1559,26 @@ $b',b''$ os outros dois. Daí $F_e(\mathrm{Petz})=\frac14\bigl(1+\sum_{b\ne0}\La
 
 **O que NÃO foi provado.** Qualquer coisa em $n\to\infty$; a quase-otimalidade de Petz em $n\ge6$; outras famílias (Clifford, $k\ge2$) em $n\ge7$.
 
+### 7.44 Petz continua quase ótimo em $n=6,7$ (H39, numérica)
+
+`MODEL`. §7.34 mediu ótimo$-$Petz $\approx6\times10^{-4}$ em $n=4$ (Haar, $k=1$, $d=1$). Repito em $n_B=5,6$ ($n=6,7$; $|R|=64,128$, $|E|=32,64$), com Reimpell–Werner partindo de Petz ($m=4\lvert E\rvert$ Kraus, 150 iterações; num código a 300 iterações não muda), 6 códigos por ponto, semente 1515. Escolhi essa rota (e não a identidade (B)) porque o custo por iteração é $O(m\lvert E\rvert)$ traços de matrizes $2\times\lvert R\rvert$, sem raízes de matrizes grandes (§7.40).
+
+> **H39 (formulada antes de rodar).** ótimo$-$Petz $\in[2\times10^{-4},\,2\times10^{-3}]$ em $n_B=5,6$. Refutação: média fora do intervalo, ou ótimo $<$ Petz (seria bug).
+
+**Resultado: não refutada.**
+
+| $n_B$ | $n$ | ótimo$-$Petz (média; mín–máx) |
+|---|---|---|
+| 3 (§7.34) | 4 | $6\times10^{-4}$ |
+| 5 | 6 | $7{,}5\times10^{-4}$ ($6{,}4$–$8{,}0\times10^{-4}$) |
+| 6 | 7 | $7{,}8\times10^{-4}$ ($7{,}4$–$8{,}6\times10^{-4}$) |
+
+**Evidência de que é o ótimo global (não prova):** num código de cada tamanho, um início aleatório (300 iterações, sem Petz) chega ao mesmo $F_e$ do início em Petz até a 6ª casa ($0{,}779051$; $0{,}766768$).
+
+**Leitura.** A distância de Petz ao ótimo é pequena e **quase plana** em $n$ ($6$, $7{,}5$, $7{,}8\times10^{-4}$: sobe devagar e satura), e sempre bem abaixo da folga de $B$ ($0{,}12$): a folga de §7.32/§7.43 é frouxidão da cota, não subotimalidade de Petz, até $n=7$. É consistente com concentração de medida em Haar (códigos parecidos).
+
+**O que NÃO foi provado.** Nada para $n\to\infty$; uma família só (Haar, $d=1$); a otimalidade global (sem condição dual); $k\ge2$ e Clifford perturbado em $n\ge6$.
+
 
 ---
 
@@ -1588,6 +1608,7 @@ $b',b''$ os outros dois. Daí $F_e(\mathrm{Petz})=\frac14\bigl(1+\sum_{b\ne0}\La
 | EF1–EF6 | fidelidade de emaranhamento: produto tensorial, $F_e\le1$, desfasamento em $m$ setores ($\ge1/m$, $=1/m$ com postos iguais), apagamento $1/l^2$, desfasamento $\otimes$ apagamento $=1/(m\,l'^2)$ | `entFid_kron`, `entFid_le_one`, `one_div_card_le_entFid`, `entFid_dephase`, `entFid_erase`, `entFid_dephase_kron_erase` | `Quantum/EntanglementFidelity.lean` | `THEOREM` (aritmética dos canais-modelo; a ponte para Petz em estabilizadores é **conjectura**, §7.26) |
 | SD1–SD3 | dualidade simplética sobre $\mathbb F_2$: forma não degenerada, $\lvert S\rvert\cdot\lvert S^\perp\rvert=4^k$, $\lvert S^\perp\rvert/4^k=1/\lvert S\rvert$ | `sympForm_nondegenerate`, `card_mul_card_orthogonal`, `card_orthogonal_div` | `Codes/SymplecticDuality.lean` | `THEOREM` (só a contagem; a ponte para Petz é H17, numérica, §7.28) |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
+| H39 | ótimo$-$Petz $\approx7{,}5$–$7{,}8\times10^{-4}$ em $n=6,7$ (Haar $k=1$ $d=1$), plano em $n$ (§7.44) | — | `experiments/petz_numerics/recovery.py` | numérico, hipótese não refutada |
 | H38 | folga $B-F_e(\mathrm{Petz})$ e $F_e(\mathrm{Petz})\approx0{,}765$ estáveis até $n=8$ (Haar, $k=1$, $d=1$): $0{,}1234\to0{,}1245\to0{,}1259$ — H38 refutada por $0{,}0005$ (limite apertado), plano substantivamente (§7.43) | — | `experiments/petz_numerics/recovery.py` | numérico, refutada por margem mínima |
 | H36/H37 | $\varphi$ (fração de $g_1$ recuperada por Petz): Haar concentrado ($0{,}86\pm0{,}03$, $d=1$; $0{,}98$, $d=2$), mas Clifford perturbado varia ($0{,}89\pm0{,}20$): constância em Haar é concentração de medida (§7.42) | — | `experiments/petz_numerics/recovery.py` | numérico; H37 prevista e confirmada |
 | H35/H35b | $g_1=F^2(\omega^*)-F^2(\sigma_E)\propto\delta^2$ entre códigos — **refutadas** (inclinação 1,68 e 1,66); dentro de um código $\propto t^2$ (inclinação 1,97–1,99) (§7.41) | — | `experiments/petz_numerics/recovery.py` | refutadas (numérico); escala local confirmada |

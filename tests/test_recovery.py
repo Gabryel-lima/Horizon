@@ -757,3 +757,14 @@ def test_h38_gap_and_petz_fe_stable_up_to_n7_haar_d1():
     assert all(v[4] > 0 for v in t.values())
     assert abs(t[6][0] - 0.765) < 0.01 and abs(t[4][0] - 0.765) < 0.015
     assert abs(t[6][2] - t[4][2]) < 0.01 and 0.115 < t[6][2] < 0.135
+
+
+def test_h39_petz_near_optimal_at_n6_haar_d1():
+    """ótimo − Petz ∈ [2e-4, 2e-3] em Haar k=1 d=1, n_B=4 (n=5); início aleatório = início em Petz."""
+    rng = np.random.default_rng(1515)
+    for _ in range(2):
+        V, r, e = rc.hp_code_isometry(1, 4, 1, rng, "haar")
+        pe = rc.entanglement_fidelity(V, r, e, rc.petz_kraus(V, r, e))
+        o = rc.optimal_recovery_fe(V, r, e, restarts=1, iters=150, seed=1, m=4 * e)
+        o2 = rc.optimal_recovery_fe(V, r, e, restarts=1, iters=300, seed=2, m=4 * e, petz_start=False)
+        assert 2e-4 < o - pe < 2e-3 and abs(o - o2) < 1e-5
