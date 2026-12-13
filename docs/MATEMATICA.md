@@ -1454,6 +1454,18 @@ $$\sigma_++\sigma_-=\frac{2}{|E|}\mathbb 1\ \Longrightarrow\ [\sigma_+,\sigma_-]
 
 **O que NÃO foi provado.** *Por que* Petz é ótimo com $\lvert E\rvert=2$: não derivei. Provável ligação com $\lvert E\rvert=\lvert L\rvert$ (canal com dois operadores de Kraus), mas é palpite. Nada de $k\ge2$; $\lvert E\rvert=3$ não aplica ($\lvert E\rvert$ é potência de 2 neste modelo); a lei de decaimento do gap em $d$ continua indeterminada.
 
+### 7.38 H30 refutada: o zero exato de H29 é específico de $k=1$ (`test_h30_*`)
+
+`MODEL`. Pergunta (§7.37): Petz é exatamente ótimo por $\lvert E\rvert=2$, ou por $\lvert E\rvert\le\lvert L\rvert$? Teste com $k=2$ ($\lvert L\rvert=4$), Haar, $n_B=2,3$, 6 códigos por ponto, semente 4545.
+
+> **H30 (formulada antes de rodar).** Petz é exatamente ótimo quando $\lvert E\rvert\le\lvert L\rvert$ ($\lvert E\rvert\in\{2,4\}$ para $k=2$) e não quando $\lvert E\rvert=8$. Refutação: gap $\ge10^{-10}$ com $\lvert E\rvert\in\{2,4\}$.
+
+**Resultado: H30 refutada.** Ótimo$-$Petz ($k=2$): $\lvert E\rvert=8$: $5\times10^{-3}$ ($n_B=2$), $2\times10^{-4}$ ($n_B=3$); $\lvert E\rvert=4=\lvert L\rvert$: $1{,}3$–$3{,}0\times10^{-4}$ ($n_B=2$), $1{,}3$–$2{,}7\times10^{-6}$ ($n_B=3$) — **positivo**, então $\lvert E\rvert\le\lvert L\rvert$ não basta; $\lvert E\rvert=2$ ($k=2$): $7\times10^{-9}$–$5\times10^{-8}$ ($n_B=2$), $10^{-12}$–$2\times10^{-10}$ ($n_B=3$): minúsculo. **Verificação de convergência** (semente 4546, 3 códigos $k=2$, $\lvert E\rvert=2$, $n_B=2$): o gap é idêntico com 300, 1500 e 6000 iterações ($1{,}85\times10^{-8}$, $6\times10^{-10}$, $4{,}7\times10^{-8}$), enquanto o controle $k=1$, $\lvert E\rvert=2$ dá $\sim10^{-16}$. Logo o gap de $k=2$, $\lvert E\rvert=2$ é **real**, não falta de convergência (nem prova de que é diferente de zero para todo código: só 3 verificados e o do $n_B=3$ chega a $10^{-12}$).
+
+**Consequência.** O zero exato de H29 é uma propriedade de $k=1$ (e $\lvert E\rvert=2$): **não** se generaliza como “Petz ótimo se $\lvert E\rvert\le\lvert L\rvert$” nem “se $\lvert E\rvert=2$”. A tendência de $k=2$ é de gap **pequeno e decrescente** com $\lvert E\rvert$, sem zero exato (que eu consiga ver).
+
+**O que NÃO foi provado.** A razão do zero em $k=1$, $\lvert E\rvert=2$ (palpite de “qubit para qubit” não derivado); se o gap $k=2$, $\lvert E\rvert=2$ é diferente de zero para todo código; nada de $k\ge3$.
+
 
 ---
 
@@ -1483,6 +1495,7 @@ $$\sigma_++\sigma_-=\frac{2}{|E|}\mathbb 1\ \Longrightarrow\ [\sigma_+,\sigma_-]
 | EF1–EF6 | fidelidade de emaranhamento: produto tensorial, $F_e\le1$, desfasamento em $m$ setores ($\ge1/m$, $=1/m$ com postos iguais), apagamento $1/l^2$, desfasamento $\otimes$ apagamento $=1/(m\,l'^2)$ | `entFid_kron`, `entFid_le_one`, `one_div_card_le_entFid`, `entFid_dephase`, `entFid_erase`, `entFid_dephase_kron_erase` | `Quantum/EntanglementFidelity.lean` | `THEOREM` (aritmética dos canais-modelo; a ponte para Petz em estabilizadores é **conjectura**, §7.26) |
 | SD1–SD3 | dualidade simplética sobre $\mathbb F_2$: forma não degenerada, $\lvert S\rvert\cdot\lvert S^\perp\rvert=4^k$, $\lvert S^\perp\rvert/4^k=1/\lvert S\rvert$ | `sympForm_nondegenerate`, `card_mul_card_orthogonal`, `card_orthogonal_div` | `Codes/SymplecticDuality.lean` | `THEOREM` (só a contagem; a ponte para Petz é H17, numérica, §7.28) |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
+| H30 | Petz exatamente ótimo se $\lvert E\rvert\le\lvert L\rvert$ — **refutada** ($k=2$: $\lvert E\rvert=4$ tem gap $\sim10^{-4}$); o zero de H29 é só de $k=1$ (§7.38) | — | `experiments/petz_numerics/recovery.py` | refutada (numérica) |
 | H28/H29 | H28 (gap ótimo$-$Petz ∝ $(\lvert R\rvert/\lvert E\rvert)^{-4}$) **refutada**; H29: Petz exatamente ótimo se $\lvert E\rvert=2$ (24 códigos, gap $\le2\times10^{-15}$), $k=1$ (§7.37) | — | `experiments/petz_numerics/recovery.py` | H28 refutada; H29 numérica, não provada |
 | H27 | ótimo$-$Petz cresce com a dispersão espectral $q$ de $\sigma_+$ — **refutada** ($\rho=-0{,}69$; não monótona) (§7.36) | — | `experiments/petz_numerics/recovery.py` | refutada (numérica) |
 | H25/H26 | H25 (comutador $[\sigma_+,\sigma_-]$ explica ótimo$-$Petz) **refutada** (≡0); H26: $F=\sum\sqrt{\lambda_i(2/\lvert E\rvert-\lambda_i)}$ no modelo HP (§7.35) | — | `experiments/petz_numerics/recovery.py` | refutada / dedução no papel |
