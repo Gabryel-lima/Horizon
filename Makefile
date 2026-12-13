@@ -132,6 +132,12 @@ bh-data: ## Evaporação passo a passo em lote (CPU paralela), salva JSON: make 
 	  --nbs $(or $(NBS),3 4 5) --taus $(or $(TAUS),10) --n $(or $(N),20) \
 	  --seed $(or $(SEED),5911) --workers $(or $(WORKERS),0) --out ../../$(or $(OUT),data/bh_sim/run.json)
 
+.PHONY: bh-scale
+bh-scale: ## Lei de escala de 1-F_e(d) (H61), SYK em n=7,8; salva JSON: make bh-scale N=16 OUT=data/bh_sim/scale.json
+	$(call say,Lei de escala (bh_scale.py) -> $(or $(OUT),data/bh_sim/scale.json))
+	cd experiments/bh_sim && OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=../petz_numerics $(PYTHON) bh_scale.py \
+	  --n $(or $(N),16) --out ../../$(or $(OUT),data/bh_sim/scale.json)
+
 .PHONY: sorries
 sorries: ## Lista `sorry` restantes no código Lean
 	@grep -rn --include='*.lean' -E '\bsorry\b' Horizon Horizon.lean \

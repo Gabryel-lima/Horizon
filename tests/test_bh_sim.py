@@ -81,3 +81,18 @@ def test_h60_order_and_value_of_old_radiation():
         assert m(0.0, d, True) < m(np.pi / 8, d, True) < m(np.pi / 4, d, True)
     assert m(np.pi / 4, 2, False) <= 0.6                                # (a)
     assert m(np.pi / 4, 2, True) - m(np.pi / 4, 2, False) >= 0.3
+
+
+def test_scale_fit_recovers_slope():
+    import bh_scale
+    d = np.arange(1, 6)
+    fe = 1 - 0.9 * 4.0 ** (-(d - 1))
+    rows = [(1, 6, 0, list(fe)), (1, 6, 1, list(fe + 1e-6))]
+    f = bh_scale.fit(rows, 1, 6)
+    assert abs(f["b"] - np.log(4)) < 1e-3
+
+
+def test_scale_instance_small():
+    import bh_scale
+    k, nb, seed, fe = bh_scale.one((1, 3, 5, 10.0))
+    assert len(fe) == 3 and all(0.0 <= x <= 1.0 + 1e-9 for x in fe) and fe[-1] > fe[0]
