@@ -374,6 +374,27 @@ def h_petz_optimal_env2(N: int) -> tuple[bool, str]:
     return worst < 1e-10 and ctrl > 1e-8, f"H29: |E|=2: máx|ótimo−Petz|={worst:.1e} (8 códigos); controle |E|=4: {ctrl:.1e}"
 
 
+def h_pauli_family(N: int) -> tuple[bool, str]:
+    """H31/H32 (k=1, |E|=2): Petz ótimo na família de Pauli (3 parâmetros) e HP Haar |E|=2 ≡ Pauli."""
+    rng = np.random.default_rng(6161)
+    w1 = 0.0
+    for p in [rng.dirichlet(np.ones(4)) for _ in range(20)] + [np.array([1.0, 0, 0, 0]), np.array([0.25] * 4)]:
+        V, r, e = rc.pauli_complement_code(p)
+        pe = rc.entanglement_fidelity(V, r, e, rc.petz_kraus(V, r, e))
+        w1 = max(w1, abs(rc.optimal_recovery_fe(V, r, e, restarts=1, iters=300, seed=1, m=16) - pe))
+    rng = np.random.default_rng(6262)
+    w2, pmin = 0.0, 9.0
+    for i in range(6):
+        nb = (2, 3, 4)[i % 3]
+        V, r, e = rc.hp_code_isometry(1, nb, nb, rng, "haar")
+        pe = rc.entanglement_fidelity(V, r, e, rc.petz_kraus(V, r, e))
+        _, pr, _ = rc.env2_pauli_probs(V, r, e); pmin = min(pmin, pr.min())
+        q = np.clip(pr, 0, None) / np.clip(pr, 0, None).sum()
+        V2, r2, e2 = rc.pauli_complement_code(q)
+        w2 = max(w2, abs(pe - rc.entanglement_fidelity(V2, r2, e2, rc.petz_kraus(V2, r2, e2))))
+    return w1 < 1e-10 and w2 < 1e-8 and pmin > -1e-10, f"H31: máx|ótimo−Petz|={w1:.1e} (22 p); H32: máx|F_e(Haar)−F_e(V_p)|={w2:.1e}, min p={pmin:.2f}"
+
+
 CHECKS = [
     ("T", "dual_recovery_approx (HS)", t_dual_hs),
     ("T", "dual_recovery_trace (traço)", t_dual_trace),
@@ -391,6 +412,7 @@ CHECKS = [
     ("H", "H23: folga B−F_e(Petz) tem pico em d=1 (Haar, k=1)", h_fe_gap_d),
     ("H", "H24: Petz quase ótimo (ótimo−Petz<0,03), B frouxa (Haar, d=1)", h_optimal_recovery),
     ("H", "H29: Petz exatamente ótimo se |E|=2 (Haar, k=1)", h_petz_optimal_env2),
+    ("H", "H31/H32: |E|=2, k=1 ≡ canal de Pauli; Petz ótimo (3 parâmetros)", h_pauli_family),
     ("H", "ε_HS(Haar) ~ |R|^{-1/2}", h_scaling),
     ("H", "δ/ε² < 0,5 (termo linear de DR6)", h_delta),
     ("H", "H6: ε₁ (traço) ~ |R|^{-1/2}", h_trace_scaling),

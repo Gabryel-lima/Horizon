@@ -653,3 +653,19 @@ def test_h30_refuted_petz_not_exactly_optimal_for_k2_even_when_env_small():
     V, r, e = rc.hp_code_isometry(2, 2, 2, rng, "haar")                        # k=2, |E|=4=|L|
     pe = rc.entanglement_fidelity(V, r, e, rc.petz_kraus(V, r, e))
     assert rc.optimal_recovery_fe(V, r, e, restarts=1, iters=300, seed=3, m=16) - pe > 1e-5
+
+
+def test_h31_h32_pauli_complement_family_and_reduction():
+    rng = np.random.default_rng(6161)
+    for _ in range(6):                                                 # H31: família de 3 parâmetros
+        V, r, e = rc.pauli_complement_code(rng.dirichlet(np.ones(4)))
+        pe = rc.entanglement_fidelity(V, r, e, rc.petz_kraus(V, r, e))
+        assert abs(rc.optimal_recovery_fe(V, r, e, restarts=1, iters=300, seed=1, m=16) - pe) < 1e-10
+    rng = np.random.default_rng(6262)
+    for nb in (2, 3):                                                  # H32: redução (|E|=2 HP ⇒ Pauli)
+        V, r, e = rc.hp_code_isometry(1, nb, nb, rng, "haar")
+        pe = rc.entanglement_fidelity(V, r, e, rc.petz_kraus(V, r, e))
+        s, pr, _ = rc.env2_pauli_probs(V, r, e)
+        assert pr.min() > -1e-10 and abs(pr.sum() - 1) < 1e-10        # positividade completa
+        V2, r2, e2 = rc.pauli_complement_code(np.clip(pr, 0, None) / np.clip(pr, 0, None).sum())
+        assert abs(pe - rc.entanglement_fidelity(V2, r2, e2, rc.petz_kraus(V2, r2, e2))) < 1e-8

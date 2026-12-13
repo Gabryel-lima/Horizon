@@ -964,3 +964,41 @@ def env_spectral_dispersion(V: np.ndarray, r: int, e: int) -> float:
         u = np.clip(np.linalg.eigvalsh((sp + sp.conj().T) / 2) * e / 2, 0.0, 1.0)
         qs.append(np.sum(u * (1 - u)) / e)
     return float(np.mean(qs))
+
+
+def pauli_complement_code(p) -> tuple[np.ndarray, int, int]:
+    """Código k=1, |E|=2 cujo canal complementar é o canal de Pauli (p_I,p_X,p_Y,p_Z): Stinespring
+    V|ψ⟩ = Σ_j (√p_j σ_j|ψ⟩)_E ⊗ |j⟩_R (r=4). Devolve (V, r=4, e=2) com V de forma (r·e, 2) (R maior)."""
+    I = np.eye(2, dtype=complex); X = np.array([[0, 1], [1, 0]], complex)
+    Y = np.array([[0, -1j], [1j, 0]]); Z = np.diag([1.0, -1.0]).astype(complex)
+    G = [np.sqrt(p[j]) * P for j, P in enumerate((I, X, Y, Z))]
+    V = np.zeros((8, 2), dtype=complex)
+    for j in range(4):
+        V[2 * j:2 * j + 2, :] = G[j]
+    return V, 4, 2
+
+
+def env2_pauli_probs(V: np.ndarray, r: int, e: int):
+    """Para k=1, |E|=2 (canal complementar unital): M_{ia} = Tr(σ_i (σ_+^a − σ_-^a))/2 (matriz 3×3 real,
+    N^c(σ_a)=Σ_i M_ia σ_i); valores singulares COM SINAL s (M = U diag(s) W^T, U,W ∈ SO(3)) e as
+    probabilidades (p_I,p_X,p_Y,p_Z) do canal de Pauli equivalente. Devolve (s, p, M)."""
+    sig = [np.array([[0, 1], [1, 0]]), np.array([[0, -1j], [1j, 0]]), np.diag([1.0, -1.0])]
+    # ordem de labs de petz_ptm (k=1): a=1: Z, a=2: X, a=3: Y(=i·XZ)  → reordena para (X,Y,Z)
+    D = {}
+    for a in (1, 2, 3):
+        sp, sm = env_states_pm(V, r, e, a)
+        D[a] = sp - sm
+    M = np.zeros((3, 3))
+    names = {1: 2, 2: 0, 3: 1}                          # a (rótulo) -> índice em (X,Y,Z)
+    for a in (1, 2, 3):
+        for i in range(3):
+            M[i, names[a]] = np.real(np.trace(sig[i] @ D[a])) / 2.0
+    U, sv, Wt = np.linalg.svd(M)
+    if np.linalg.det(U) < 0:
+        U[:, 2] *= -1; sv = sv.copy(); sv[2] *= -1
+    if np.linalg.det(Wt) < 0:
+        Wt[2, :] *= -1; sv = sv.copy(); sv[2] *= -1
+    # sinal: U diag(|sv|) Wt com U,Wt ∈ SO(3) tem det(M)>0 se produto dos sinais positivo
+    s1, s2, s3 = sv
+    prob = np.array([1 + s1 + s2 + s3, 1 + s1 - s2 - s3, 1 - s1 + s2 - s3, 1 - s1 - s2 + s3]) / 4.0
+    return sv, prob, M
