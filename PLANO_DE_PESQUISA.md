@@ -175,7 +175,7 @@ Lemas, em ordem de dificuldade:
 | P2 | $\mathcal R_{\sigma,\mathcal N}$ é completamente positivo | média — ✅ forma de Kraus por construção + fórmula `petz_eq` |
 | P3 | $\mathcal R_{\sigma,\mathcal N}$ preserva traço no suporte de $\mathcal N(\sigma)$ | média — ✅ `petz_tp` |
 | P4 | Sob o Teorema 1(2), com $\sigma=1_L/d_L$: $\mathcal R\circ\mathcal N=\mathrm{id}_L$ | média — ✅ `petz_recovers_of_blind` (qualquer $\sigma=c^2\mathbb 1$) |
-| P5 | Teorema de Petz (⇐) | **alta**: depende de DPI / concavidade de Lieb |
+| P5 | Teorema de Petz (⇐) | **alta**: precisa do *caso de igualdade* da DPI (a DPI do Physlib não basta; ver `docs/auditoria_physlib.md` §6) — entra como hipótese explícita |
 | P6 | Recuperação aproximada (JRSWW) | **muito alta** |
 
 **Política para P5/P6:** não declará-los com `axiom`. Se forem necessários antes de estarem provados, entram como **hipóteses explícitas** dos teoremas que os usam (`(h : DPIHolds ...)`). Assim `#print axioms` continua honesto e a dependência fica visível na assinatura.
