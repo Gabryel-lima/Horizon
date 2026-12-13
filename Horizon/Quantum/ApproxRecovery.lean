@@ -14,12 +14,15 @@ public import Mathlib.Analysis.Matrix.Normed
 Se `V` é `ε`-Knill–Laflamme em HS (`ApproxKL V ω ε`), então o **canal dual** `𝒩†` desfaz `𝒩` até
 um fator escalar, com erro explícito:
 
-    ‖ 𝒩†(𝒩(ρ)) − ‖ω‖_F² · ρ ‖_F  ≤  (2 S ε + |E|² ε²) ‖ρ‖_F ,     S = Σ_{a,b} |ω_{ab}| .
+    ‖ 𝒩†(𝒩(ρ)) − ‖ω‖_F² · ρ ‖_F  ≤  (2 S ε + |E|² ε²) ‖ρ‖_F ,     S = Σ_{a,b} |ω_{ab}| ;
+
+(`dual_recovery_approx'` melhora para `(2 ε ‖ω‖_F + |L|² ε²) ‖ρ‖_F`, sem dependência em `|E|`).
 
 No caso exato (`ε = 0`) é `𝒩†∘𝒩 = ‖ω‖_F² · id` — a recuperação **não precisa** da raiz inversa de
 Petz. **O que isto NÃO é:** um recuperador CPTP, nem uma cota em norma de traço, nem uma cota
-ótima: as constantes dependem de `|E|` (não foi comparado formalmente com Petz/Uhlmann), e só
-é útil quando `|E| ε ≪ 1` e `‖ω‖_F` não é pequeno.
+ótima: as constantes de `dual_recovery_approx` dependem de `|E|` (a versão refinada `dual_recovery_approx'`
+depende só de `|L|`); nada foi comparado formalmente com Petz/Uhlmann, e só é útil quando
+`|L| ε ≪ ‖ω‖_F`.
 -/
 
 open Matrix Kronecker
@@ -178,6 +181,101 @@ lemma hsNorm_sum_le {m n ι : Type*} [Fintype m] [Fintype n] (s : Finset ι)
 lemma mul_conj_eq (z : ℂ) : z * star z = ((‖z‖ ^ 2 : ℝ) : ℂ) := by
   rw [Complex.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq]
 
+/-- `D_KL` é linear: combinação linear finita. -/
+lemma defectKL_add (V : Matrix (r × e) l ℂ) (ω Y Y' : Matrix e e ℂ) :
+    defectKL V ω (Y + Y') = defectKL V ω Y + defectKL V ω Y' := by
+  unfold defectKL
+  rw [Matrix.kronecker_add, Matrix.mul_add, Matrix.add_mul, Matrix.add_mul, Matrix.trace_add,
+    add_smul]
+  abel
+
+lemma defectKL_smul (V : Matrix (r × e) l ℂ) (ω Y : Matrix e e ℂ) (c : ℂ) :
+    defectKL V ω (c • Y) = c • defectKL V ω Y := by
+  unfold defectKL
+  simp [Matrix.kronecker_smul, Matrix.smul_mul, Matrix.mul_smul, Matrix.trace_smul, smul_sub,
+    smul_smul]
+
+lemma defectKL_zero (V : Matrix (r × e) l ℂ) (ω : Matrix e e ℂ) :
+    defectKL V ω 0 = 0 := by
+  unfold defectKL; simp
+
+lemma defectKL_sum {ι : Type*} (V : Matrix (r × e) l ℂ) (ω : Matrix e e ℂ) (s : Finset ι)
+    (c : ι → ℂ) (Y : ι → Matrix e e ℂ) :
+    defectKL V ω (∑ i ∈ s, c i • Y i) = ∑ i ∈ s, c i • defectKL V ω (Y i) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp [defectKL_zero]
+  | insert a s ha ih =>
+    rw [Finset.sum_insert ha, Finset.sum_insert ha, defectKL_add, defectKL_smul, ih]
+
+lemma defectKL_sum_plain {ι : Type*} (V : Matrix (r × e) l ℂ) (ω : Matrix e e ℂ) (s : Finset ι)
+    (Y : ι → Matrix e e ℂ) : defectKL V ω (∑ i ∈ s, Y i) = ∑ i ∈ s, defectKL V ω (Y i) := by
+  simpa using defectKL_sum V ω s (fun _ => (1 : ℂ)) Y
+
+/-- `ωᴴ = Σ_{a,b} conj(ω_{ba}) · E_{ab}`. -/
+lemma conjTranspose_eq_sum_single (ω : Matrix e e ℂ) :
+    ωᴴ = ∑ a, ∑ b, star (ω b a) • Matrix.single a b (1 : ℂ) := by
+  ext i j
+  simp only [Matrix.sum_apply, Matrix.smul_apply, Matrix.single_apply, smul_eq_mul, mul_ite,
+    mul_one, mul_zero, Matrix.conjTranspose_apply]
+  rw [Finset.sum_eq_single i]
+  · rw [Finset.sum_eq_single j]
+    · simp
+    · intro b _ hb; simp [hb]
+    · simp
+  · intro a _ ha; simp [ha]
+  · simp
+
+lemma term_expand (z : ℂ) (Δ ρ : Matrix l l ℂ) :
+    (z • (1 : Matrix l l ℂ) + Δ) * ρ * (z • (1 : Matrix l l ℂ) + Δ)ᴴ - (z * star z) • ρ
+      = z • (ρ * Δᴴ) + (star z) • (Δ * ρ) + Δ * ρ * Δᴴ := by
+  simp only [Matrix.conjTranspose_add, Matrix.conjTranspose_smul, Matrix.conjTranspose_one,
+    Matrix.add_mul, Matrix.mul_add, Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul,
+    Matrix.mul_one, smul_smul]
+  module
+
+/-- Entrada trocada (sem hipótese sobre `ω`): `D_C(E_{mn})_{ab} = D_KL(E_{ba})_{nm}`. -/
+lemma defect_entry_swap (V : Matrix (r × e) l ℂ) (ω : Matrix e e ℂ)
+    (a b : e) (m n : l) :
+    defectC V ω (Matrix.single m n (1 : ℂ)) a b
+      = defectKL V ω (Matrix.single b a (1 : ℂ)) n m := by
+  have h := defect_adjoint' V ω (Matrix.single a b (1 : ℂ)) (Matrix.single m n (1 : ℂ))
+  rw [Matrix.conjTranspose_single, Matrix.trace_single_mul, Matrix.trace_single_mul] at h
+  simpa using h
+
+/-- **Parseval nas matrizes-unidade:** `Σ_{ab} ‖D_KL(E_{ab})‖_F² ≤ |L|² ε²` (em vez de `|E|² ε²`). -/
+lemma sum_defectKL_sq_le (V : Matrix (r × e) l ℂ) (ω : Matrix e e ℂ) {ε : ℝ}
+    (h : ApproxBlind V ω ε) :
+    ∑ a, ∑ b, hsNorm (defectKL V ω (Matrix.single a b (1 : ℂ))) ^ 2
+      ≤ (Fintype.card l : ℝ) ^ 2 * ε ^ 2 := by
+  have h1 : ∀ a b, hsNorm (defectKL V ω (Matrix.single b a (1 : ℂ))) ^ 2
+      = ∑ m, ∑ n, ‖defectC V ω (Matrix.single m n (1 : ℂ)) a b‖ ^ 2 := by
+    intro a b
+    rw [hsNorm_sq, Finset.sum_comm]
+    refine Finset.sum_congr rfl fun m _ => Finset.sum_congr rfl fun n _ => ?_
+    rw [defect_entry_swap V ω a b m n]
+  rw [Finset.sum_comm]
+  simp only [h1]
+  have hswap : ∑ a, ∑ b, ∑ m, ∑ n, ‖defectC V ω (Matrix.single m n (1 : ℂ)) a b‖ ^ 2
+      = ∑ m, ∑ n, ∑ a, ∑ b, ‖defectC V ω (Matrix.single m n (1 : ℂ)) a b‖ ^ 2 := by
+    calc _ = ∑ a, ∑ m, ∑ b, ∑ n, ‖defectC V ω (Matrix.single m n (1 : ℂ)) a b‖ ^ 2 :=
+          Finset.sum_congr rfl fun a _ => Finset.sum_comm
+      _ = ∑ m, ∑ a, ∑ b, ∑ n, ‖defectC V ω (Matrix.single m n (1 : ℂ)) a b‖ ^ 2 := Finset.sum_comm
+      _ = ∑ m, ∑ a, ∑ n, ∑ b, ‖defectC V ω (Matrix.single m n (1 : ℂ)) a b‖ ^ 2 :=
+          Finset.sum_congr rfl fun m _ => Finset.sum_congr rfl fun a _ => Finset.sum_comm
+      _ = _ := Finset.sum_congr rfl fun m _ => Finset.sum_comm
+  rw [hswap]
+  have h2 : ∀ m n, ∑ a, ∑ b, ‖defectC V ω (Matrix.single m n (1 : ℂ)) a b‖ ^ 2 ≤ ε ^ 2 := by
+    intro m n
+    rw [← hsNorm_sq]
+    have := h (Matrix.single m n (1 : ℂ))
+    rw [hsNorm_single, mul_one] at this
+    have h0 := hsNorm_nonneg (defectC V ω (Matrix.single m n (1 : ℂ)))
+    nlinarith
+  calc _ ≤ ∑ m : l, ∑ n : l, ε ^ 2 :=
+        Finset.sum_le_sum fun m _ => Finset.sum_le_sum fun n _ => h2 m n
+    _ = _ := by simp [Finset.sum_const, Finset.card_univ]; ring
+
 /-- **Recuperação aproximada pelo canal dual, em HS.** Se `V` é `ε`-Knill–Laflamme (HS) com
 resíduo `ω`, então `𝒩†∘𝒩 ≈ ‖ω‖_F² · id`, com erro `(2 S ε + |E|² ε²) ‖ρ‖_F`,
 `S = Σ_{ij} |ω_{ij}|`. -/
@@ -214,6 +312,83 @@ theorem dual_recovery_approx (V : Matrix (r × e) l ℂ) (ω : Matrix e e ℂ) {
           nsmul_eq_mul, ← Finset.mul_sum, mul_assoc]
         ring
 
+/-- **Cota refinada (independente de `|E|`, qualquer `ω`):** com `ε`-KL em HS,
+`‖𝒩†𝒩(ρ) − ‖ω‖_F² ρ‖_F ≤ (2 ε ‖ω‖_F + |L|² ε²) ‖ρ‖_F`. -/
+theorem dual_recovery_approx' (V : Matrix (r × e) l ℂ) (ω : Matrix e e ℂ) {ε : ℝ}
+    (hε : 0 ≤ ε) (h : ApproxKL V ω ε) (ρ : Matrix l l ℂ) :
+    hsNorm (dualChan V (chan V ρ) - ((hsNorm ω ^ 2 : ℝ) : ℂ) • ρ)
+      ≤ (2 * ε * hsNorm ω + (Fintype.card l : ℝ) ^ 2 * ε ^ 2) * hsNorm ρ := by
+  have hB : ApproxBlind V ω ε := (approxBlind_iff_approxKL' V ω hε).mpr h
+  set Δ : e → e → Matrix l l ℂ := fun a b => defectKL V ω (Matrix.single a b (1 : ℂ)) with hΔ
+  have hc : ((hsNorm ω ^ 2 : ℝ) : ℂ) • ρ
+      = ∑ a, ∑ b, (ω b a * star (ω b a)) • ρ := by
+    rw [hsNorm_sq, Finset.sum_comm (f := fun a b => (ω b a * star (ω b a)) • ρ)]
+    simp only [mul_conj_eq, ← Finset.sum_smul]
+    push_cast; rfl
+  have hsplit : dualChan V (chan V ρ) - ((hsNorm ω ^ 2 : ℝ) : ℂ) • ρ
+      = (ρ * (∑ a, ∑ b, star (ω b a) • Δ a b)ᴴ) + (∑ a, ∑ b, star (ω b a) • Δ a b) * ρ
+        + ∑ a, ∑ b, Δ a b * ρ * (Δ a b)ᴴ := by
+    have h0 : dualChan V (chan V ρ) - ((hsNorm ω ^ 2 : ℝ) : ℂ) • ρ
+        = ∑ a, ∑ b, (((kraus V a)ᴴ * kraus V b) * ρ * ((kraus V a)ᴴ * kraus V b)ᴴ
+            - (ω b a * star (ω b a)) • ρ) := by
+      rw [dualChan_chan, hc]; simp only [Finset.sum_sub_distrib]
+    rw [h0]
+    have h1 : ∀ a b, ((kraus V a)ᴴ * kraus V b) * ρ * ((kraus V a)ᴴ * kraus V b)ᴴ
+            - (ω b a * star (ω b a)) • ρ
+        = ω b a • (ρ * (Δ a b)ᴴ) + star (ω b a) • (Δ a b * ρ) + Δ a b * ρ * (Δ a b)ᴴ := by
+      intro a b
+      rw [gram_eq_defect V ω a b]
+      exact term_expand _ _ _
+    simp only [h1, Finset.sum_add_distrib, Matrix.conjTranspose_sum, Matrix.conjTranspose_smul,
+      Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_smul, Matrix.smul_mul, star_star]
+  have hD : (∑ a, ∑ b, star (ω b a) • Δ a b) = defectKL V ω ωᴴ := by
+    conv_rhs => rw [conjTranspose_eq_sum_single ω]
+    rw [defectKL_sum_plain]
+    refine Finset.sum_congr rfl fun a _ => ?_
+    rw [defectKL_sum]
+  have hDn : hsNorm (defectKL V ω ωᴴ) ≤ ε * hsNorm ω := by
+    have := h ωᴴ
+    rwa [hsNorm_conjTranspose] at this
+  rw [hsplit, hD]
+  have hs1 : hsNorm (ρ * (defectKL V ω ωᴴ)ᴴ) ≤ ε * hsNorm ω * hsNorm ρ := by
+    have := hsNorm_mul_le ρ (defectKL V ω ωᴴ)ᴴ
+    rw [hsNorm_conjTranspose] at this
+    calc _ ≤ hsNorm ρ * hsNorm (defectKL V ω ωᴴ) := this
+      _ ≤ hsNorm ρ * (ε * hsNorm ω) := mul_le_mul_of_nonneg_left hDn (hsNorm_nonneg _)
+      _ = _ := by ring
+  have hs2 : hsNorm (defectKL V ω ωᴴ * ρ) ≤ ε * hsNorm ω * hsNorm ρ := by
+    calc _ ≤ hsNorm (defectKL V ω ωᴴ) * hsNorm ρ := hsNorm_mul_le _ _
+      _ ≤ (ε * hsNorm ω) * hsNorm ρ := mul_le_mul_of_nonneg_right hDn (hsNorm_nonneg _)
+  have hs3 : hsNorm (∑ a, ∑ b, Δ a b * ρ * (Δ a b)ᴴ)
+      ≤ (Fintype.card l : ℝ) ^ 2 * ε ^ 2 * hsNorm ρ := by
+    have hper : ∀ a b, hsNorm (Δ a b * ρ * (Δ a b)ᴴ) ≤ hsNorm (Δ a b) ^ 2 * hsNorm ρ := by
+      intro a b
+      have a1 := hsNorm_mul_le (Δ a b * ρ) (Δ a b)ᴴ
+      have a2 := hsNorm_mul_le (Δ a b) ρ
+      rw [hsNorm_conjTranspose] at a1
+      have hD0 := hsNorm_nonneg (Δ a b)
+      calc _ ≤ hsNorm (Δ a b * ρ) * hsNorm (Δ a b) := a1
+        _ ≤ (hsNorm (Δ a b) * hsNorm ρ) * hsNorm (Δ a b) :=
+            mul_le_mul_of_nonneg_right a2 hD0
+        _ = _ := by ring
+    calc _ ≤ ∑ a, hsNorm (∑ b, Δ a b * ρ * (Δ a b)ᴴ) := hsNorm_sum_le _ _
+      _ ≤ ∑ a, ∑ b, hsNorm (Δ a b * ρ * (Δ a b)ᴴ) :=
+          Finset.sum_le_sum fun a _ => hsNorm_sum_le _ _
+      _ ≤ ∑ a, ∑ b, hsNorm (Δ a b) ^ 2 * hsNorm ρ :=
+          Finset.sum_le_sum fun a _ => Finset.sum_le_sum fun b _ => hper a b
+      _ = (∑ a, ∑ b, hsNorm (Δ a b) ^ 2) * hsNorm ρ := by
+          simp only [Finset.sum_mul]
+      _ ≤ ((Fintype.card l : ℝ) ^ 2 * ε ^ 2) * hsNorm ρ :=
+          mul_le_mul_of_nonneg_right (sum_defectKL_sq_le V ω hB) (hsNorm_nonneg _)
+  calc _ ≤ hsNorm (ρ * (defectKL V ω ωᴴ)ᴴ + defectKL V ω ωᴴ * ρ)
+        + hsNorm (∑ a, ∑ b, Δ a b * ρ * (Δ a b)ᴴ) := hsNorm_add_le _ _
+    _ ≤ (hsNorm (ρ * (defectKL V ω ωᴴ)ᴴ) + hsNorm (defectKL V ω ωᴴ * ρ))
+        + hsNorm (∑ a, ∑ b, Δ a b * ρ * (Δ a b)ᴴ) := by
+        gcongr; exact hsNorm_add_le _ _
+    _ ≤ (ε * hsNorm ω * hsNorm ρ + ε * hsNorm ω * hsNorm ρ)
+        + (Fintype.card l : ℝ) ^ 2 * ε ^ 2 * hsNorm ρ := by gcongr
+    _ = _ := by ring
+
 /-- `ε = 0`: `𝒩†∘𝒩 = ‖ω‖_F² · id` (recuperação exata sem raiz inversa de Petz). -/
 theorem dual_recovery_exact (V : Matrix (r × e) l ℂ) (ω : Matrix e e ℂ)
     (h : ApproxKL V ω 0) (ρ : Matrix l l ℂ) :
@@ -248,5 +423,6 @@ end Recovery
 end Horizon
 
 #print axioms Horizon.dual_recovery_approx
+#print axioms Horizon.dual_recovery_approx'
 #print axioms Horizon.dual_recovery_exact
 #print axioms Horizon.dual_recovery_scaled

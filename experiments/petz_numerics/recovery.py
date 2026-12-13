@@ -324,18 +324,32 @@ def dual_recovery_check(V: np.ndarray, r: int, e: int):
     return float(np.linalg.norm(M, 2)), (2 * S * eps + e * e * eps * eps) / tau, eps, tau
 
 
+def dual_recovery_refined_bound(V: np.ndarray, r: int, e: int) -> float:
+    """Cota refinada de `dual_recovery_approx'` (vale para qualquer ω), já dividida por τ:
+    (2 ε √τ + |L|² ε²)/τ — independe de |E|."""
+    l = V.shape[1]
+    omega = complementary(V, r, e, np.eye(l) / l)
+    eps = hs_defect_norms(V, r, e)[1]
+    tau = float(np.linalg.norm(omega) ** 2)
+    return (2 * eps * np.sqrt(tau) + l * l * eps * eps) / tau
+
+
 def dual_recovery_table(l: int, es, rs, N: int, seed: int):
-    """Tabela da §6.14: {(e, r): (erro_med, erro_dp, cota_med, cota_dp, razão_mín)} (ddof=1)."""
+    """Tabela da §6.14: {(e, r): (erro_med, erro_dp, cota_med, cota_dp, razão_mín, cota2_med, cota2_dp, razão2_mín)}
+    (ddof=1); cota = DR4 (|E|²ε²), cota2 = refinada DR5 (|L|²ε²)."""
     rng = np.random.default_rng(seed)
     out = {}
     for e in es:
         for r in rs:
-            a, b = [], []
+            a, b, c = [], [], []
             for _ in range(N):
-                x = dual_recovery_check(haar_isometry(l, r, e, rng), r, e)
-                a.append(x[0]); b.append(x[1])
+                V = haar_isometry(l, r, e, rng)
+                x = dual_recovery_check(V, r, e)
+                a.append(x[0]); b.append(x[1]); c.append(dual_recovery_refined_bound(V, r, e))
             out[(e, r)] = (float(np.mean(a)), float(np.std(a, ddof=1)), float(np.mean(b)),
-                           float(np.std(b, ddof=1)), min(bb / aa for aa, bb in zip(a, b)))
+                           float(np.std(b, ddof=1)), min(bb / aa for aa, bb in zip(a, b)),
+                           float(np.mean(c)), float(np.std(c, ddof=1)),
+                           min(cc / aa for aa, cc in zip(a, c)))
     return out
 
 

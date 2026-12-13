@@ -269,3 +269,15 @@ def test_dual_recovery_bound_holds_and_exact_case():
     Vr, r, e = rc.split_qubits(rc.five_qubit_code(), 5, (3, 4))
     err, bound, eps, tau = rc.dual_recovery_check(Vr, r, e)
     assert err < 1e-9 and eps < 1e-9           # recuperação exata: 𝒩†𝒩 = τ·id
+
+
+def test_dual_recovery_refined_bound_is_valid_and_tighter_for_large_E():
+    """DR5 (dual_recovery_approx'): erro real ≤ (2ε√τ + |L|²ε²)/τ, que independe de |E|."""
+    rng = np.random.default_rng(9)
+    for (l, r, e) in [(2, 16, 2), (2, 32, 4), (3, 24, 3)]:
+        V = rc.haar_isometry(l, r, e, rng)
+        err, bound, eps, tau = rc.dual_recovery_check(V, r, e)
+        ref = rc.dual_recovery_refined_bound(V, r, e)
+        assert err <= ref + 1e-9
+    V = rc.haar_isometry(2, 32, 4, rng)
+    assert rc.dual_recovery_refined_bound(V, 32, 4) < rc.dual_recovery_check(V, 32, 4)[1]

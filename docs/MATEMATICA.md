@@ -537,11 +537,14 @@ Nenhuma raiz inversa: o recuperador é $\tau^{-1}\mathcal N^\dagger$, $\tau=\lVe
 | DR2 | `ApproxKL V ω ε` $\Rightarrow\ \lVert\mathcal N^\dagger\mathcal N(\rho)-\tau\rho\rVert_F\le(2S\varepsilon+\lvert E\rvert^2\varepsilon^2)\lVert\rho\rVert_F$, $S=\sum_{ij}\lvert\omega_{ij}\rvert$ | `dual_recovery_approx` | `THEOREM` |
 | DR3 | $\varepsilon=0\Rightarrow\mathcal N^\dagger\mathcal N=\tau\,\mathrm{id}$ | `dual_recovery_exact` | `THEOREM` |
 | DR4 | $\tau>0$: $\lVert\tau^{-1}\mathcal N^\dagger\mathcal N(\rho)-\rho\rVert_F\le\frac{2S\varepsilon+\lvert E\rvert^2\varepsilon^2}{\tau}\lVert\rho\rVert_F$ | `dual_recovery_scaled` | `THEOREM` |
+| DR5 | **cota refinada, independente de $\lvert E\rvert$** (qualquer $\omega$, $\varepsilon\ge0$): $\lVert\mathcal N^\dagger\mathcal N(\rho)-\tau\rho\rVert_F\le(2\varepsilon\lVert\omega\rVert_F+\lvert L\rvert^2\varepsilon^2)\lVert\rho\rVert_F$ | `dual_recovery_approx'`, `sum_defectKL_sq_le`, `defect_entry_swap` (via `defect_adjoint'`), `defectKL_sum`, `conjTranspose_eq_sum_single`, `term_expand` | `THEOREM` |
 | DR0 | submultiplicatividade HS, desigualdade triangular, homogeneidade, $\lVert\cdot\rVert_F$ = norma de Frobenius do Mathlib | `hsNorm_mul_le`, `hsNorm_add_le`, `hsNorm_smul`, `hsNorm_sum_le`, `hsNorm_eq_frobenius` | `THEOREM` |
 
 **Prova de DR2.** Pela expansão acima, com $G_{ab}=K_a^\dagger K_b=z\mathbb 1+\Delta$, $z=\omega_{ba}$, $\Delta=D_{KL}(E_{ab})$ e $\lVert\Delta\rVert_F\le\varepsilon\lVert E_{ab}\rVert_F=\varepsilon$ (`hsNorm_single`):
 $$G\rho G^\dagger-\lvert z\rvert^2\rho=z\,\rho\Delta^\dagger+\bar z\,\Delta\rho+\Delta\rho\Delta^\dagger .$$
 Por $\lVert AB\rVert_F\le\lVert A\rVert_F\lVert B\rVert_F$ e $\lVert\Delta^\dagger\rVert_F=\lVert\Delta\rVert_F$, a parcela tem norma $\le(2\lvert z\rvert\varepsilon+\varepsilon^2)\lVert\rho\rVert_F$ (`term_bound`). Somando em $(a,b)$ (triangular) e usando $\sum_{a,b}\lvert\omega_{ba}\rvert^2=\lVert\omega\rVert_F^2$ (`hsNorm_sq`) sai DR2. DR4 divide por $\tau$.
+
+**Prova de DR5.** Dois ganhos sobre DR2. (i) *Termo de 1ª ordem*: por linearidade de $D_{KL}$ e $\omega^\dagger=\sum_{a,b}\overline{\omega_{ba}}E_{ab}$ (`conjTranspose_eq_sum_single`, `defectKL_sum`), $\sum_{a,b}\overline{\omega_{ba}}\,\Delta_{ab}=D_{KL}(\omega^\dagger)$, de modo que a soma dos termos lineares é $\rho\,D_{KL}(\omega^\dagger)^\dagger+D_{KL}(\omega^\dagger)\rho$, de norma $\le2\varepsilon\lVert\omega\rVert_F\lVert\rho\rVert_F$ (em vez de $2S\varepsilon$, com $S\le\lvert E\rvert\lVert\omega\rVert_F$). (ii) *Termo de 2ª ordem*: $\lVert\sum_{a,b}\Delta_{ab}\rho\Delta_{ab}^\dagger\rVert_F\le\big(\sum_{a,b}\lVert\Delta_{ab}\rVert_F^2\big)\lVert\rho\rVert_F$ e, por **Parseval nas matrizes-unidade**, $\sum_{a,b}\lVert D_{KL}(E_{ab})\rVert_F^2=\sum_{m,n}\lVert D_C(E_{mn})\rVert_F^2\le\lvert L\rvert^2\varepsilon^2$: a identidade vem de (índices trocados, sem conjugação) (`defect_entry_swap`, a adjunção AK2′ sem hipótese sobre $\omega$: $D_C(E_{mn})_{ab}=D_{KL}(E_{ba})_{nm}$) e da dualidade AK2′ ($\varepsilon$-cego $\Leftrightarrow$ $\varepsilon$-KL, qualquer $\omega$). Troca-se $\lvert E\rvert^2$ por $\lvert L\rvert^2$, que é pequeno no regime físico ($\lvert L\rvert\ll\lvert E\rvert$).
 
 **Evidência numérica** (`dual_recovery_table(2, (2, 4), (16, 32, 64, 128), 10, 2026)`, que usa `dual_recovery_check`; Haar, $\lvert L\rvert=2$, $\omega=\mathcal N^c(\mathbb 1/\lvert L\rvert)$, $N=10$, semente 2026, média ± desvio-padrão amostral): erro real $\lVert\tau^{-1}\mathcal N^\dagger\mathcal N-\mathrm{id}\rVert_{HS\to HS}$ e cota de DR4.
 
@@ -558,12 +561,27 @@ Por $\lVert AB\rVert_F\le\lVert A\rVert_F\lVert B\rVert_F$ e $\lVert\Delta^\dagg
 
 No $[[5,1,3]]$ com 2 qubits no ambiente ($\dim E=4$, cego exato): erro $=0$ e $\varepsilon=0$ (DR3).
 
-**Leitura física.** Para Haar o erro real da tabela cai aproximadamente como $\lvert R\rvert^{-1}$ (inclinação log–log $\approx-0{,}96$ nos dois valores de $\lvert E\rvert$, ajuste empírico sobre 4 pontos), isto é, como $\varepsilon^2$ (já que $\varepsilon_{\rm HS}\sim\lvert R\rvert^{-1/2}$, §7.7), e não como $\varepsilon$; a cota de DR4 é linear em $\varepsilon$ no termo dominante e por isso é **válida mas frouxa por 10–30×**, razão que cresce com $\lvert R\rvert$ e com $\lvert E\rvert$. Uma cota de 1ª ordem mais apertada ($2\sqrt\tau\,\varepsilon$ no lugar de $2S\varepsilon$, por linearidade de $D_{KL}$) existe mas **não** foi formalizada. Isto é uma garantia **quantitativa e formal** de que cegueira aproximada ($\varepsilon$ pequeno) dá recuperação aproximada, sem Uhlmann.
+Cota refinada DR5 sobre as **mesmas** realizações (média ± desvio-padrão amostral, $N=10$; razão mínima cota/erro entre parênteses):
+
+| $\lvert E\rvert$ | $\lvert R\rvert$ | cota DR5 |
+|---|---|---|
+| 2 | 16 | $1{,}80\pm0{,}43$ (7,6) |
+| 2 | 32 | $0{,}97\pm0{,}40$ (8,5) |
+| 2 | 64 | $0{,}74\pm0{,}27$ (12,0) |
+| 2 | 128 | $0{,}37\pm0{,}13$ (12,4) |
+| 4 | 16 | $2{,}38\pm0{,}36$ (6,3) |
+| 4 | 32 | $1{,}51\pm0{,}22$ (7,1) |
+| 4 | 64 | $0{,}96\pm0{,}17$ (9,8) |
+| 4 | 128 | $0{,}60\pm0{,}11$ (10,6) |
+
+DR5 é até $\sim3\times$ mais justa que DR4 em $\lvert E\rvert=4$ e ainda frouxa por $6$–$12\times$.
+
+**Leitura física.** Para Haar o erro real da tabela cai aproximadamente como $\lvert R\rvert^{-1}$ (inclinação log–log $\approx-0{,}96$ nos dois valores de $\lvert E\rvert$, ajuste empírico sobre 4 pontos), isto é, como $\varepsilon^2$ (já que $\varepsilon_{\rm HS}\sim\lvert R\rvert^{-1/2}$, §7.7), e não como $\varepsilon$; a cota de DR4 é linear em $\varepsilon$ no termo dominante e por isso é **válida mas frouxa por 10–30×**, razão que cresce com $\lvert R\rvert$ e com $\lvert E\rvert$. A cota de 1ª ordem mais apertada ($2\sqrt\tau\,\varepsilon$ no lugar de $2S\varepsilon$) é DR5. Isto é uma garantia **quantitativa e formal** de que cegueira aproximada ($\varepsilon$ pequeno) dá recuperação aproximada, sem Uhlmann.
 
 **Limitações (leia antes de citar).**
 * A norma é **HS→HS**, não traço/diamante; o erro real medido é a norma de operador HS→HS do mapa $\rho\mapsto\tau^{-1}\mathcal N^\dagger\mathcal N(\rho)-\rho$, **não** a infidelidade de emaranhamento, e não foi convertido para traço (perde-se $\sqrt d$, §6.12).
 * O recuperador $\tau^{-1}\mathcal N^\dagger$ é **completamente positivo mas não é trace-preserving** em geral (não provei em que condições o é). **Não** foi provado que existe um recuperador CPTP com erro $O(\varepsilon)$ nem $O(\sqrt\varepsilon)$; isso continua dependendo de Uhlmann/Petz.
-* As constantes dependem de $\lvert E\rvert$: a cota só é útil se $\lvert E\rvert\varepsilon\ll\tau^{1/2}$ aproximadamente. Não comparei formalmente com KSW/Bény–Oreshkov (estas usam outras normas; a expectativa é que sejam mais fortes, mas isso é opinião).
+* As constantes de DR2/DR4 dependem de $\lvert E\rvert$; **DR5 não** (depende de $\lvert L\rvert$; vale para qualquer $\omega$), mas ainda é HS→HS e só é útil se $\lvert L\rvert\varepsilon\ll\tau^{1/2}$ aproximadamente. Não comparei formalmente com KSW/Bény–Oreshkov (estas usam outras normas; a expectativa é que sejam mais fortes, mas isso é opinião).
 * A complete positividade de $\tau^{-1}\mathcal N^\dagger$ é evidente pela forma de Kraus, mas **não** foi enunciada em Lean.
 * $\tau=\lVert\omega\rVert_F^2$ é a pureza de $\omega$ quando $\omega$ é estado (então $\tau\ge1/\lvert E\rvert$); com $\omega$ geral $\tau$ pode ser 0 (e DR4 não se aplica).
 
@@ -699,7 +717,7 @@ Petz P4 (Lean)             ──►  petz_kraus: F_e = 1 em código cego (testa
 | FQ1–FQ6 | código [[5,1,3]]: isometria, cego para cauda de 1–2 qubits, recuperação, reconstrução, não cego para 3 | `fiveV_*`, `five_tail1/2`, `five_qubit_exact_recovery`, `five_qubit_reconstruction`, `five_tail3_not_blind` | `Codes/CincoQubits.lean` | `THEOREM` |
 | AK0–AK3 | KL aproximado, fase 1 (Hilbert–Schmidt): adjunção, dualidade ε↔ε (também sem ω hermitiana), caso ε=0 | `defect_adjoint`, `approxBlind_iff_approxKL`, `approxBlind_iff_approxKL'`, `approxBlind_zero_iff` | `Quantum/ApproxBlind.lean` | `THEOREM` |
 | EV0–EV4, ET1–ET3 | modelo discreto de evaporação: complemento evolui por Kraus, cegueira e recuperação persistem; linha do tempo do $[[5,1,3]]$ | `stepV_eq`, `chanC_step`, `blind_step`, `stepV_isometry`, `recovery_persists`, `five_qubit_timeline`, `five_qubit_recovery_timeline`, `emitU_isometry`, `stepV_fiveV` | `Quantum/Evaporation.lean`, `Codes/EvaporacaoCincoQubits.lean` | `THEOREM` |
-| DR0–DR4 | recuperação aproximada pelo canal dual (HS): $\lVert\mathcal N^\dagger\mathcal N-\tau\,\mathrm{id}\rVert\le(2S\varepsilon+\lvert E\rvert^2\varepsilon^2)$; caso exato $\mathcal N^\dagger\mathcal N=\tau\,\mathrm{id}$ | `dual_recovery_approx`, `dual_recovery_exact`, `dual_recovery_scaled`, `gram_eq_defect` | `Quantum/ApproxRecovery.lean` | `THEOREM` |
+| DR0–DR5 | recuperação aproximada pelo canal dual (HS; DR5 independe de $|E|$): $\lVert\mathcal N^\dagger\mathcal N-\tau\,\mathrm{id}\rVert\le(2S\varepsilon+\lvert E\rvert^2\varepsilon^2)$; caso exato $\mathcal N^\dagger\mathcal N=\tau\,\mathrm{id}$ | `dual_recovery_approx`, `dual_recovery_approx'`, `dual_recovery_exact`, `dual_recovery_scaled`, `gram_eq_defect` | `Quantum/ApproxRecovery.lean` | `THEOREM` |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
 | N1–N7 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits, escala $\varepsilon_{\rm HS}\sim|R|^{-1/2}$ (Haar, §7.7), dependência em $|E|,|L|$ (§7.8) | — | `experiments/…` | `MODEL` / numérico |
 
