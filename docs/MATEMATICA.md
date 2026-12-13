@@ -811,6 +811,16 @@ Busca por L-BFGS sobre isometrias $U:E\to R'\otimes E'$ ($\lvert R'\rvert=\lvert
 
 **Leitura.** O máximo numérico coincide com $\sqrt{\lfloor\lvert E\rvert^2/2\rfloor/\lvert E\rvert}\approx\sqrt{\lvert E\rvert/2}$ nos cinco tamanhos testados (fórmula **ajustada aos dados**, não derivada). Se isso valesse em geral, a cota de `approxBlind_step` melhoraria de $\lvert E\rvert$ para $\approx\sqrt{\lvert E\rvert/2}$ — **conjectura**, ainda não provada em Lean.
 
+**Independência de $\lvert R'\rvert,\lvert E'\rvert$ (verificação adicional).** Mesma busca (6 reinícios, semente 2026; desvio entre sementes $<10^{-7}$) variando as dimensões de saída:
+
+| $\lvert E\rvert$ | $(\lvert R'\rvert,\lvert E'\rvert)$ | máximo |
+|---|---|---|
+| 2 | (4,2), (2,4), (3,3) | $1{,}0000$ nos três |
+| 3 | (2,3), (6,3), (3,6) | $1{,}1547$ nos três |
+| 4 | (2,2), (8,2), (2,8) | $1{,}4142$ nos três |
+
+O máximo depende só de $\lvert E\rvert$, não de quanto ambiente novo/radiação o passo cria. Em particular, para $\lvert E\rvert=2$ **nenhuma** isometria $E\to R'\otimes E'$ testada expande a norma HS em traço nulo (suporte numérico ao exercício 5 do guia; **não** é prova). Mesmas limitações: otimização local, poucos tamanhos.
+
 **Limitações.** Otimização local: o valor é um **limite inferior** do supremo; só $\lvert R'\rvert=\lvert E'\rvert=\lvert E\rvert\le6$; a fórmula é um ajuste a 5 pontos.
 
 ### 7.13 Por que Haar não é o pior caso: não-unitalidade (`haar_vs_worst_emission`)
