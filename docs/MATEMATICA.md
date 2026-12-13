@@ -1600,6 +1600,16 @@ Em Clifford exato $F_a\in\{0,1\}$ ($F_a=0\iff a\in S$) e $B(V)=\lvert S^\perp\rv
 
 **O que NÃO foi provado.** (a) $n=5$ qubits, $k=1$, um $\tau=10$, $N=20$; o “tempo de Page” em (iii) é leitura de um só $n$ (não variei $n$ nem vi o cruzamento em $d\approx n/2$ com mais de um ponto). (b) “Sem $R_e$” trata $R_e$ como ambiente, que é a hipótese mais pessimista; acesso **parcial** à radiação antiga (alguns qubits de $R_e$) não foi simulado. (c) O decodificador Petz conhece $V$; complexidade do decodificador não foi tratada. (d) O valor $1/4$ como referência é aritmética, não medi um decodificador trivial. (e) Nada em Lean.
 
+### 7.61 Simulador, fase 5: lei de escala de $1-F_e(d)$ (pré-registro H61)
+
+`MODEL`. §7.59 viu, para $k=1$ e $n\le6$, que $1-\bar F_e(d)$ cai $\approx4\times$ por qubit emitido. Argumento heurístico (**não** é prova): para $U$ aleatório o erro de HP é $O(l^2/\lvert D\rvert^2)=O(4^{k}/4^{d})$, logo a razão por qubit é $4$ e o deslocamento por logical qubit é $+1$ em $d$.
+
+> **H61.** SYK$_4$ ($\tau=10$, um embaralhamento, $N=16$ instâncias, semente 6101) nas configurações $(k,n_B)\in\{(1,6),(1,7),(2,5),(2,6)\}$ ($n=7,8$): (a) o ajuste linear de $\ln(1-\bar F_e)$ contra $d$ (usando os $d$ com $1-\bar F_e>3\times10^{-4}$ e pelo menos 3 pontos) tem inclinação $-b$ com $b\in[\ln4-0{,}15,\ \ln4+0{,}15]=[1{,}236;\,1{,}536]$ em **todas** as configurações; (b) o $d$ em que a reta ajustada cruza $1-F_e=0{,}01$ aumenta de $1{,}0\pm0{,}5$ ao passar de $k=1$ para $k=2$ (mesmo $n_B$: $(1,6)\to(2,6)$ e $(1,5)$ não existe; uso $(1,6)\to(2,6)$). *Refutação:* (a) ou (b) falha.
+
+**Protocolo (fixado antes de rodar).** $d$ de 1 até o maior com $d+n_B\le11$ (memória: $\lvert R\rvert\le2^{11}$): $(1,6)$: $d\le5$; $(1,7)$: $d\le4$; $(2,5)$: $d\le6$; $(2,6)$: $d\le5$. Petz com $\sigma=\mathbb 1/l$, buraco velho (Bell, $\theta=\pi/4$), com $R_e$. Barras: desvio-padrão amostral entre instâncias.
+
+**O que NÃO foi provado (a preencher).**
+
 ## 8. Ligação entre as camadas
 
 ```text
