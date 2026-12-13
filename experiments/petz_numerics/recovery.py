@@ -868,3 +868,19 @@ def fe_bound_three_paulis(V: np.ndarray, r: int, e: int) -> float:
     for b in range(1, 4):
         tot += min(next(it)[1] for a in range(1, 4) if np.allclose(Ps[a] @ Ps[b], -Ps[b] @ Ps[a]))
     return (1.0 + tot) / 4.0
+
+
+def fe_gap_nb_table(d: int, n_bs, N: int, seed: int):
+    """H22 (Haar, k=1): {n_b: (F_e média, B média, folga B−F_e média, dp (ddof=1), mín folga)},
+    com B = `fe_bound_three_paulis` e F_e de Petz. d fixo; um default_rng(seed) na ordem dos laços."""
+    rng = np.random.default_rng(seed)
+    out = {}
+    for nb in n_bs:
+        fes, bs = [], []
+        for _ in range(N):
+            V, r, e = hp_code_isometry(1, nb, d, rng, "haar")
+            fes.append(entanglement_fidelity(V, r, e, petz_kraus(V, r, e)))
+            bs.append(fe_bound_three_paulis(V, r, e))
+        g = np.array(bs) - np.array(fes)
+        out[nb] = (float(np.mean(fes)), float(np.mean(bs)), float(g.mean()), float(g.std(ddof=1)), float(g.min()))
+    return out

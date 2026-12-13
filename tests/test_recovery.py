@@ -576,3 +576,11 @@ def test_h21_fe_bound_three_paulis_k1():
         if i < 6:
             assert abs(B - fe) < 1e-8                      # Clifford exato: cota saturada
     assert worst < 1e-9 and max(gaps) < 0.1
+
+
+def test_h22_fe_gap_haar_nb_stable_and_nonnegative():
+    t = rc.fe_gap_nb_table(1, (2, 3, 4), 6, 2222)
+    assert all(v[4] > -1e-9 for v in t.values())                  # B limita F_e (H20/H21)
+    assert abs(t[4][2] - t[3][2]) < 0.05                          # folga estabiliza em n_B (d=1: ~0,12)
+    t2 = rc.fe_gap_nb_table(2, (2, 3, 4), 6, 2222)
+    assert max(v[2] for v in t2.values()) < 0.05 < min(v[2] for v in t.values())   # d=2 ≪ d=1

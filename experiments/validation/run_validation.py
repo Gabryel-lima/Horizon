@@ -326,6 +326,16 @@ def h_fe_bound(N: int) -> tuple[bool, str]:
     return ok, f"H21: máx(F_e−B)={worst:.1e}; folga máx B−F_e: Clifford {gap['cliff']:.1e}, perturbado {gap['near']:.3f}, Haar {gap['haar']:.3f}"
 
 
+def h_fe_gap_nb(N: int) -> tuple[bool, str]:
+    """H22 (Haar, k=1): folga B−F_e(Petz) estabiliza em n_B (|folga(5)−folga(3)|<0,02), d=1,2."""
+    out, ok = [], True
+    for d in (1, 2):
+        t = rc.fe_gap_nb_table(d, (3, 5), 20, 2222)
+        ok &= abs(t[5][2] - t[3][2]) < 0.02 and t[3][4] > -1e-9 and t[5][4] > -1e-9
+        out.append(f"d={d}: folga(3)={t[3][2]:.3f}, folga(5)={t[5][2]:.3f}")
+    return ok, "H22: " + "; ".join(out)
+
+
 CHECKS = [
     ("T", "dual_recovery_approx (HS)", t_dual_hs),
     ("T", "dual_recovery_trace (traço)", t_dual_trace),
@@ -339,6 +349,7 @@ CHECKS = [
     ("H", "H18: Λ_bb ≤ F(σ₊,σ₋) (códigos aproximados, k=1)", h_env_fidelity_bound),
     ("H", "H20: ‖Λ(|+⟩⟨−|)‖₁ ≤ F(σ₊,σ₋) para toda recuperação (k=1)", h_direct_term_any_recovery),
     ("H", "H21: F_e ≤ (1+Σ_b min_{a⊥b} F_a)/4 (k=1)", h_fe_bound),
+    ("H", "H22: folga B−F_e(Petz) estabiliza em n_B (Haar, k=1)", h_fe_gap_nb),
     ("H", "ε_HS(Haar) ~ |R|^{-1/2}", h_scaling),
     ("H", "δ/ε² < 0,5 (termo linear de DR6)", h_delta),
     ("H", "H6: ε₁ (traço) ~ |R|^{-1/2}", h_trace_scaling),
