@@ -127,7 +127,28 @@ theorem entFid_eq_sum_pauli {ι : Type*} [Fintype ι]
   rw [← Finset.sum_div, h4, ← h]
   field_simp
 
+open Classical in
+/-- **Ponte `PTM ⇒ F_e = 1/|S|`.** Se o PTM de `Λ` é o indicador de `S^⊥` na diagonal
+(`Λ_pp = 1[p ∈ S^⊥]`, hipótese H17 do §7.28/§7.50), então `F_e = 1/|S|`. -/
+theorem entFid_eq_inv_card_of_ptm {ι : Type*} [Fintype ι]
+    (M : ι → Matrix (Fin k → ZMod 2) (Fin k → ZMod 2) ℂ) (S : Submodule (ZMod 2) (PauliVec k))
+    (h : ∀ p : PauliVec k,
+      ((pauli k p)ᴴ * ∑ i, M i * pauli k p * (M i)ᴴ).trace / (2 : ℂ) ^ k
+        = if p ∈ (sympForm k).orthogonal S then 1 else 0) :
+    entFid M = 1 / (Nat.card S : ℝ) := by
+  have h1 := entFid_eq_sum_pauli M
+  simp_rw [h] at h1
+  have hcard : (∑ p : PauliVec k, if p ∈ (sympForm k).orthogonal S then (1 : ℂ) else 0)
+      = (Nat.card ((sympForm k).orthogonal S) : ℂ) := by
+    rw [Finset.sum_boole, Nat.card_eq_fintype_card, Fintype.card_subtype]
+  rw [hcard] at h1
+  have h2 := card_orthogonal_div k S
+  have h3 : (entFid M : ℂ) = ((1 / (Nat.card S : ℝ) : ℝ) : ℂ) := by
+    rw [← h2, h1]; push_cast; ring
+  exact_mod_cast h3
+
 #print axioms pauli_twirl
 #print axioms entFid_eq_sum_pauli
+#print axioms entFid_eq_inv_card_of_ptm
 
 end Horizon
