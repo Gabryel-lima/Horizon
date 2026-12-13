@@ -773,6 +773,42 @@ com pseudo-inversa no suporte. Como $\mathcal N^\dagger(A)=\sum_aK_a^\dagger AK_
 
 **Limitações.** As barras são **grandes** (30–110% da média: $N=8$ é pouco) e $\lvert R\rvert\le64$, $\lvert E\rvert=2$ só; a constante $c$ não é determinada com precisão; isto é **evidência**, não prova — a conjectura de que $\delta=O(\varepsilon^2)$ continua sem demonstração (§6.14).
 
+### 7.11 A cota $\lvert E\rvert$ de `approxBlind_step` é frouxa? (`step_blind_ratio_table`)
+
+`MODEL`. Mede $\varepsilon'/\varepsilon$ (cegueira HS depois/antes de um passo de emissão, §6.15) para $V$ Haar $L\to R\otimes B$ ($\lvert L\rvert=2$, $\lvert B\rvert=\lvert E\rvert$) e $U:B\to R'\otimes B'$ Haar. $N=20$ realizações por linha, semente 2026, média ± desvio-padrão amostral. A cota provada é $\varepsilon'/\varepsilon\le\lvert E\rvert$.
+
+| $\lvert E\rvert$ | $\lvert R'\rvert$ | $\lvert B'\rvert$ | $\lvert R\rvert$ | $\varepsilon'/\varepsilon$ | cota $\lvert E\rvert$ |
+|---|---|---|---|---|---|
+| 4 | 2 | 2 | 8 | $0{,}73\pm0{,}11$ | 4 |
+| 4 | 2 | 2 | 32 | $0{,}76\pm0{,}16$ | 4 |
+| 8 | 2 | 4 | 8 | $0{,}75\pm0{,}08$ | 8 |
+| 8 | 2 | 4 | 32 | $0{,}77\pm0{,}09$ | 8 |
+| 8 | 4 | 2 | 8 | $0{,}53\pm0{,}14$ | 8 |
+| 8 | 4 | 2 | 32 | $0{,}60\pm0{,}10$ | 8 |
+| 4 | 4 | 1 | 8, 32 | $\approx10^{-15}$ | 4 |
+
+**Leitura.** Em Haar a razão é $<1$: o passo **não piora** a cegueira, e a cota $\lvert E\rvert$ é frouxa por um fator $\approx5$–$11$. Quanto menor o novo ambiente $\lvert B'\rvert$, menor a razão (último caso: $\lvert B'\rvert=1$ ⇒ $\varepsilon'=0$ trivialmente, pois $\mathcal N^c$ é constante).
+
+**Limitações.** Só Haar (caso típico); a cota é pior-caso e **não** foi mostrado que $\varepsilon'\le\varepsilon$ em geral — um $U$ adversarial pode ficar mais perto de $\lvert E\rvert$ (não testado). Poucos parâmetros, $N=20$.
+
+### 7.12 Norma do canal de emissão em matrizes de traço nulo (`max_traceless_norm`)
+
+`MODEL` (otimização numérica, **não** prova). O defeito $D_C(\rho)=\mathcal N^c(\rho)-\operatorname{Tr}(\rho)\omega$ tem **traço nulo** (porque $\operatorname{Tr}\mathcal N^c(\rho)=\operatorname{Tr}\rho$). Logo, no passo de emissão (§6.15), $\varepsilon'\le\lVert\Phi|_{\mathrm{tl}}\rVert_{HS\to HS}\,\varepsilon$, onde $\Phi(X)=\sum_jK_jXK_j^\dagger$ e "tl" = matrizes de traço nulo. A prova de `approxBlind_step` usa $\lVert\Phi\rVert\le\lvert E\rvert$ sem explorar o traço nulo. Pergunta: quanto vale $\sup_U\lVert\Phi_U|_{\rm tl}\rVert$?
+
+Busca por L-BFGS sobre isometrias $U:E\to R'\otimes E'$ ($\lvert R'\rvert=\lvert E'\rvert=\lvert E\rvert$), 8 sementes por linha (semente-base 2026); o desvio-padrão amostral entre os ótimos locais é $<10^{-6}$ em todas as linhas, isto é, todas as sementes convergiram ao **mesmo** valor:
+
+| $\lvert E\rvert$ | máx. encontrado | $\sqrt{\lfloor\lvert E\rvert^2/2\rfloor/\lvert E\rvert}$ | cota provada $\lvert E\rvert$ |
+|---|---|---|---|
+| 2 | $1{,}0000$ | $1{,}0000$ | 2 |
+| 3 | $1{,}1547$ | $1{,}1547$ | 3 |
+| 4 | $1{,}4142$ | $1{,}4142$ | 4 |
+| 5 | $1{,}5492$ | $1{,}5492$ | 5 |
+| 6 | $1{,}7321$ | $1{,}7321$ | 6 |
+
+**Leitura.** O máximo numérico coincide com $\sqrt{\lfloor\lvert E\rvert^2/2\rfloor/\lvert E\rvert}\approx\sqrt{\lvert E\rvert/2}$ nos cinco tamanhos testados (fórmula **ajustada aos dados**, não derivada). Se isso valesse em geral, a cota de `approxBlind_step` melhoraria de $\lvert E\rvert$ para $\approx\sqrt{\lvert E\rvert/2}$ — **conjectura**, ainda não provada em Lean.
+
+**Limitações.** Otimização local: o valor é um **limite inferior** do supremo; só $\lvert R'\rvert=\lvert E'\rvert=\lvert E\rvert\le6$; a fórmula é um ajuste a 5 pontos.
+
 ---
 
 ## 8. Ligação entre as camadas
@@ -810,7 +846,7 @@ Petz P4 (Lean)             ──►  petz_kraus: F_e = 1 em código cego (testa
 | DR0–DR7 | recuperação aproximada pelo canal dual (HS; DR5/DR6 independem de $|E|$): $\lVert\mathcal N^\dagger\mathcal N-\tau\,\mathrm{id}\rVert\le(2S\varepsilon+\lvert E\rvert^2\varepsilon^2)$; caso exato $\mathcal N^\dagger\mathcal N=\tau\,\mathrm{id}$ | `dual_recovery_approx`, `dual_recovery_approx'`, `dual_recovery_approx_split`, `dual_tp_iff`, `dual_tp_card`, `dual_recovery_exact`, `dual_recovery_scaled`, `gram_eq_defect` | `Quantum/ApproxRecovery.lean` | `THEOREM` |
 | EV-A | cegueira aproximada (HS) persiste sob emissão: $\varepsilon\mapsto\lvert E\rvert\varepsilon$, resíduo $\sum_j K_j\omega K_j^\dagger$ (cota grosseira) | `defectC_step`, `hsNorm_kraus_sum_le`, `sum_hsNorm_emitK_sq`, `approxBlind_step`, `approxBlind_step_two` | `Quantum/ApproxEvaporation.lean` | `THEOREM` |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
-| N1–N9 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits, escala $\varepsilon_{\rm HS}\sim|R|^{-1/2}$ (Haar, §7.7), dependência em $|E|,|L|$ (§7.8), Petz vs. dual (§7.9), $\delta/\varepsilon^2$ vs. $|L|$ (§7.10) | — | `experiments/…` | `MODEL` / numérico |
+| N1–N9 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits, escala $\varepsilon_{\rm HS}\sim|R|^{-1/2}$ (Haar, §7.7), dependência em $|E|,|L|$ (§7.8), Petz vs. dual (§7.9), $\delta/\varepsilon^2$ vs. $|L|$ (§7.10), $\varepsilon'/\varepsilon$ num passo de emissão (§7.11), norma do canal de emissão em traço nulo (§7.12) | — | `experiments/…` | `MODEL` / numérico |
 
 **Como verificar tudo.**
 
