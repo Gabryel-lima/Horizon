@@ -1459,6 +1459,16 @@ $$F_e(\mathcal R\circ\mathcal N)=\frac{1}{4^k}\sum_a\Lambda_{aa}\ \le\ \frac{\lv
 
 **O que NÃO foi provado.** (a) Só 8 códigos, $k\le3$, $n_B\le4$, uma $\sigma$ por código (Wishart). (b) Refutei **uma** fórmula candidata; não classifiquei $F_e(\sigma)$. (c) Nada em Lean.
 
+### 7.54 H49: cobertura ampliada e cota inferior $F_e(\sigma)\ge F_{\rm pred}(\sigma)$ (pré-registro)
+
+`MODEL`. Resposta ao item (a) de §7.53 (“só 8 códigos, uma $\sigma$ por código”). Além de ampliar a cobertura, testo uma **conjectura nova**, motivada pela única regularidade vista em H48 ($F_e>F_{\rm pred}$ em 4/4 casos com $\lvert S\rvert>1$).
+
+> **H49 (formulada antes de rodar).** Para todo código HP–Clifford e toda $\sigma$ de posto cheio, $F_e(\sigma)\ge F_{\rm pred}(\sigma)=\frac1{\lvert S\rvert}\sum_{s\in S}\lvert\operatorname{Tr}(\sigma P_s)\rvert^2$.
+
+**Critério de refutação (fixado antes de rodar).** $\ge40$ códigos: $(k,n_B,d)\in\{(1,3,2),(2,3,2),(2,3,3),(3,3,2),(2,4,2),(2,4,3),(3,4,2),(3,5,2)\}$, 5 sementes cada, circuito de profundidade 150; para cada código, $5$ matrizes $\sigma$: Wishart de posto cheio com $G$ quadrada, Wishart com $G$ $l\times 2l$ (mais bem condicionada), diagonal aleatória na base computacional, $\mathbb 1/l$ perturbada por $10^{-1}$ e por $10^{-2}$ (Hermitiana, positiva). **H49 é refutada** se $F_e(\sigma)-F_{\rm pred}(\sigma)<-10^{-9}$ em algum par (código, $\sigma$) com $\lvert S\rvert>1$. Registro também a razão $F_e/F_{\rm pred}$ e o número de casos com $\lvert S\rvert>1$.
+
+**O que NÃO foi provado (a preencher).**
+
 ## 8. Ligação entre as camadas
 
 ```text
