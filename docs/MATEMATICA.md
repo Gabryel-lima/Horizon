@@ -757,7 +757,7 @@ $$\sum_{p}P_p^\dagger XP_p=2^k\operatorname{Tr}(X)\,\mathbb 1\quad(\texttt{pauli
 
 **Leitura física.** $F_e$ é a média dos $4^k$ "autovalores de Pauli" $\Lambda_{pp}$ do canal: a identidade que ligava o PTM de Petz∘$\mathcal N$ a $F_e=1/\lvert S\rvert$ na §7.28/§7.50 deixa de ser "padrão não formalizada".
 
-**O que NÃO está provado.** (a) Nada sobre Petz, $S$ ou H17: só a identidade algébrica de $F_e$ por Paulis. (b) Não há hipótese de CPTP nem de que $\Lambda$ seja um código. (c) A prova de H17 (§7.50) continua **no papel**. (d) A hipótese de `entFid_eq_inv_card_of_ptm` ($\Lambda_{pp}=\mathbf 1[p\in S^\perp]$) é exatamente H17: provada **no papel** (§7.50), **não** em Lean; que ela seja satisfazível (ex.: canal identidade com $S=\{0\}$) não foi verificado em Lean.
+**O que NÃO está provado.** (a) Nada sobre Petz, $S$ ou H17: só a identidade algébrica de $F_e$ por Paulis. (b) Não há hipótese de CPTP nem de que $\Lambda$ seja um código. (c) ~~A prova de H17 continua no papel~~ **atualização (§6.27):** H17 está em Lean para toda `StabIso`; só a instância HP–Clifford segue no papel (§7.50). (d) A hipótese de `entFid_eq_inv_card_of_ptm` ($\Lambda_{pp}=\mathbf 1[p\in S^\perp]$) é exatamente H17: provada em Lean para `StabIso` (§6.27) e no papel para HP–Clifford (§7.50); que ela seja satisfazível (ex.: canal identidade com $S=\{0\}$) não foi verificado em Lean.
 
 ### 6.23 Petz fixa $P$ se o ambiente "não vê" $P$ — `Horizon/Recovery/PetzIntertwine.lean`
 
@@ -784,6 +784,43 @@ com $q=(x',z')$ e $\omega(p,q)=x\cdot z'+z\cdot x'$ (`sympForm`, §6.20). Lean: 
 **Leitura física.** É a álgebra de Pauli: dois Paulis comutam ou anticomutam conforme a forma simplética, e os $4^k$ Paulis formam uma base ortogonal de matrizes — o que permite "ler" um operador pelos seus coeficientes de Pauli.
 
 **O que NÃO está provado.** Nada sobre códigos, canais ou Petz: é só álgebra de Pauli em $k$ qubits.
+
+### 6.25 Paulis físicos em $R\otimes E$ e expansão de operadores que (anti)comutam com Paulis — `Horizon/Quantum/PhysPauli.lean`, `Horizon/Quantum/PauliExpand.lean`
+
+`THEOREM` (Lean, sem `sorry`; axiomas padrão). Em $R\otimes E$ ($r$ e $e$ qubits) o Pauli físico é $Q_g=P_{g_R}\otimes P_{g_E}$, $g=(g_R,g_E)$, com forma simplética $\omega=\omega_R+\omega_E$ (`physForm`). Lean: `Qm_mul` ($Q_gQ_{g'}=\kappa\,Q_{g+g'}$, $\kappa=\chi_{g_R.z}(g'_R.x)\chi_{g_E.z}(g'_E.x)$), `Qm_unitary_left/right`, `Qm_comm` ($Q_gQ_{g'}=(-1)^{\omega(g,g')}Q_{g'}Q_g$), `Qm_zero`, `Qm_E` ($Q_{(0,q)}=\mathbb 1\otimes P_q$). Em $k$ qubits: `pauli_adj` ($P_p^\dagger=(-1)^{z\cdot x}P_p$), `trace_adj_pauli_mul` ($\operatorname{Tr}(P_a^\dagger P_b)=2^k[a=b]$) e
+
+$$\textbf{(`pauli_eigen_char`)}\quad X\ne0,\ \ XP_c=(-1)^{\chi(c)}P_cX\ \ \forall c\ \Longrightarrow\ \exists b,\mu:\ X=\mu P_b\ \wedge\ \chi(c)=\omega(b,c)\ \forall c.$$
+
+**Prova (resumo).** Expanda $X=\sum_a x_aP_a$ (completude, §6.24). A hipótese dá $x_a\,[(-1)^{\chi(c)}-(-1)^{\omega(a,c)}]=0$ para todo $c$; como $X\ne0$ há $b$ com $x_b\ne0$, logo $\chi=\omega(b,\cdot)$; e $x_a\ne0\Rightarrow\omega(a,\cdot)=\omega(b,\cdot)\Rightarrow a=b$ (não degenerescência de $\omega$).
+
+**Leitura física.** Um operador que comuta ou anticomuta com todo Pauli, com sinais dados por um caractere, é (a menos de fase) um único Pauli: é o que permite concluir que uma unitária "lógica" é um Pauli.
+
+**O que NÃO está provado.** Nada sobre códigos: álgebra de Paulis em $k$ e $r+e$ qubits.
+
+### 6.26 Isometrias estabilizadoras `StabIso`, a Afirmação 1 e o Lema L1 — `Horizon/Codes/StabilizerCode.lean`
+
+`THEOREM` (Lean, sem `sorry`; axiomas padrão), **condicional à estrutura `StabIso`**. `StabIso k r e` é uma isometria $V:\mathbb C^{2^k}\to\mathbb C^{2^r}\otimes\mathbb C^{2^e}$ ($R\otimes E$) com: (i) $V^\dagger V=\mathbb 1$; (ii) **covariância**: $VP_a=c_a\,Q_{\varphi(a)}V$ para todo Pauli lógico; (iii) um conjunto finito $G_s$ de Paulis físicos com $Q_gV\propto V$ e (iv) $VV^\dagger=\sum_{g\in G_s}\mathrm{coef}_g\,Q_g$. Definimos os subespaços $\mathbb F_2$ $G'=\{g:\ Q_gV\propto V\}$ e $S=\{b:\ VP_b=\mu\,Q_{(0,q)}V\}$ (`Gp`, `Ssub`; `Submodule`, fechados por soma por `Qm_mul`). Resultados:
+
+* **Afirmação 1** (`claim1`): $a\in S^\perp$ e $q\perp G'_E$ implicam $\omega_E(q,\varphi(a)_E)=0$ (usa `pauli_eigen_char` e a expansão (iv));
+* **L1** (`exists_intertwine`): $a\in S^\perp\Rightarrow\exists h$ **unitário** em $R$ com $K_cP_a=hK_c$ para todo $c$, $K_c=$ `kraus V c`.
+
+**Prova (resumo; é a da §7.50 sem contagem de $|G^\perp|$).** Com $A=\{g_E:g\in G'\}$, `claim1` dá $\varphi(a)_E\in A^{\perp\perp}=A$ (`LinearMap.BilinForm.orthogonal_orthogonal`, $\omega_E$ não degenerada). Logo existe $g_0\in G'$ com $(g_0)_E=\varphi(a)_E$; então $Q_{\varphi(a)+g_0}$ age só em $R$, $VP_a=n\,(A_R\otimes\mathbb 1)V$ e $n=$ fase unitária (de $V^\dagger V=\mathbb 1$). `kraus_mul_of_kron` converte em $K_cP_a=(nA_R)K_c$.
+
+**Leitura física.** Um Pauli lógico invisível ao ambiente (ortogonal ao grupo $S$ que "vaza") é implementado por uma unitária só em $R$, que atravessa todos os Kraus — a condição de Knill–Laflamme "estabilizadora".
+
+**O que NÃO está provado.** (a) **Que os códigos HP–Clifford ($W$ Clifford, pares de Bell) satisfazem `StabIso`**: (ii)–(iv) são hipóteses da estrutura, não deduzidas de $V|m\rangle=(W\otimes\mathbb 1)(|m\rangle\otimes|\Phi\rangle)$. Falta formalizar $W$ Clifford, $|\Phi\rangle$ e a reindexação $(D,Z,R_e)\to(R,E)$. (b) Não mostrei em Lean que `StabIso` não é vazia (existem exemplos no papel e em Python). (c) Não há lema sobre o tamanho de $G'$ ou $S$.
+
+### 6.27 H17 formalizada: $F_e(\mathcal R_{\rm Petz}\circ\mathcal N)=1/|S|$ para `StabIso` — `Horizon/Codes/StabilizerFidelity.lean`
+
+`THEOREM` (Lean, sem `sorry`; axiomas `propext, Classical.choice, Quot.sound`), **condicional a `StabIso`**. Para $C:$ `StabIso k r e`, $K_c=$ `kraus C.V c`, $s=\mathbb 1$ (o mapa de Petz com $\sigma\propto\mathbb 1$ não depende da escala de $\sigma$) e $S$ pseudo-inversa da raiz de $\tau=\mathcal N(\mathbb 1)$:
+$$\mathcal R(\mathcal N(P_a))=\begin{cases}P_a& a\in S^\perp\\0&a\notin S^\perp\end{cases}\qquad\text{e}\qquad F_e\big(\{M_aK_c\}\big)=\frac1{|S|}\quad(S=\texttt{C.Ssub}).$$
+Lean: `petz_krausMap_pauli_of_mem` (L1 + `petz_recovers_of_unitary_intertwine`, §6.23), `chan_pauli_eq_zero` (**T2**), `petz_krausMap_pauli_of_not_mem`, `entFid_petz_stabIso` (via `entFid_eq_inv_card_of_ptm`, §6.22).
+
+**Prova de T2 (`chan_pauli_eq_zero`).** Se $VP_b=\mu(\mathbb 1\otimes B)V$ e $\omega(b,a)=1$: $P_bP_aP_b^\dagger=-P_a$; então $\mathcal N(-P_a)=\mathcal N(P_bP_aP_b^\dagger)=\lvert\mu\rvert^2\operatorname{Tr}_E[(\mathbb 1\otimes B)VP_aV^\dagger(\mathbb 1\otimes B)^\dagger]=\mathcal N(P_a)$ (`traceE_conj_kron`: $\operatorname{Tr}_E$ é invariante por conjugação unitária em $E$, via $\operatorname{Tr}(Y\operatorname{Tr}_EZ)=\operatorname{Tr}((Y\otimes\mathbb 1)Z)$; $\lvert\mu\rvert=1$ de $V^\dagger V=\mathbb 1$). Logo $2\mathcal N(P_a)=0$.
+
+**Leitura física.** Para um código estabilizador, a recuperação de Petz deixa intactos os Paulis lógicos que o ambiente não mede e apaga os que ele mede: o canal efetivo é o twirl sobre $S$, e $F_e=1/|S|$ — a conjectura H17 (§7.28), agora com prova em Lean.
+
+**O que NÃO foi provado.** (a) **`StabIso` para HP–Clifford** (ver §6.26): o teorema vale para toda `StabIso`, mas a instanciação para $V|m\rangle=(W\otimes\mathbb 1)(|m\rangle\otimes|\Phi\rangle)$ com $W$ Clifford continua no papel (§7.50). (b) Só $\sigma\propto\mathbb 1$ (entrada maximamente misturada). (c) Nada sobre recuperação ótima (a cota $F_e^{\rm ótimo}\le1/|S|$ é numérica, §7.49). (d) `StabIso` não-vazia não foi exibida em Lean.
 
 ## 7. Modelos numéricos e semiclássicos (Python)
 
@@ -1752,7 +1789,7 @@ e $\Lambda_b\le F_a$ (H20, §7.30) é, neste modelo, **Cauchy–Schwarz**. A igu
 
 ### 7.50 Prova no papel de H17: $\mathrm{Petz}\circ\mathcal N=$ twirl sobre $S$ nos códigos HP–Clifford
 
-`THEOREM` **no papel** (conferida numericamente nos passos L1–L2; **não formalizada em Lean**; revisão: ver nota ao fim). Fecha a parte "genuinamente numérica" de H17 (§7.28) **para a família HP–Clifford** definida abaixo. Não vale para códigos arbitrários (em Haar, Petz não é ótimo, §7.47).
+`THEOREM` **no papel** (conferida numericamente nos passos L1–L2). **Formalizada em Lean (§6.25–§6.27) para a estrutura abstrata `StabIso`**; falta apenas instanciar `StabIso` para HP–Clifford (revisão: ver nota ao fim). Fecha a parte "genuinamente numérica" de H17 (§7.28) **para a família HP–Clifford** definida abaixo. Não vale para códigos arbitrários (em Haar, Petz não é ótimo, §7.47).
 
 **Família.** $W$ Clifford em $n=k+n_B$ qubits; $V\lvert m\rangle=(W\otimes\mathbb 1_{R_e})(\lvert m\rangle\otimes\lvert\Phi\rangle_{BR_e})$, $R=D\otimes R_e$, $E=Z$, $l=2^k$, $e=\lvert E\rvert$. $\mathcal N(X)=\operatorname{Tr}_E(VXV^\dagger)$, $\mathcal N^\dagger(Y)=V^\dagger(Y\otimes\mathbb 1_E)V$.
 
@@ -1815,6 +1852,9 @@ e $\Lambda_b\le F_a$ (H20, §7.30) é, neste modelo, **Cauchy–Schwarz**. A igu
 | FP5 | PTM = indicador de $S^\perp$ ⇒ $F_e=1/\lvert S\rvert$ (condicional em H17) | `entFid_eq_inv_card_of_ptm` | `Quantum/PauliBasis.lean` | `THEOREM` (condicional, §6.22) |
 | PI1–PI3 | Petz fixa $P$ se $K_aP=hK_a$ ($h,P$ unitários): $h$ comuta com $\tau$ e $S$; suporte | `IsPinvSqrt.commute`, `proj_mul_kraus_s`, `petz_recovers_of_intertwine`, `petz_recovers_of_unitary_intertwine` | `Recovery/PetzIntertwine.lean` | `THEOREM` (§6.23) |
 | PA1–PA6 | álgebra de Pauli: produto, unitariedade, comutação $(-1)^\omega$, traço, completude | `pauli_mul`, `pauli_unitary_left`, `pauli_comm`, `trace_pauli`, `pauli_complete` | `Quantum/PauliAlgebra.lean` | `THEOREM` (§6.24) |
+| PE1–PE2 | Pauli físico $Q_g$ em $R\otimes E$ (produto, comutação); operador que (anti)comuta com todo Pauli é um Pauli | `Qm_mul`, `Qm_comm`, `pauli_eigen_char` | `Quantum/PhysPauli.lean`, `Quantum/PauliExpand.lean` | `THEOREM` (§6.25) |
+| SI1–SI3 | `StabIso`: subespaços $G'$, $S$; Afirmação 1; L1 ($a\in S^\perp\Rightarrow$ unitário $h$ em $R$ com $K_cP_a=hK_c$) | `Gp`, `Ssub`, `claim1`, `exists_intertwine` | `Codes/StabilizerCode.lean` | `THEOREM` condicional a `StabIso` (§6.26) |
+| H17-L | $\mathcal R(\mathcal N(P_a))=P_a\mathbf 1[a\in S^\perp]$ e $F_e=1/|S|$ para toda `StabIso` | `chan_pauli_eq_zero`, `petz_krausMap_pauli_of_mem`, `entFid_petz_stabIso` | `Codes/StabilizerFidelity.lean` | `THEOREM` condicional a `StabIso`; instância HP–Clifford `PENDENTE` (§6.27) |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
 | H43 | em $V_p$ ($k=1$, $\lvert E\rvert=2$): $\Lambda_b=F_a\cos\alpha_{ab}$ (Cauchy–Schwarz, $7\times10^{-16}$); folga $B-F_e=\frac14\sum_b(\min_{a\ne b}F_a-\Lambda_b)$, zero em uniforme/puro/$(\frac12,\frac12,0,0)$, média $0{,}026$ genérica (§7.48) | — | `experiments/petz_numerics/recovery.py` | dedução no papel + numérico (confirmada) |
 | H41/H42 | gradiente de $F^2$ em $\omega=\mathbb 1/e$: H41 ($\gamma\propto e^{-0{,}5}$) refutada ($+1{,}49$); H42 ($\kappa$ constante em $e$, $d=2$) refutada (17%); $\kappa\approx0{,}078$ ($d=1$) vs $0{,}013$ ($d=2$) (§7.46) | — | `experiments/petz_numerics/recovery.py` | refutadas (numérico) |
