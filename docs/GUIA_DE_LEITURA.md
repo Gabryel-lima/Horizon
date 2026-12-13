@@ -1,5 +1,7 @@
 # Guia de leitura do Horizon
 
+> Sem formação em física? Comece por [`NARRATIVA.md`](NARRATIVA.md) (narrativa sem fórmulas, glossário e resumo de uma frase por seção do `MATEMATICA.md`).
+
 Mapa para estudar o projeto **na ordem certa**. A fonte de verdade é [`MATEMATICA.md`](MATEMATICA.md) (cada resultado com enunciado, legenda, prova e leitura física, e o índice na seção 9); este guia só diz **o que ler primeiro, de que depende, e o que ainda não é teorema**.
 
 ## 0. Etiquetas (leia antes de tudo)

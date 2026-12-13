@@ -165,6 +165,7 @@ validate: $(VPY) ## Roda o roteiro de validação (cotas provadas + hipóteses) 
 .PHONY: figures
 figures: $(VPY) ## Gera as figuras de docs/figuras/
 	$(VPY) experiments/figures/make_figures.py
+	$(VPY) experiments/figures/make_figures_leigos.py
 
 .PHONY: exemplars
 exemplars: $(VPY) ## Roda os exemplares semiclássicos

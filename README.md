@@ -22,6 +22,7 @@ experiments/semiclassical/   ordens de grandeza e tempo de Page (exemplars.py, p
 experiments/page_curve/      curva de Page: Haar vs. fórmula exata (+ figura)
 experiments/hayden_preskill/ recuperação do diário: I(Ref : D R_early) vs. radiação coletada
 docs/MATEMATICA.md           guia completo da matemática (para estudar)
+docs/NARRATIVA.md          versão sem fórmulas: narrativa, glossário, o que se pode/não se pode dizer
 docs/figuras/                figuras do relatório (make figures)
 docs/auditoria_physlib.md    auditoria do Physlib (M0)
 Horizon/Quantum/             traço parcial, canais, recuperação exata (sem sorry)
