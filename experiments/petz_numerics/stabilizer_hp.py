@@ -169,3 +169,60 @@ def uniform_leak_dim_probs_exact(n: int, d: int) -> tuple[float, float, float]:
             cnt[key] += int(((m == key) & ok).sum())
     tot = sum(cnt.values())
     return cnt[0] / tot, cnt[1] / tot, cnt[3] / tot
+
+
+def leak_group_size(x: np.ndarray, z: np.ndarray, d: int) -> int:
+    """|S| = tamanho (módulo fase) do subgrupo S de Paulis lógicos com imagem só em Z; potência de 2,
+    1 = cego. Generaliza `leak_dim` (|S| = 2^dim). Funciona para qualquer k."""
+    m = x.shape[0]
+    cnt = 0
+    for mask in range(1, 2**m):
+        idx = [i for i in range(m) if (mask >> i) & 1]
+        xs = np.logical_xor.reduce(x[idx], axis=0)
+        zs = np.logical_xor.reduce(z[idx], axis=0)
+        cnt += int(not (xs[:d].any() or zs[:d].any()))
+    return cnt + 1
+
+
+def leak_size_probs(n_b: int, k: int, d: int, T: int, S: int, seed: int) -> dict[int, tuple[float, float]]:
+    """{|S|: (p̂, erro-padrão)} após T portas Clifford aleatórias (todos-com-todos), S circuitos
+    independentes, n = k + n_b qubits (vetorizado como `leak_curve`)."""
+    n = k + n_b
+    rng = np.random.default_rng(seed)
+    x = np.zeros((S, 2 * k, n), dtype=bool)
+    z = np.zeros_like(x)
+    for j in range(k):
+        x[:, j, j] = True
+        z[:, k + j, j] = True
+    rows = np.arange(S)
+    for _ in range(T):
+        g = rng.integers(3, size=S)
+        a = rng.integers(n, size=S)
+        b = (a + rng.integers(1, n, size=S)) % n
+        h = g == 0
+        if h.any():
+            r = rows[h]; q = a[h]
+            xs, zs = x[r, :, q].copy(), z[r, :, q].copy()
+            x[r, :, q], z[r, :, q] = zs, xs
+        s_ = g == 1
+        if s_.any():
+            r = rows[s_]; q = a[s_]
+            z[r, :, q] ^= x[r, :, q]
+        c = g == 2
+        if c.any():
+            r = rows[c]; qa = a[c]; qb = b[c]
+            x[r, :, qb] ^= x[r, :, qa]
+            z[r, :, qa] ^= z[r, :, qb]
+    m = 2 * k
+    cnt = np.zeros(S, dtype=np.int64)
+    for mk in range(1, 2**m):
+        idx = [i for i in range(m) if (mk >> i) & 1]
+        xs = np.logical_xor.reduce(x[:, idx, :], axis=1)
+        zs = np.logical_xor.reduce(z[:, idx, :], axis=1)
+        cnt += ~(xs[:, :d].any(axis=1) | zs[:, :d].any(axis=1))
+    sizes = cnt + 1
+    out = {}
+    for sz in np.unique(sizes):
+        p = float(np.mean(sizes == sz))
+        out[int(sz)] = (p, float(np.sqrt(p * (1 - p) / S)))
+    return out

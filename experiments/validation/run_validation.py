@@ -196,6 +196,26 @@ def h_haar_nb(N: int) -> tuple[bool, str]:
     return ok, "H12/H14: " + "; ".join(out)
 
 
+def t_petz_subgroup_k2(N: int) -> tuple[bool, str]:
+    rng = np.random.default_rng(SEED + 9)
+    ok = tot = 0
+    for d in (1, 2, 3):
+        for _ in range(10):
+            seed = int(rng.integers(1 << 30))
+            x, z = sh.clifford_images(5, 2, np.random.default_rng(seed), 150)
+            V, r, e = rc.hp_code_isometry(2, 3, d, np.random.default_rng(seed), "clifford", 150)
+            S = sh.leak_group_size(x, z, d)
+            tot += 1
+            ok += int(abs(rc.hp_petz_infidelity(V, r, e) - (1 - 1 / S)) < 1e-8)
+    return ok == tot, f"H15: 1−F_e = 1−1/|S| (k=2): {ok}/{tot}"
+
+
+def h_haar_nb_k2(N: int) -> tuple[bool, str]:
+    t = rc.hp_haar_nb_table(2, (3, 4), 2, 8, SEED + 11)
+    re, ri = t[4][0] / t[3][0], t[4][2] / t[3][2]
+    return 0.5 <= re <= 0.9 and abs(ri - 1) < 0.25, f"H16 (k=2,d=2): ε_HS razão={re:.2f}, (1−F_e) razão={ri:.2f}"
+
+
 def h_traceless(N: int) -> tuple[bool, str]:
     out = []
     ok = True
@@ -222,6 +242,7 @@ CHECKS = [
     ("T", "approx_recovery_cptp_trace (canal CPTP, c=1/λmax)", t_cptp),
     ("T", "traceNorm ≤ √n·‖·‖_F (TN4)", t_tn4),
     ("T", "Petz em Clifford: 1−F_e = 1−2^(−m)", t_petz_clifford_classification),
+    ("T", "H15: Petz k=2: 1−F_e = 1−1/|S|", t_petz_subgroup_k2),
     ("T", "tableau simplético = unitária (HP Clifford)", t_stabilizer_tableau),
     ("H", "ε_HS(Haar) ~ |R|^{-1/2}", h_scaling),
     ("H", "δ/ε² < 0,5 (termo linear de DR6)", h_delta),
@@ -232,6 +253,7 @@ CHECKS = [
     ("H", "H10: tempo de scrambling t*(n)", h_scrambling_slope),
     ("H", "H11: patamar ≤ cota da união", h_union_bound),
     ("H", "H12/H14: ε_HS ~ 2^(−n_B/2) mas 1−F_e independe de n_B (Haar HP)", h_haar_nb),
+    ("H", "H16: HP Haar k=2, independência de n_B", h_haar_nb_k2),
     ("H", "norma em traço nulo = √(⌊e²/2⌋/e)", h_traceless),
     ("H", "HS engana: ε_HS→0 mas ε₁≥1", h_trace_vs_hs),
     ("H", "c=τ⁻¹ inadmissível em Haar (λmax(Q)>τ)", h_cptp_hyp),
