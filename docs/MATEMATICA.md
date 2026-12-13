@@ -1623,6 +1623,16 @@ Em Clifford exato $F_a\in\{0,1\}$ ($F_a=0\iff a\in S$) e $B(V)=\lvert S^\perp\rv
 
 **O que NÃO foi provado.** (a) $k\le2$, $n\le8$, uma só $\tau$; só SYK$_4$ com $N=14$–$16$ Majoranas; Bell perfeito; Petz com $\sigma=\mathbb 1/l$. (b) A lei $1-F_e\sim c\,4^{k-d}$ é ajuste a 3–5 pontos por configuração, com inclinação em faixa pré-registrada $\pm0{,}15$, **não** uma estimativa com erro; sem barra de erro no $b$ (propaguei só a média, sem bootstrap). (c) Não há argumento analítico, só a heurística $O(l^2/\lvert D\rvert^2)$ (Page/Haar). (d) Nada em Lean.
 
+### 7.62 H62: a diagonal do PTM do Petz é o produto das fidelidades do ambiente? (pré-registro)
+
+`MODEL`. Etapa C: procurar uma cota (ou fórmula) justa fora de Clifford. A cota $B(V)$ de §7.56 usa $\Lambda_{bb}\le\min_aF_a$ ($a$ anticomutando com $b$), que é frouxa em Haar. Em Clifford $F_a\in\{0,1\}$, então qualquer combinação $g(F_a,F_{a'})$ com $g(1,1)=1$ e $g=0$ se um dos dois é $0$ reproduz o caso exato; $\min$ e **produto** são dois candidatos. Para $k=1$ ($l=2$), $b\in\{X,Y,Z\}$ e os dois Paulis $a,a'$ que anticomutam com $b$ são os outros dois, $F_a=F(\rho^a_+,\rho^a_-)$ de §7.56.
+
+> **H62.** Para $k=1$ e $\sigma=\mathbb 1/2$: $\Lambda_{bb}(\text{Petz})=F_a\,F_{a'}$ (produto das fidelidades dos dois Paulis que anticomutam com $b$), com erro $<10^{-6}$. *Refutação:* $\lvert\Lambda_{bb}-F_aF_{a'}\rvert>10^{-6}$ em qualquer dos casos.
+
+**Protocolo (fixado antes de rodar).** $(k,n_B,d)\in\{(1,4,2),(1,4,3),(1,5,2)\}$; $N=20$ unitárias de Haar (semente 6201) e $N=20$ SYK$_4$ $\tau=10$ (semente 6202) por caso; $\Lambda_{bb}$ do PTM de `petz_ptm`, $F_a$ de `bound_B`. Registro $\max\lvert\Delta\rvert$ e, separadamente, $\max\lvert\Lambda_{bb}-\min(F_a,F_{a'})\rvert$ como comparação.
+
+**O que NÃO foi provado (a preencher).**
+
 ## 8. Ligação entre as camadas
 
 ```text
