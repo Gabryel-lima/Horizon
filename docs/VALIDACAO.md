@@ -30,6 +30,7 @@ Este documento prepara a etapa de **validação com dados**: separa o que já é
 | H16 | HP Haar $k=2$: $1-F_e$ independe de $n_B$ ($\pm25\%$) e $\varepsilon_{\rm HS}$ razão em $[0{,}55;0{,}9]$ | numérico (§7.26) | `h_haar_nb_k2` | fora dos critérios |
 | H17 | Clifford ($k=1,2$): $\mathrm{PTM}(\mathrm{Petz}\circ\mathcal N)=\operatorname{diag}(\mathbf 1[P\in S^\perp])$ — **implica H15** via $F_e=\frac1{4^k}\sum\Lambda_{aa}$ e SD2 (Lean) | numérico, **conjectura** (§7.28) | `t_ptm_commutant` | qualquer entrada do PTM fora de $10^{-8}$ |
 | H18 | $\Lambda_{bb}(\mathrm{Petz}\circ\mathcal N)\le F(\sigma_+,\sigma_-)$ (fidelidade dos estados do ambiente) para $P_b$ anticomutando com $P_a$, $k=1$, códigos aproximados | numérico, **conjectura** (§7.29): 0 violações em 1944 pares; satura em Clifford. A “refutação” do PR #61 era um bug (corrigido) | `h_env_fidelity_bound` | qualquer violação $>10^{-9}$ |
+| H20 | $\lVert\Lambda(|+\rangle\langle-|)\rVert_1\le F(\sigma_+,\sigma_-)$ para toda recuperação $\mathcal R$ ($k=1$); implica H18 (§7.29) | dedução no papel revisada pelo Opus (§7.30) + numérico (960+960, 0 violações); não Lean | `h_direct_term_any_recovery` | violação $>10^{-9}$ |
 | H4 | cegueira em HS pequena **não** implica cegueira em traço | demonstrado por **contraexemplo** (cálculo no papel + §7.15–7.16) | `h_trace_vs_hs` | (contraexemplo; é um fato) |
 
 ## 2. O que ainda precisa de dados (ordem de prioridade)
