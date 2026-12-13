@@ -336,6 +336,14 @@ def h_fe_gap_nb(N: int) -> tuple[bool, str]:
     return ok, "H22: " + "; ".join(out)
 
 
+def h_fe_gap_d(N: int) -> tuple[bool, str]:
+    """H23 (Haar, k=1, n_B=3): folga B−F_e(Petz) tem pico em d=1; d=0 e d=3 com folga < 0,05."""
+    t = rc.fe_gap_d_table(3, (0, 1, 2, 3), 20, 3333)
+    g = {d: v[2] for d, v in t.items()}
+    ok = g[0] < 0.05 and g[3] < 0.05 and g[1] == max(g.values()) and all(v[4] > -1e-9 for v in t.values())
+    return ok, "H23: folga por d: " + ", ".join(f"d={d}: {g[d]:.4f}" for d in sorted(g))
+
+
 CHECKS = [
     ("T", "dual_recovery_approx (HS)", t_dual_hs),
     ("T", "dual_recovery_trace (traço)", t_dual_trace),
@@ -350,6 +358,7 @@ CHECKS = [
     ("H", "H20: ‖Λ(|+⟩⟨−|)‖₁ ≤ F(σ₊,σ₋) para toda recuperação (k=1)", h_direct_term_any_recovery),
     ("H", "H21: F_e ≤ (1+Σ_b min_{a⊥b} F_a)/4 (k=1)", h_fe_bound),
     ("H", "H22: folga B−F_e(Petz) estabiliza em n_B (Haar, k=1)", h_fe_gap_nb),
+    ("H", "H23: folga B−F_e(Petz) tem pico em d=1 (Haar, k=1)", h_fe_gap_d),
     ("H", "ε_HS(Haar) ~ |R|^{-1/2}", h_scaling),
     ("H", "δ/ε² < 0,5 (termo linear de DR6)", h_delta),
     ("H", "H6: ε₁ (traço) ~ |R|^{-1/2}", h_trace_scaling),
