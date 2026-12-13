@@ -1098,6 +1098,39 @@ $N=100$; erro-padrão binomial de $f_0\approx0{,}03$–$0{,}04$.
 
 **Limitações.** $n=4$ qubits; um $d$; $\varepsilon_1$ é cota inferior (mas em $\{0,1\}$ a cota amostrada com Paulis é suficiente nos casos vistos: um valor $0$ significaria o supremo não detectado pelos Paulis amostrados — **não** provado que é $0$ exato); circuito não uniforme.
 
+### 7.24 Hayden–Preskill com estabilizadores: contagem exata, independência de $n_B$ e tempo de scrambling (`stabilizer_hp.py`, hipóteses H9–H11)
+
+**Camada.** Aqui há **dedução** (§7.24.1, no papel, não em Lean) e **numérico exato em $\mathbb F_2$** (§7.24.2); as hipóteses H9–H11 são observações numéricas.
+
+**7.24.1 Critério algébrico (dedução, papel).** Código $V\lvert m\rangle=(U\otimes\mathbb 1_{R_e})(\lvert m\rangle\otimes\lvert\Phi\rangle_{BR_e})$ (§7.22), $U$ Clifford. Para $O$ operador em $E=Z$:
+$$V^\dagger(\mathbb 1_R\otimes O)V=\langle\Phi\rvert\,(U^\dagger O U)\,\lvert\Phi\rangle_{B R_e}\ \overset{\text{se }U^\dagger OU=Q_L\otimes Q_B}{=}\ \tfrac{\operatorname{Tr}Q_B}{\lvert B\rvert}\,Q_L .$$
+Para $O$ Pauli, $U^\dagger OU$ é um Pauli (a menos de fase) $Q_L\otimes Q_B$, e $\operatorname{Tr}Q_B\neq0\iff Q_B=\mathbb 1$. Logo (Knill–Laflamme, §6) o código é **cego a $E$** ($\varepsilon=0$) se e somente se **nenhum** Pauli lógico não trivial $P\otimes\mathbb 1_B$ tem imagem $U(P\otimes\mathbb 1_B)U^\dagger$ com suporte só em $Z$; senão há $O$ em $Z$ com $V^\dagger OV\propto P\neq\mathbb 1$ e $E$ lê o observável lógico $P$ por inteiro ($\varepsilon_1=1$). Daí $\varepsilon_1\in\{0,1\}$ (confirma a bimodalidade da §7.22 como **consequência**, não só observação — para Pauli lógicos; a passagem de "algum Pauli vaza" a $\varepsilon_1=1$ usa que Pauli de $Z$ distingue autoestados de $P$: o canal complementar restrito a $P$ preserva seus autovalores $\pm1$, de norma de traço 1).
+
+*Limite desta dedução:* assume $U$ Clifford exato, $\lvert\Phi\rangle$ de Bell e entrada $\mathbb 1/\lvert L\rvert$; não há versão em Lean.
+
+**7.24.2 Simulação exata em $\mathbb F_2^{2n}$.** Pela dedução, basta rastrear as $2k$ imagens dos geradores lógicos ($H$: troca $x_q\leftrightarrow z_q$; $S$: $z_q\mathrel{\oplus}=x_q$; CNOT$(c\to t)$: $x_t\mathrel{\oplus}=x_c$, $z_c\mathrel{\oplus}=z_t$) e testar os $4^k-1$ produtos não triviais. Custo $O(\text{depth}\cdot k)$ por circuito (sem $4^n$). **Teste T (bug):** com o mesmo gerador de números aleatórios, o resultado coincide com $\varepsilon_1$ da simulação por unitária em $120/120$ circuitos ($n=4$, $d=1,2$, profundidades $30$ e $120$; todos com $\varepsilon_1\in\{0,1\}$).
+
+**Contagem exata ($k=1$, $U$ uniforme).** O grupo simplético age transitivamente nos pares $(a,b)$ com $\omega(a,b)=1$; logo $(UX_0U^\dagger,UZ_0U^\dagger)$ é um par simplético uniforme. Vazamento $\iff a\in W$ ou $b\in W$ ou $a+b\in W$, com $W=\{$Pauli com identidade em $D\}$, $\lvert W\setminus0\rvert=4^{n-d}-1$. Por enumeração ($n\le6$):
+
+| $n$ | $d=2$ exato | cota da união $3(4^{n-d}-1)/(4^n-1)$ |
+|---|---|---|
+| 3 | $0{,}1369$ | $0{,}1429$ |
+| 4 | $0{,}1691\ (=23/136)$ | $0{,}1765$ |
+| 5 | $0{,}1771$ | $0{,}1848$ |
+| 6 | $0{,}1790$ | — |
+
+(o mesmo código dá, para $n=4$: $d=1$: $0{,}6176$; $d=3$: $0{,}0349$.) A fração $\approx0{,}17$ da §7.22/§7.23 ($f_0\approx0{,}8$–$0{,}9$) **é** esta contagem: a oscilação entre $0{,}75$ e $0{,}90$ vista antes era ruído amostral de $N\le100$ ($\mathrm{EP}\approx0{,}035$–$0{,}07$).
+
+**H9 (critério fixado antes de rodar).** Com $k=1$, $d=2$: o vazamento de circuitos profundos ($40\,n\ln n$ portas) fica dentro de $3$ erros-padrão da contagem exata em $n=4$ e em $[0{,}16;0{,}20]$ para $n_B$ de $3$ a $48$ (independência de $n_B$). Resultado ($S=3000$): $0{,}171$ ($n_B=3$; exato $0{,}169$), $0{,}185$ (6), $0{,}178$ (12), $0{,}173$ (24), $0{,}177$ (48), EP $\approx0{,}007$. **Não refutada.** Tradução física: a **taxa de erro de Hayden–Preskill em estabilizadores decai como $\approx3\cdot4^{-d}$, sem depender do tamanho do buraco negro**, o análogo discreto de "recupera-se o diário após $d\gtrsim k+c$ qubits".
+
+**H11 (critério: patamar $\le$ cota da união $(4^k-1)(4^{n-d}-1)/(4^n-1)$ a $3\sigma$).** $n_B=12$, $S=3000$, circuito profundo: $k=1$: $d=2,3,4\to0{,}176;\ 0{,}041;\ 0{,}010$ (cota $0{,}188;\ 0{,}047;\ 0{,}012$); $k=2$: $d=3,4,5\to0{,}224;\ 0{,}057;\ 0{,}017$ (cota $0{,}234;\ 0{,}059;\ 0{,}015$); $k=3$: $d=4,5,6\to0{,}227;\ 0{,}055;\ 0{,}012$ (cota $0{,}246;\ 0{,}062;\ 0{,}015$). **Não refutada**; a cota da união é **justa a $\sim5$–$20\%$** para $d\ge k+1$ e frouxa para $d$ pequeno (em $k=1$, $d=1$: exato $0{,}62$ contra cota $0{,}74$).
+
+**H10 (critério fixado antes de rodar).** $t^*(n)$ := primeira profundidade em que $P(\text{vazar})\ge\tfrac12\cdot$patamar; $k=1$, $d=2$; a inclinação log–log de $t^*$ contra $n=k+n_B$ deve estar em $[0{,}8;1{,}5]$. Resultado ($S=1500$, $n_B=4,8,16,32,64$; patamar $0{,}176$–$0{,}180$ em todos): $t^*=17,37,86,178,463$; inclinação $1{,}27$. **Não refutada**; $t^*/n$ cresce lentamente ($3{,}4\to7{,}1$), compatível com $n\ln n$ (embaralhamento de todos-com-todos), mas **não distingo** $n\ln n$ de $n^{1{,}3}$ com 5 pontos. Há ainda um possível excesso transitório acima do patamar (pico $\approx0{,}21$ em $n_B=16,32$, a $\sim3\sigma$): **não testado**. Figura 8.
+
+**Figura 8** (`docs/figuras/fig8_stabilizer_hp.png`). (a) $P(\varepsilon_1=1)$ vs profundidade, $n_B=4\ldots64$; (b) patamar vs $d$ com a cota da união (tracejado, guia); (c) $t^*$ vs $n$ (guias pontilhado/tracejado sem ajuste). Barras = erro-padrão binomial, $S$ declarado. Figura não é prova.
+
+**Limitações.** Portas **todos-com-todos** (sem localidade): o tempo de scrambling de dinâmica local seria $\propto n$ ou pior, não $n\ln n$. Só estabilizadores; $\varepsilon_1\in\{0,1\}$ **não** vale para $U$ de Haar (§7.22). Vazamento em Pauli não prova nada sobre decodificação eficiente. A dedução §7.24.1 não está em Lean.
+
 ---
 
 ## 8. Ligação entre as camadas
@@ -1138,7 +1171,7 @@ Petz P4 (Lean)             ──►  petz_kraus: F_e = 1 em código cego (testa
 | DT1–DT2 | recuperação aproximada em **norma de traço** pelo dual reescalado, com fator $\sqrt{\lvert L\rvert}$; caso exato | `dual_recovery_trace`, `dual_recovery_trace_exact` | `Quantum/ApproxRecoveryTrace.lean` | `THEOREM` |
 | CP1–CP2 | completamento CPTP do dual escalado (Kraus explícita) e recuperação aproximada **por canal** em norma de traço, condicional em $\mathbb 1-cQ\succeq0$ | `exists_cptp_completion`, `approx_recovery_cptp_trace` | `Quantum/ApproxRecoveryCPTP.lean` | `THEOREM` (condicional) |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
-| N1–N9 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits, escala $\varepsilon_{\rm HS}\sim|R|^{-1/2}$ (Haar, §7.7), dependência em $|E|,|L|$ (§7.8), Petz vs. dual (§7.9), $\delta/\varepsilon^2$ vs. $|L|$ (§7.10), $\varepsilon'/\varepsilon$ num passo de emissão (§7.11), norma do canal de emissão em traço nulo (§7.12), Haar vs. pior caso (§7.13), saturação de $\sqrt{\lvert R'\rvert}$ (§7.14), código explícito saturante (§7.15), cegueira em norma de traço (§7.16), conferência da cota em traço do dual (§7.17), completamento CPTP e teste de $\mathcal N(\mathbb 1)\le\tau\mathbb 1$ (§7.18), escala de $\varepsilon_1$ em Haar com $\lvert E\rvert$ crescente (§7.19), $\delta/\varepsilon^2$ com $\lvert E\rvert,\lvert L\rvert$ maiores (§7.20), norma em traço nulo para $\lvert E\rvert=7,8,9$ (§7.21), Hayden–Preskill como código, Haar contra Clifford em traço (§7.22), profundidade do circuito Clifford (§7.23) | — | `experiments/…` | `MODEL` / numérico |
+| N1–N9 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits, escala $\varepsilon_{\rm HS}\sim|R|^{-1/2}$ (Haar, §7.7), dependência em $|E|,|L|$ (§7.8), Petz vs. dual (§7.9), $\delta/\varepsilon^2$ vs. $|L|$ (§7.10), $\varepsilon'/\varepsilon$ num passo de emissão (§7.11), norma do canal de emissão em traço nulo (§7.12), Haar vs. pior caso (§7.13), saturação de $\sqrt{\lvert R'\rvert}$ (§7.14), código explícito saturante (§7.15), cegueira em norma de traço (§7.16), conferência da cota em traço do dual (§7.17), completamento CPTP e teste de $\mathcal N(\mathbb 1)\le\tau\mathbb 1$ (§7.18), escala de $\varepsilon_1$ em Haar com $\lvert E\rvert$ crescente (§7.19), $\delta/\varepsilon^2$ com $\lvert E\rvert,\lvert L\rvert$ maiores (§7.20), norma em traço nulo para $\lvert E\rvert=7,8,9$ (§7.21), Hayden–Preskill como código, Haar contra Clifford em traço (§7.22), profundidade do circuito Clifford (§7.23), HP com estabilizadores: contagem exata, independência de $n_B$, scrambling (§7.24) | — | `experiments/…` | `MODEL` / numérico |
 
 **Como verificar tudo.**
 

@@ -1,0 +1,140 @@
+"""Hayden–Preskill com circuitos Clifford no nível do tableau simplético (hipóteses H9, H10).
+
+Camada: MODELO numérico exato para estabilizadores (docs/MATEMATICA.md §7.24).
+
+Fato usado (derivado em §7.24, não provado em Lean): no código V|m> = (U ⊗ 1_{R_e})(|m> ⊗ |Φ>_{B R_e})
+com U Clifford, o ambiente E = Z (qubits de saída além dos d primeiros, que formam D) aprende algo sobre o
+diário **se e somente se** existe um Pauli lógico não trivial P ⊗ 1_B (P ∈ grupo de Pauli dos k qubits do
+diário) cuja imagem U (P ⊗ 1_B) U† tem suporte só em Z. Então ε₁ ∈ {0, 1} e a checagem é um problema de
+álgebra linear sobre F₂: basta rastrear as 2k imagens dos geradores lógicos (vetores (x, z) ∈ F₂^{2n}), sem
+simular o estado nem a unitária. Custo O(profundidade · k) por circuito, escala a n ≈ 100.
+
+Convenção de qubits (idêntica a `hayden_preskill.clifford_unitary`): qubit 0 = bit mais significativo;
+diário = qubits 0..k−1 da entrada; D = qubits 0..d−1 da saída; Z = qubits d..n−1 da saída.
+"""
+from __future__ import annotations
+
+import numpy as np
+
+
+def _step_gate(x: np.ndarray, z: np.ndarray, g: int, a: int, b: int) -> None:
+    """Aplica UMA porta ao(s) vetor(es) de Pauli (x, z) (eixo final = qubits), in place.
+    g=0: H(a); g=1: S(a); g=2: CNOT(a → b). Sinais ignorados (não afetam o suporte)."""
+    if g == 0:
+        x[..., a], z[..., a] = z[..., a].copy(), x[..., a].copy()
+    elif g == 1:
+        z[..., a] ^= x[..., a]
+    else:
+        x[..., b] ^= x[..., a]
+        z[..., a] ^= z[..., b]
+
+
+def logical_generators(n: int, k: int) -> tuple[np.ndarray, np.ndarray]:
+    """(x, z) de forma (2k, n): imagens iniciais de X_0..X_{k−1}, Z_0..Z_{k−1}."""
+    x = np.zeros((2 * k, n), dtype=bool)
+    z = np.zeros((2 * k, n), dtype=bool)
+    for j in range(k):
+        x[j, j] = True
+        z[k + j, j] = True
+    return x, z
+
+
+def clifford_images(n: int, k: int, rng: np.random.Generator, depth: int):
+    """Imagens dos geradores lógicos sob U = g_T ⋯ g_1, com as **mesmas** sorteios de RNG que
+    `hayden_preskill.clifford_unitary(n, rng, depth)` (permite checagem cruzada contra a unitária)."""
+    x, z = logical_generators(n, k)
+    for _ in range(depth):
+        g = int(rng.integers(3 if n > 1 else 2))
+        if g == 2:
+            c, t = rng.choice(n, size=2, replace=False)
+            _step_gate(x, z, 2, int(c), int(t))
+        else:
+            q = int(rng.integers(n))
+            _step_gate(x, z, g, q, q)
+    return x, z
+
+
+def leaks(x: np.ndarray, z: np.ndarray, d: int) -> bool:
+    """True ⇔ algum elemento não trivial do subgrupo gerado pelas imagens tem suporte só em Z
+    (qubits ≥ d), isto é, E aprende algo (ε₁ = 1). Percorre os 4^k − 1 produtos não vazios."""
+    m = x.shape[0]
+    for mask in range(1, 2**m):
+        idx = [i for i in range(m) if (mask >> i) & 1]
+        xs = np.logical_xor.reduce(x[idx], axis=0)
+        zs = np.logical_xor.reduce(z[idx], axis=0)
+        if not (xs[:d].any() or zs[:d].any()):
+            return True
+    return False
+
+
+def leak_curve(n_b: int, k: int, d: int, checkpoints, S: int, seed: int):
+    """P(vazamento) vs profundidade para circuitos Clifford aleatórios (H, S, CNOT uniformes, como em
+    `clifford_unitary`) com n = k + n_b qubits. `checkpoints`: profundidades crescentes.
+    Devolve {profundidade: (p̂, erro-padrão binomial, S)}. Vetorizado em S circuitos independentes."""
+    n = k + n_b
+    rng = np.random.default_rng(seed)
+    x = np.zeros((S, 2 * k, n), dtype=bool)
+    z = np.zeros_like(x)
+    for j in range(k):
+        x[:, j, j] = True
+        z[:, k + j, j] = True
+    rows = np.arange(S)
+    out = {}
+    done = 0
+    m = 2 * k
+    masks = [[i for i in range(m) if (mk >> i) & 1] for mk in range(1, 2**m)]
+    for cp in checkpoints:
+        for _ in range(cp - done):
+            g = rng.integers(3 if n > 1 else 2, size=S)
+            a = rng.integers(n, size=S)
+            b = (a + rng.integers(1, n, size=S)) % n if n > 1 else a   # b ≠ a uniforme
+            h = g == 0
+            if h.any():
+                r = rows[h]; q = a[h]
+                xs, zs = x[r, :, q].copy(), z[r, :, q].copy()
+                x[r, :, q], z[r, :, q] = zs, xs
+            s = g == 1
+            if s.any():
+                r = rows[s]; q = a[s]
+                z[r, :, q] ^= x[r, :, q]
+            c = g == 2
+            if c.any():
+                r = rows[c]; qa = a[c]; qb = b[c]
+                x[r, :, qb] ^= x[r, :, qa]
+                z[r, :, qa] ^= z[r, :, qb]
+        done = cp
+        bad = np.zeros(S, dtype=bool)
+        for idx in masks:
+            xs = np.logical_xor.reduce(x[:, idx, :], axis=1)
+            zs = np.logical_xor.reduce(z[:, idx, :], axis=1)
+            bad |= ~(xs[:, :d].any(axis=1) | zs[:, :d].any(axis=1))
+        p = float(bad.mean())
+        out[cp] = (p, float(np.sqrt(p * (1 - p) / S)), S)
+    return out
+
+
+def uniform_leak_prob_exact(n: int, d: int) -> float:
+    """Contagem **exata** de P(vazamento) para k = 1 e U Clifford **uniforme** em n qubits.
+    O grupo simplético age transitivamente nos pares (a, b) com ω(a, b) = 1, logo (U X_0 U†, U Z_0 U†)
+    é um par simplético uniforme; vazamento ⇔ a ∈ W ou b ∈ W ou a+b ∈ W, W = {Pauli com D = 1}.
+    Enumeração em F₂^{2n} (n ≤ 6)."""
+    N4 = 4**n
+    v = np.arange(N4, dtype=np.int64)
+    xv, zv = v >> n, v & ((1 << n) - 1)
+    inW = ((xv >> (n - d)) == 0) & ((zv >> (n - d)) == 0)
+    total = 0
+    bad = 0
+    for a in range(1, N4):
+        xa, za = a >> n, a & ((1 << n) - 1)
+        omega = np.bitwise_count((xa & zv) ^ (za & xv)).astype(np.int64) & 1
+        ok = omega == 1
+        total += int(ok.sum())
+        f = inW[a] | inW | inW[a ^ v]
+        bad += int((f & ok).sum())
+    return bad / total
+
+
+def union_bound(k: int, n: int, d: int) -> float:
+    """Cota da união (4^k − 1)(4^{n−d} − 1)/(4^n − 1) ≈ (4^k − 1) 4^{−d}: cada elemento lógico
+    não trivial é uniforme nos 4^n − 1 Paulis não triviais (vale para U uniforme)."""
+    return (4**k - 1) * (4 ** (n - d) - 1) / (4**n - 1)

@@ -17,6 +17,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "experiments" / "petz_numerics"))
 import recovery as rc  # noqa: E402
+import stabilizer_hp as sh  # noqa: E402
 
 SEED = 2026
 
@@ -122,6 +123,55 @@ def h_depth_plateau(N: int) -> tuple[bool, str]:
     return ok, "; ".join(f"depth={k}: f0={v[2]:.2f}, em {{0,1}}={v[4]:.2f}" for k, v in t.items())
 
 
+def t_stabilizer_tableau(N: int) -> tuple[bool, str]:
+    ok, tot = 0, 0
+    for seed in range(10):
+        for d, dep in ((1, 30), (2, 120)):
+            r1, r2 = np.random.default_rng(seed), np.random.default_rng(seed)
+            x, z = sh.clifford_images(4, 1, r1, dep)
+            V, r, e = rc.hp_code_isometry(1, 3, d, r2, "clifford", dep)
+            eps = rc.hp_trace_blindness(V, r, e, 15, 1)
+            tot += 1
+            ok += int(((eps < 0.05) or (eps > 0.95)) and sh.leaks(x, z, d) == (eps > 0.5))
+    return ok == tot, f"tableau F₂ = unitária (ε₁∈{{0,1}}): {ok}/{tot} circuitos"
+
+
+def h_stab_independence(N: int) -> tuple[bool, str]:
+    ex = sh.uniform_leak_prob_exact(4, 2)
+    out, ok = [], True
+    for n_b in (3, 12, 48):
+        n = 1 + n_b; T = int(40 * n * np.log(n))
+        p, se, _ = sh.leak_curve(n_b, 1, 2, (T,), 3000, 100 + n_b)[T]
+        ok &= abs(p - 0.18) < 0.02
+        if n_b == 3:
+            ok &= abs(p - ex) < 3 * se
+        out.append(f"n_B={n_b}: {p:.3f}")
+    return ok, f"H9 (exato n=4: {ex:.4f}) " + "; ".join(out)
+
+
+def h_scrambling_slope(N: int) -> tuple[bool, str]:
+    ts, ns = [], []
+    for n_b in (4, 8, 16, 32):
+        n = 1 + n_b; T = int(30 * n * np.log(n))
+        cps = sorted(set(int(v) for v in np.geomspace(1, T, 40)))
+        c = sh.leak_curve(n_b, 1, 2, cps, 1000, 200 + n_b)
+        plat = np.mean([c[x][0] for x in cps[-8:]])
+        ts.append(next(x for x in cps if c[x][0] >= 0.5 * plat)); ns.append(n)
+    sl = rc.loglog_slope(ns, ts)
+    return 0.8 <= sl <= 1.5, f"H10: inclinação de t*(n): {sl:.2f} (critério [0,8; 1,5]); t*={ts}"
+
+
+def h_union_bound(N: int) -> tuple[bool, str]:
+    out, ok = [], True
+    for k, d in ((1, 3), (2, 4)):
+        n = k + 12; T = int(30 * n * np.log(n))
+        p, se, _ = sh.leak_curve(12, k, d, (T,), 3000, 300 + 10 * k + d)[T]
+        ub = sh.union_bound(k, n, d)
+        ok &= p <= ub + 3 * se
+        out.append(f"k={k},d={d}: {p:.3f} ≤ {ub:.3f}")
+    return ok, "H11: " + "; ".join(out)
+
+
 def h_traceless(N: int) -> tuple[bool, str]:
     out = []
     ok = True
@@ -147,11 +197,15 @@ CHECKS = [
     ("T", "approxBlind_step (min(|E|,√|R'|))", t_step),
     ("T", "approx_recovery_cptp_trace (canal CPTP, c=1/λmax)", t_cptp),
     ("T", "traceNorm ≤ √n·‖·‖_F (TN4)", t_tn4),
+    ("T", "tableau simplético = unitária (HP Clifford)", t_stabilizer_tableau),
     ("H", "ε_HS(Haar) ~ |R|^{-1/2}", h_scaling),
     ("H", "δ/ε² < 0,5 (termo linear de DR6)", h_delta),
     ("H", "H6: ε₁ (traço) ~ |R|^{-1/2}", h_trace_scaling),
     ("H", "H7: Clifford bimodal vs Haar concentrado (HP)", h_clifford_bimodal),
     ("H", "H8: Clifford HP, patamar em profundidade", h_depth_plateau),
+    ("H", "H9: vazamento Clifford independe de n_B; = contagem exata", h_stab_independence),
+    ("H", "H10: tempo de scrambling t*(n)", h_scrambling_slope),
+    ("H", "H11: patamar ≤ cota da união", h_union_bound),
     ("H", "norma em traço nulo = √(⌊e²/2⌋/e)", h_traceless),
     ("H", "HS engana: ε_HS→0 mas ε₁≥1", h_trace_vs_hs),
     ("H", "c=τ⁻¹ inadmissível em Haar (λmax(Q)>τ)", h_cptp_hyp),
