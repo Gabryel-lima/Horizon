@@ -1421,6 +1421,18 @@ $$\sigma_++\sigma_-=\frac{2}{|E|}\mathbb 1\ \Longrightarrow\ [\sigma_+,\sigma_-]
 
 **O que NÃO foi provado.** A identidade vale para o modelo HP ($k=1$, entrada maximamente mista no marginal do ambiente), **não** para um código arbitrário; nada sobre o que controla ótimo$-$Petz.
 
+### 7.36 H27 refutada: a dispersão espectral de $\sigma_+$ não explica ótimo$-$Petz (`env_spectral_dispersion`)
+
+`MODEL`. Seguindo §7.35: $u_i=\lambda_i\lvert E\rvert/2\in[0,1]$ ($\lambda_i$ autovalores de $\sigma_+$), $q_a=\frac1{\lvert E\rvert}\sum_iu_i(1-u_i)$, $q=\frac13\sum_aq_a$. **Verificação no papel antes de rodar:** $q=0$ em Clifford exato ($u\in\{0,1\}$), $q>0$ fora dele, $q=\frac14$ se $\sigma_+=\sigma_-=\mathbb 1/\lvert E\rvert$ (código cego para $P_a$).
+
+> **H27 (formulada antes de rodar).** ótimo$-$Petz cresce monotonicamente com $q$. Critério: Spearman $\rho(q,\text{gap})>0{,}7$ em 100 códigos (60 Clifford perturbado $d=1$, $\theta\in[0{,}02;1]$; 20 Haar $d=1$; 20 Haar $d=2$; $k=1$, $n_B=3$; semente 7070). Refutação: $\rho\le0{,}7$.
+
+**Resultado: H27 refutada, com sinal oposto:** $\rho=-0{,}69$ ($p\sim10^{-15}$); por família: Clifford perturbado $-0{,}80$, Haar $d=1$ $-0{,}63$, Haar $d=2$ $-0{,}93$.
+
+**Leitura exploratória (pós-hoc, não testada como hipótese).** O gap médio por décimos de $q$ **não** é monótono: $4{,}5\times10^{-4}\to1{,}1\times10^{-5}\to3{,}4\times10^{-4}\to8{,}0\times10^{-4}\to5{,}3\times10^{-4}\to5\times10^{-6}\to1{,}6\times10^{-6}\to3\times10^{-7}\to3\times10^{-11}\to8\times10^{-14}$. Os extremos ($q\to0$ Clifford; $q\to\frac14$ cego) dão gap $\approx0$, o miolo é alto, e as famílias se separam por ordens de grandeza (Haar $d=1$: $\sim10^{-3}$; Haar $d=2$: $\sim10^{-6}$). Portanto: (i) ótimo$-$Petz **não é função de $q$ só**; (ii) um ajuste $\propto q(\frac14-q)$ também falha ($\rho=0{,}60$); (iii) a dependência em $d$ domina. Isto sugere (hipótese, não testada) que a variável relevante envolve $\lvert R\rvert/\lvert E\rvert$ além do espectro de $\sigma_+$.
+
+**O que NÃO foi provado.** O que controla ótimo$-$Petz continua **aberto**. Só $k=1$, $n=4$, $n_B=3$; só 100 códigos; o ótimo é um limite inferior (§7.34).
+
 
 ---
 
@@ -1450,6 +1462,7 @@ $$\sigma_++\sigma_-=\frac{2}{|E|}\mathbb 1\ \Longrightarrow\ [\sigma_+,\sigma_-]
 | EF1–EF6 | fidelidade de emaranhamento: produto tensorial, $F_e\le1$, desfasamento em $m$ setores ($\ge1/m$, $=1/m$ com postos iguais), apagamento $1/l^2$, desfasamento $\otimes$ apagamento $=1/(m\,l'^2)$ | `entFid_kron`, `entFid_le_one`, `one_div_card_le_entFid`, `entFid_dephase`, `entFid_erase`, `entFid_dephase_kron_erase` | `Quantum/EntanglementFidelity.lean` | `THEOREM` (aritmética dos canais-modelo; a ponte para Petz em estabilizadores é **conjectura**, §7.26) |
 | SD1–SD3 | dualidade simplética sobre $\mathbb F_2$: forma não degenerada, $\lvert S\rvert\cdot\lvert S^\perp\rvert=4^k$, $\lvert S^\perp\rvert/4^k=1/\lvert S\rvert$ | `sympForm_nondegenerate`, `card_mul_card_orthogonal`, `card_orthogonal_div` | `Codes/SymplecticDuality.lean` | `THEOREM` (só a contagem; a ponte para Petz é H17, numérica, §7.28) |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
+| H27 | ótimo$-$Petz cresce com a dispersão espectral $q$ de $\sigma_+$ — **refutada** ($\rho=-0{,}69$; não monótona) (§7.36) | — | `experiments/petz_numerics/recovery.py` | refutada (numérica) |
 | H25/H26 | H25 (comutador $[\sigma_+,\sigma_-]$ explica ótimo$-$Petz) **refutada** (≡0); H26: $F=\sum\sqrt{\lambda_i(2/\lvert E\rvert-\lambda_i)}$ no modelo HP (§7.35) | — | `experiments/petz_numerics/recovery.py` | refutada / dedução no papel |
 | H24 | $F_e$ ótima (limite inferior, Reimpell–Werner) $-$ $F_e$(Petz) $\approx6\times10^{-4}$ em Haar $d=1$; $B$ frouxa por $0{,}11$ (§7.34) | — | `experiments/petz_numerics/recovery.py` | numérico, hipótese não refutada |
 | H23 | folga $B-F_e(\mathrm{Petz})$ em Haar ($k=1$, $n_B=3$) em função de $d$: nula em $d=0$ ($F_e=B=\frac14$), pico em $d=1$ ($0{,}12$), $0{,}018$ em $d=2$, $0{,}002$ em $d=3$ (§7.33) | — | `experiments/petz_numerics/recovery.py` | numérico, hipótese não refutada |
