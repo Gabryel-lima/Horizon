@@ -395,6 +395,18 @@ def h_pauli_family(N: int) -> tuple[bool, str]:
     return w1 < 1e-10 and w2 < 1e-8 and pmin > -1e-10, f"H31: máx|ótimo−Petz|={w1:.1e} (22 p); H32: máx|F_e(Haar)−F_e(V_p)|={w2:.1e}, min p={pmin:.2f}"
 
 
+def h_opt_fidelity_identity(N: int) -> tuple[bool, str]:
+    """H34 (identidade tipo Bény–Oreshkov): F_e ótima (Reimpell–Werner) = max_ω F(J_c, 1/l⊗ω)²; k=1,2, Haar/Clifford."""
+    rng = np.random.default_rng(7373)
+    w = 0.0
+    for k, nb, d, kind in ((1, 2, 1, "haar"), (1, 3, 2, "haar"), (2, 2, 2, "haar"), (1, 3, 1, "clifford"), (2, 2, 1, "clifford")):
+        for _ in range(2):
+            V, r, e = rc.hp_code_isometry(k, nb, d, rng, kind, 100)
+            o = rc.optimal_recovery_fe(V, r, e, restarts=1, iters=300, seed=1, m=min(4 * e, 2 * (2 ** k) * r))
+            w = max(w, abs(o - rc.fe_opt_by_fidelity(V, r, e)))
+    return w < 1e-6, f"H34: máx|F_e ótima − max_ω F²|={w:.1e} (10 códigos, k=1,2)"
+
+
 CHECKS = [
     ("T", "dual_recovery_approx (HS)", t_dual_hs),
     ("T", "dual_recovery_trace (traço)", t_dual_trace),
@@ -413,6 +425,7 @@ CHECKS = [
     ("H", "H24: Petz quase ótimo (ótimo−Petz<0,03), B frouxa (Haar, d=1)", h_optimal_recovery),
     ("H", "H29: Petz exatamente ótimo se |E|=2 (Haar, k=1)", h_petz_optimal_env2),
     ("H", "H31/H32: |E|=2, k=1 ≡ canal de Pauli; Petz ótimo (3 parâmetros)", h_pauli_family),
+    ("H", "H34: F_e ótima = max_ω F(J_c, 1/l⊗ω)² (tipo Bény–Oreshkov)", h_opt_fidelity_identity),
     ("H", "ε_HS(Haar) ~ |R|^{-1/2}", h_scaling),
     ("H", "δ/ε² < 0,5 (termo linear de DR6)", h_delta),
     ("H", "H6: ε₁ (traço) ~ |R|^{-1/2}", h_trace_scaling),

@@ -1002,3 +1002,34 @@ def env2_pauli_probs(V: np.ndarray, r: int, e: int):
     s1, s2, s3 = sv
     prob = np.array([1 + s1 + s2 + s3, 1 + s1 - s2 - s3, 1 - s1 + s2 - s3, 1 - s1 - s2 + s3]) / 4.0
     return sv, prob, M
+
+
+def choi_complementary(V: np.ndarray, r: int, e: int) -> np.ndarray:
+    """Choi normalizada do canal complementar, J_c = (id_L ⊗ 𝒩^c)(|Φ⟩⟨Φ|), em L⊗E (L maior), forma
+    (l·e)×(l·e): J[(i,a),(j,b)] = (1/l) Σ_r V[r,a,i] conj(V[r,b,j])."""
+    l = V.shape[1]
+    W = np.transpose(V.reshape(r, e, l), (2, 1, 0)).reshape(l * e, r)
+    return W @ W.conj().T / l
+
+
+def fe_opt_by_fidelity(V: np.ndarray, r: int, e: int, starts: int = 3, seed: int = 0) -> float:
+    """max_ω F(J_c, 1_L/l ⊗ ω)² (identidade por entrada de Bény–Oreshkov, citada de memória e NÃO conferida
+    na fonte; H34: verificada NUMERICAMENTE, e com prova por Uhlmann em docs/MATEMATICA.md §7.40): deve igualar a F_e ótima. Maximização por L-BFGS-B com
+    ω = AA†/Tr(AA†); devolve o melhor de `starts` inícios (limite inferior do máximo)."""
+    import scipy.optimize as so
+    l = V.shape[1]
+    J = choi_complementary(V, r, e)
+    sJ = _psd_sqrt(J)
+    rng = np.random.default_rng(seed)
+
+    def f(x):
+        A = (x[: e * e] + 1j * x[e * e:]).reshape(e, e)
+        w = A @ A.conj().T
+        w = w / np.trace(w).real
+        return -np.linalg.svd(sJ @ _psd_sqrt(np.kron(np.eye(l) / l, w)), compute_uv=False).sum() ** 2
+
+    best = 0.0
+    for _ in range(starts):
+        res = so.minimize(f, rng.normal(size=2 * e * e), method="L-BFGS-B", options={"maxiter": 400})
+        best = max(best, -res.fun)
+    return float(best)
