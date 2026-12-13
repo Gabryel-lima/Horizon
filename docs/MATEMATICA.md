@@ -1707,6 +1707,10 @@ e $\Lambda_b\le F_a$ (H20, §7.30) é, neste modelo, **Cauchy–Schwarz**. A igu
 
 **O que NÃO foi provado.** (a) Só a família HP–Clifford (isometria vinda de $W$ Clifford + pares de Bell); nada para estabilizadores gerais com $\sigma\ne\mathbb 1/l$ nem para Haar. (b) (F1)–(F2) são exatos; fases e sinais foram tratados por "módulo fase" em (F3), (F4) e (ii)–(v); a prova é de **nível de esboço rigoroso**, não de Lean; (ii) (contagem do normalizador) e a dualidade simplética em $E$ são usadas como fatos padrão sem prova aqui. (c) $F_e=\frac1{4^k}\sum_a\Lambda_{aa}$ continua **não formalizada**. (d) Pseudo-inversa: $\mathcal N(P)=h\,l\rho$ tem suporte em $\operatorname{supp}\rho$ (usado). (e) Nada em Lean; nenhum `sorry`/`axiom`.
 
+### 7.51 H46: a otimização só com inícios aleatórios chega a $1/\lvert S\rvert$? (pré-registro)
+
+**Motivo.** Na §7.49 admiti que "atinge a cota" era trivial (o 1º início era Petz). H46 remove essa muleta. **H46 (declarada antes de rodar).** Em códigos HP–Clifford com $\lvert S\rvert>1$ (escolho, por varredura de sementes a partir de `4601`, os 4 primeiros com $\lvert S\rvert>1$ para cada $(k,n_B,d)\in\{(1,3,1),(2,3,2)\}$), `optimal_recovery_fe(..., petz_start=False, restarts=6, iters=400)` satisfaz (i) nunca $>1/\lvert S\rvert+10^{-8}$ e (ii) $\ge1/\lvert S\rvert-10^{-6}$ em pelo menos $75\%$ dos 8 códigos. **Refutação:** (i) violada refuta a cota/acusa bug; (ii) violada **não** refuta a cota, indica máximos locais (reportado como tal). Exclusões: nenhuma além do filtro $\lvert S\rvert>1$, declarado aqui.
+
 ## 9. Índice de resultados
 
 | ID | Resultado | Lean | Arquivo | Etiqueta |
