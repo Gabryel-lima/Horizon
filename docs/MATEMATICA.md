@@ -1485,6 +1485,28 @@ Logo $F_e(\mathrm{Petz})$ e $F_e(\text{ótimo})$ de **todo** código HP com $k=1
 
 **O que NÃO foi provado.** Petz ótimo em $V_p$ (H31: numérico); a redução (1)–(4) é de papel, não revisada pelo Opus nem formalizada; $k\ge2$.
 
+### 7.40 A $F_e$ ótima como fidelidade com o complementar (H34); Petz é ótimo no canal de Pauli (H31 deduzida); H33 refutada
+
+`MODEL` + dedução no papel (revisada pelo Opus; **não formalizada em Lean**; referência citada de memória, **não conferida na fonte**).
+
+**Identidade (B), H34.** Seja $J_c=(\mathrm{id}_L\otimes\mathcal N^c)(\lvert\Phi\rangle\langle\Phi\rvert)$ a Choi normalizada do complementar ($\operatorname{Tr}J_c=1$) e $F(\rho,\sigma)=\lVert\sqrt\rho\sqrt\sigma\rVert_1$. Então
+$$\max_{\mathcal R}F_e(\mathcal R\circ\mathcal N)\;=\;\max_{\omega}\,F\bigl(J_c,\ \tfrac{\mathbb 1_L}{l}\otimes\omega\bigr)^2,\qquad\omega\ \text{estado de }E.$$
+*Esboço por Uhlmann (revisão do Opus):* $\lvert\psi\rangle_{LRE}=(\mathbb 1\otimes V)\lvert\Phi\rangle$ purifica $J_c$, e $\lvert\Phi\rangle_{LL'}\otimes\lvert\varphi\rangle_{EE'}$ purifica $\frac{\mathbb 1}{l}\otimes\omega$; por Uhlmann, $\max_{\text{purif.}}\lvert\langle\cdot\rangle\rvert^2=F^2$ e a isometria $R\to L'E'$ que realiza o máximo é o Stinespring da recuperação ótima (a parte $R\to L$ com a $E'$ traçada). Vale a atribuição (de memória do Opus, a conferir): Bény & Oreshkov, PRL 104, 120501 (2010); a de Kretschmann–Schlingemann–Werner (IEEE TIT 54, 1708) trata outra quantidade (pior caso, norma cb).
+
+> **H34 (formulada antes de rodar, amostra nova).** $F_e$ ótima (Reimpell–Werner, §7.34) $=\max_\omega F(J_c,\mathbb 1/l\otimes\omega)^2$ até $10^{-6}$. **Resultado:** 21 códigos ($k=1,2$; Haar e Clifford; $d$ variado; semente 7373): $\max\lvert\Delta\rvert=6{,}9\times10^{-9}$. **Não refutada** (concorda com a prova por Uhlmann).
+
+> **H33 (formulada antes de rodar).** $F_e(\mathrm{Petz})=F(J_c,\frac{\mathbb 1}{l}\otimes\mathcal N^c(\frac{\mathbb 1}{l}))^2$ (Petz = escolha $\omega=\sigma_E$). **Refutada:** diferença até $5{,}3\times10^{-3}$ (Haar, $|E|=8$, $F_e$(Petz) $=0{,}75676$ vs $0{,}75147$); a igualdade só vale em casos simétricos (Clifford; $k=1$, $\lvert E\rvert=2$). Nos dados, $F^2(\sigma_E)\le F_e(\mathrm{Petz})\le F_e(\text{ótimo})$ em todos os 21 casos (observação, não testada como hipótese).
+
+**Petz é ótimo no canal de Pauli (H31, agora dedução de papel).** Código $V_p$ (§7.39), $\sigma_0=\mathbb 1,\sigma_1=X,\sigma_2=Y,\sigma_3=Z$.
+- *(A) Petz.* $\mathcal N(\rho)_{jk}=\sqrt{p_jp_k}\operatorname{Tr}(\sigma_k\sigma_j\rho)$, $\mathcal N(\mathbb 1/2)=\operatorname{diag}(p)$, $\mathcal N^\dagger(Y)=\sum_{jk}\sqrt{p_jp_k}\,Y_{jk}\,\sigma_j\sigma_k$ (índices renomeados em relação à fórmula anterior; equivalente). Com $\sigma=\mathbb 1/2$: $\mathcal R(X)=\frac12\sum_{jk}X_{jk}\sigma_j\sigma_k$, **independente de $p$** (canal transposto). Escrevendo $\sigma_j\sigma_k=c_{jk}\sigma_{j\oplus k}$ ($\oplus$ = XOR com $I{=}0,X{=}1,Y{=}2,Z{=}3$), $\sigma_k\sigma_j=\bar c_{jk}\sigma_{j\oplus k}$, cada termo de $\Lambda(\sigma_b)$ carrega $\bar c\,c=\lvert c\rvert^2=1$ (as fases se cancelam). Logo $\Lambda$ é Pauli-diagonal, $\Lambda_{00}=1$ e, para $b\ne0$:
+$$\Lambda_{bb}=\sum_{(j,k)\ \text{ordenados},\ j\oplus k=b}\sqrt{p_jp_k}=2\bigl(\sqrt{p_Ip_b}+\sqrt{p_{b'}p_{b''}}\bigr),$$
+$b',b''$ os outros dois. Daí $F_e(\mathrm{Petz})=\frac14\bigl(1+\sum_{b\ne0}\Lambda_{bb}\bigr)=\frac14\bigl(1+2\sum_{j<k}\sqrt{p_jp_k}\bigr)=\frac14\bigl(\sum_j\sqrt{p_j}\bigr)^2$. (Se algum $p_j=0$, $\mathcal N(\sigma)$ não é inversível: usa-se a pseudo-inversa no suporte; o resultado é o mesmo.) Conferido: `test_pauli_family_closed_form_*` ($\Lambda_{bb}$ dos três Paulis e $F_e$ até $10^{-10}$).
+- *(C) Ótimo.* $J_c=\sum_jp_j\lvert\Phi_j\rangle\langle\Phi_j\rvert$ (Bell, ortogonais) é invariante por $\sigma_i\otimes\sigma_i^{*}$ ($\sigma^*=\pm\sigma$); a média $\frac14\sum_i\sigma_i\omega\sigma_i=\mathbb 1/2$ e a concavidade de $\omega\mapsto F(J_c,\frac12\otimes\omega)$ (afim dentro de $F$, côncava no 2º argumento) dão $F(J_c,\frac12\otimes\frac12)\ge F(J_c,\frac12\otimes\omega)$; $F\ge0$ permite elevar ao quadrado. Com $F(J_c,\mathbb 1/4)=\frac12\sum_j\sqrt{p_j}$: $\max F_e=\frac14(\sum_j\sqrt{p_j})^2=F_e(\mathrm{Petz})$. **Petz é ótimo em $V_p$.** (O valor ótimo sai de (B)+(C) sem (A); (A) mostra que Petz o atinge.)
+
+**Com H32 (§7.39), isso explica o zero de H29** ($k=1$, $\lvert E\rvert=2$) e por que ele não existe em $k=2$ (H30): sem a redução a $V_p$ e sem o grupo de Pauli que fixa $\omega=\mathbb 1/2$, o $\omega$ ótimo difere de qualquer escolha “natural” e Petz perde algo.
+
+**O que NÃO foi provado.** (i) A identidade (B): esboço por Uhlmann (revisado) e 21 casos numéricos, **sem** conferir a referência nem formalizar; (ii) a redução HP$\to V_p$ (H32): conferida numericamente em 20 códigos, a dedução de papel (§7.39) **não foi revisada pelo Opus**; (iii) nada sobre $k\ge2$ além de H30; (iv) a ordem $F^2(\sigma_E)\le$ Petz $\le$ ótimo é só observada.
+
 
 ---
 
@@ -1514,6 +1536,7 @@ Logo $F_e(\mathrm{Petz})$ e $F_e(\text{ótimo})$ de **todo** código HP com $k=1
 | EF1–EF6 | fidelidade de emaranhamento: produto tensorial, $F_e\le1$, desfasamento em $m$ setores ($\ge1/m$, $=1/m$ com postos iguais), apagamento $1/l^2$, desfasamento $\otimes$ apagamento $=1/(m\,l'^2)$ | `entFid_kron`, `entFid_le_one`, `one_div_card_le_entFid`, `entFid_dephase`, `entFid_erase`, `entFid_dephase_kron_erase` | `Quantum/EntanglementFidelity.lean` | `THEOREM` (aritmética dos canais-modelo; a ponte para Petz em estabilizadores é **conjectura**, §7.26) |
 | SD1–SD3 | dualidade simplética sobre $\mathbb F_2$: forma não degenerada, $\lvert S\rvert\cdot\lvert S^\perp\rvert=4^k$, $\lvert S^\perp\rvert/4^k=1/\lvert S\rvert$ | `sympForm_nondegenerate`, `card_mul_card_orthogonal`, `card_orthogonal_div` | `Codes/SymplecticDuality.lean` | `THEOREM` (só a contagem; a ponte para Petz é H17, numérica, §7.28) |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
+| H33/H34 | H33 ($F_e$(Petz) $=F^2$ em $\omega=\sigma_E$) **refutada**; H34: $F_e$ ótima $=\max_\omega F(J_c,\mathbb 1/l\otimes\omega)^2$ (21 códigos, $7\times10^{-9}$; prova por Uhlmann); H31 deduzida no papel: $F_e(\mathrm{Petz})=\frac14(\sum\sqrt{p_j})^2$ ótimo em $V_p$ (§7.40) | — | `experiments/petz_numerics/recovery.py` | dedução no papel (Opus) + numérico |
 | H31/H32 | $k=1$, $\lvert E\rvert=2$ ≡ canal de Pauli com $p$ de $M$ (redução de papel, §7.39); Petz ótimo na família (104 $p$, gap $\le1{,}3\times10^{-15}$); Haar $\equiv V_p$ ($2\times10^{-15}$) | — | `experiments/petz_numerics/recovery.py` | dedução de papel + numérico; H31 conjectura |
 | H30 | Petz exatamente ótimo se $\lvert E\rvert\le\lvert L\rvert$ — **refutada** ($k=2$: $\lvert E\rvert=4$ tem gap $\sim10^{-4}$); o zero de H29 é só de $k=1$ (§7.38) | — | `experiments/petz_numerics/recovery.py` | refutada (numérica) |
 | H28/H29 | H28 (gap ótimo$-$Petz ∝ $(\lvert R\rvert/\lvert E\rvert)^{-4}$) **refutada**; H29: Petz exatamente ótimo se $\lvert E\rvert=2$ (24 códigos, gap $\le2\times10^{-15}$), $k=1$ (§7.37) | — | `experiments/petz_numerics/recovery.py` | H28 refutada; H29 numérica, não provada |

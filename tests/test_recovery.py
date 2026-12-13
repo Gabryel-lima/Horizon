@@ -669,3 +669,42 @@ def test_h31_h32_pauli_complement_family_and_reduction():
         assert pr.min() > -1e-10 and abs(pr.sum() - 1) < 1e-10        # positividade completa
         V2, r2, e2 = rc.pauli_complement_code(np.clip(pr, 0, None) / np.clip(pr, 0, None).sum())
         assert abs(pe - rc.entanglement_fidelity(V2, r2, e2, rc.petz_kraus(V2, r2, e2))) < 1e-8
+
+
+def test_h34_optimal_recovery_equals_max_fidelity_complementary():
+    rng = np.random.default_rng(7373)
+    for k, nb, d, kind in ((1, 2, 1, "haar"), (1, 3, 2, "haar"), (2, 2, 2, "haar"), (1, 3, 1, "clifford")):
+        V, r, e = rc.hp_code_isometry(k, nb, d, rng, kind, 100)
+        o = rc.optimal_recovery_fe(V, r, e, restarts=1, iters=300, seed=1, m=min(4 * e, 2 * (2 ** k) * r))
+        assert abs(o - rc.fe_opt_by_fidelity(V, r, e)) < 1e-5
+
+
+def test_h33_refuted_petz_is_not_fidelity_at_sigma_E_in_general():
+    """F²(J_c, 1/l⊗𝒩^c(1/l)) = F_e(Petz) só em casos simétricos; em Haar k=1,|E|=8 difere >1e-3."""
+    rng = np.random.default_rng(7373)
+    V, r, e = rc.hp_code_isometry(1, 2, 1, rng, "haar")
+    l = 2
+    J = rc.choi_complementary(V, r, e)
+    sE = np.einsum("rei,rfi->ef", V.reshape(r, e, l), V.reshape(r, e, l).conj()) / l
+    f2 = np.linalg.svd(rc._psd_sqrt(J) @ rc._psd_sqrt(np.kron(np.eye(l) / l, sE)), compute_uv=False).sum() ** 2
+    pe = rc.entanglement_fidelity(V, r, e, rc.petz_kraus(V, r, e))
+    assert pe - f2 > 1e-3
+
+
+def test_pauli_family_closed_form_petz_and_fidelity():
+    """F_e(Petz)=(Σ√p)²/4 e Λ_bb = 2(√(p_I p_b)+√(p_b' p_b'')) na família de Pauli."""
+    rng = np.random.default_rng(1)
+    for _ in range(4):
+        p = rng.dirichlet(np.ones(4))
+        V, r, e = rc.pauli_complement_code(p)
+        pe = rc.entanglement_fidelity(V, r, e, rc.petz_kraus(V, r, e))
+        assert abs(pe - np.sqrt(p).sum() ** 2 / 4) < 1e-10
+        labs, ptm = rc.petz_ptm(V, r, e, 1)
+        lam = np.real(np.diag(ptm))
+        idx = {"X": 2, "Y": 3, "Z": 1}                      # ordem de labs: (0,0),(0,1)=Z,(1,0)=X,(1,1)=Y
+        pI, pX, pY, pZ = p
+        pred = {"Z": 2 * (np.sqrt(pI * pZ) + np.sqrt(pX * pY)), "X": 2 * (np.sqrt(pI * pX) + np.sqrt(pY * pZ)),
+                "Y": 2 * (np.sqrt(pI * pY) + np.sqrt(pX * pZ))}
+        for nme, i in idx.items():
+            assert abs(lam[i] - pred[nme]) < 1e-10
+        assert abs(rc.fe_opt_by_fidelity(V, r, e) - pe) < 1e-6          # máx em ω=1/2 (simetria + concavidade)
