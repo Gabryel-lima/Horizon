@@ -405,3 +405,10 @@ def test_cptp_completion_bound_and_hypothesis():
     Vr, r, e = rc.split_qubits(rc.five_qubit_code(), 5, (4,))
     d = rc.cptp_completion_check(Vr, r, e, 5, 0)
     assert d["erro"] < 1e-9 and abs(d["lam_over_tau"] - 1) < 1e-9
+
+
+def test_trace_scaling_table_shape_and_order():
+    t = rc.trace_scaling_table(2, (2,), (8, 32), 3, 10, 2026)
+    assert set(t) == {(2, 8), (2, 32)}
+    assert t[(2, 32)][2] < t[(2, 8)][2]  # ε₁ (cota inferior) decresce com |R|
+    assert all(v[2] >= 0 for v in t.values())

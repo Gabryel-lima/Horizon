@@ -101,6 +101,13 @@ def h_delta(N: int) -> tuple[bool, str]:
     return m < 0.5, f"max média δ/ε² = {m:.3f} (esperado < 0,5)"
 
 
+def h_trace_scaling(N: int) -> tuple[bool, str]:
+    rs = (16, 64, 256)
+    t = rc.trace_scaling_table(2, (4,), rs, max(N, 3), 40, SEED)
+    sl = rc.loglog_slope(rs, [t[(4, r)][2] for r in rs])
+    return -0.65 <= sl <= -0.35, f"inclinação de ε₁ (traço, cota inf.) vs |R|, |E|=4: {sl:.3f} (critério [−0,65, −0,35])"
+
+
 def h_traceless(N: int) -> tuple[bool, str]:
     out = []
     ok = True
@@ -128,6 +135,7 @@ CHECKS = [
     ("T", "traceNorm ≤ √n·‖·‖_F (TN4)", t_tn4),
     ("H", "ε_HS(Haar) ~ |R|^{-1/2}", h_scaling),
     ("H", "δ/ε² < 0,5 (termo linear de DR6)", h_delta),
+    ("H", "H6: ε₁ (traço) ~ |R|^{-1/2}", h_trace_scaling),
     ("H", "norma em traço nulo = √(⌊e²/2⌋/e)", h_traceless),
     ("H", "HS engana: ε_HS→0 mas ε₁≥1", h_trace_vs_hs),
     ("H", "c=τ⁻¹ inadmissível em Haar (λmax(Q)>τ)", h_cptp_hyp),
