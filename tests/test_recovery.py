@@ -352,3 +352,9 @@ def test_traceless_sup_independent_of_output_dims():
     a = rc.max_traceless_norm(2, 4, 2, 3, 1)[0]
     b = rc.max_traceless_norm(2, 2, 4, 3, 1)[0]
     assert abs(a - 1) < 1e-6 and abs(b - 1) < 1e-6
+
+
+def test_sqrt_Rprime_saturation():
+    for rp, ep in [(2, 2), (3, 2), (4, 3)]:
+        ratio, tr = rc.emission_saturation_ratio(rp, ep, 1)
+        assert abs(ratio - rp ** 0.5) < 1e-9 and tr < 1e-9
