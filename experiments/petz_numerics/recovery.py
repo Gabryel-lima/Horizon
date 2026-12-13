@@ -488,6 +488,27 @@ def haar_vs_worst_emission(e: int, N: int, seed: int, restarts: int = 4):
             (traceless_norm(Kw), nonunitality(Kw)))
 
 
+def emission_saturation_ratio(rp: int, ep: int, seed: int) -> tuple[float, float]:
+    """Verifica a saturação de `hsNorm_kraus_sum_le_sqrt` (docs §6.15): U unitária
+    (|E| = rp·ep) Haar, Z de traço nulo em E', X = U†(1_{R'} ⊗ Z)U. Devolve
+    (‖Φ(X)‖_F/‖X‖_F, Tr X) com Φ(X) = Σ_j K_j X K_j†; esperado: (√rp, 0)."""
+    rng = np.random.default_rng(seed)
+    n = rp * ep
+    U = unitary_group.rvs(n, random_state=rng)
+    Z = np.diag([1.0] + [-1.0] + [0.0] * (ep - 2)).astype(complex) if ep >= 2 else None
+    assert Z is not None, "requer |E'| ≥ 2"
+    Y = np.kron(np.eye(rp), Z)
+    X = U.conj().T @ Y @ U
+    Ks = emission_kraus_from_U(U, rp, ep)
+    PhiX = sum(K @ X @ K.conj().T for K in Ks)
+    return float(np.linalg.norm(PhiX) / np.linalg.norm(X)), float(abs(np.trace(X)))
+
+
+def emission_kraus_from_U(U: np.ndarray, rp: int, ep: int) -> list[np.ndarray]:
+    """(K_j)_{ba} = U_{(j,b),a} com índice (j,b) ↔ j·ep + b."""
+    return [U.reshape(rp, ep, U.shape[1])[j] for j in range(rp)]
+
+
 def dual_recovery_table(l: int, es, rs, N: int, seed: int):
     """Tabela da §6.14: {(e, r): (erro_med, erro_dp, cota_med, cota_dp, razão_mín, cota2_med, cota2_dp, razão2_mín)}
     (ddof=1); cota = DR4 (|E|²ε²), cota2 = refinada DR5 (|L|²ε²)."""

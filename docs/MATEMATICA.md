@@ -841,6 +841,21 @@ O máximo depende só de $\lvert E\rvert$, não de quanto ambiente novo/radiaç�
 
 **Limitações.** Só $\lvert R'\rvert=\lvert E'\rvert=\lvert E\rvert\le5$; o pior caso é limite inferior (otimização local); não derivei a fórmula de $\nu_{\rm pior}$ (valores $\sqrt{2/3},1,\sqrt{8/5}$ são o que saiu, sem ajuste proposto). A explicação "compressão da identidade" é **hipótese** apoiada nos autovalores de $\Phi(\mathbb 1)$ em $\lvert E\rvert\le4$.
 
+### 7.14 Conferência numérica da saturação de $\sqrt{\lvert R'\rvert}$ (`emission_saturation_ratio`)
+
+`MODEL` (conferência de uma identidade algébrica, §6.15). $U$ unitária Haar com $\lvert E\rvert=\lvert R'\rvert\lvert E'\rvert$, $Z=\mathrm{diag}(1,-1,0,\dots)$, $X=U^\dagger(\mathbb 1_{R'}\otimes Z)U$. Razão $\lVert\Phi(X)\rVert_F/\lVert X\rVert_F$ (semente 1; uma realização, pois a identidade é exata, sem variação estatística):
+
+| $\lvert R'\rvert$ | $\lvert E'\rvert$ | $\lvert E\rvert$ | razão | $\sqrt{\lvert R'\rvert}$ | $\lvert\operatorname{Tr}X\rvert$ |
+|---|---|---|---|---|---|
+| 2 | 2 | 4 | $1{,}41421$ | $1{,}41421$ | $10^{-15}$ |
+| 3 | 2 | 6 | $1{,}73205$ | $1{,}73205$ | $10^{-15}$ |
+| 4 | 3 | 12 | $2{,}00000$ | $2{,}00000$ | $10^{-16}$ |
+| 8 | 2 | 16 | $2{,}82843$ | $2{,}82843$ | $10^{-16}$ |
+
+**Leitura.** Confirma, até precisão de máquina, que a constante $\sqrt{\lvert R'\rvert}$ de `hsNorm_kraus_sum_le_sqrt` é atingida pelo operador (em matrizes de traço nulo) quando $U$ é unitária. Note que, em $\lvert E\rvert=16$, a cota provada $\lvert E\rvert=16$ de `approxBlind_step` é frouxa por $16/2{,}83\approx5{,}7$, e a nova é exata para o operador.
+
+**Limitações.** É a conferência de uma identidade, não evidência estatística; não diz nada sobre $V$ concretos (ver §6.15).
+
 ---
 
 ## 8. Ligação entre as camadas
@@ -878,7 +893,7 @@ Petz P4 (Lean)             ──►  petz_kraus: F_e = 1 em código cego (testa
 | DR0–DR7 | recuperação aproximada pelo canal dual (HS; DR5/DR6 independem de $|E|$): $\lVert\mathcal N^\dagger\mathcal N-\tau\,\mathrm{id}\rVert\le(2S\varepsilon+\lvert E\rvert^2\varepsilon^2)$; caso exato $\mathcal N^\dagger\mathcal N=\tau\,\mathrm{id}$ | `dual_recovery_approx`, `dual_recovery_approx'`, `dual_recovery_approx_split`, `dual_tp_iff`, `dual_tp_card`, `dual_recovery_exact`, `dual_recovery_scaled`, `gram_eq_defect` | `Quantum/ApproxRecovery.lean` | `THEOREM` |
 | EV-A | cegueira aproximada (HS) persiste sob emissão: $\varepsilon\mapsto\lvert E\rvert\varepsilon$, resíduo $\sum_j K_j\omega K_j^\dagger$ (cota grosseira) | `defectC_step`, `hsNorm_kraus_sum_le`, `sum_hsNorm_emitK_sq`, `approxBlind_step`, `approxBlind_step_sqrt` (constante $\sqrt{\lvert R'\rvert}$), `approxBlind_step_two` | `Quantum/ApproxEvaporation.lean` | `THEOREM` |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
-| N1–N9 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits, escala $\varepsilon_{\rm HS}\sim|R|^{-1/2}$ (Haar, §7.7), dependência em $|E|,|L|$ (§7.8), Petz vs. dual (§7.9), $\delta/\varepsilon^2$ vs. $|L|$ (§7.10), $\varepsilon'/\varepsilon$ num passo de emissão (§7.11), norma do canal de emissão em traço nulo (§7.12), Haar vs. pior caso (§7.13) | — | `experiments/…` | `MODEL` / numérico |
+| N1–N9 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits, escala $\varepsilon_{\rm HS}\sim|R|^{-1/2}$ (Haar, §7.7), dependência em $|E|,|L|$ (§7.8), Petz vs. dual (§7.9), $\delta/\varepsilon^2$ vs. $|L|$ (§7.10), $\varepsilon'/\varepsilon$ num passo de emissão (§7.11), norma do canal de emissão em traço nulo (§7.12), Haar vs. pior caso (§7.13), saturação de $\sqrt{\lvert R'\rvert}$ (§7.14) | — | `experiments/…` | `MODEL` / numérico |
 
 **Como verificar tudo.**
 
