@@ -100,7 +100,7 @@ def main() -> None:
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4.2), constrained_layout=True)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 5.4), constrained_layout=True)
     ax1.plot(t, t, ls=":", color="tab:red", label="Hawking semiclássico: S = t (a informação nunca volta)")
     ax1.plot(t, np.minimum(t, args.n - t), ls="--", color="gray", label="limite min(t, n−t)")
     ax1.plot(t, theory, color="black", lw=1.5, label="fórmula de Page (exata)")
@@ -110,13 +110,19 @@ def main() -> None:
     ax1.set_ylabel("S(R≤t) [bits]")
     ax1.set_title(f"Curva de Page, n = {args.n} qubits")
     ax1.set_ylim(-0.3, args.n + 0.5)
-    ax1.legend(fontsize=7, loc="upper right")
+    ax1.legend(fontsize=7, loc="upper center", bbox_to_anchor=(0.5, -0.14), ncol=1)  # fora do eixo: não cobre dados
 
     ax2.semilogy(ns, mid_std, "o-", color="tab:blue")
     ax2.set_xlabel("n (qubits totais)")
     ax2.set_ylabel("desvio-padrão de S no tempo de Page [bits]")
     ax2.set_title("Concentração: flutuações somem com n")
-    fig.savefig(args.out, dpi=150)
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "figures"))
+    from figcheck import save_fig
+
+    fig.set_dpi(150)
+    save_fig(fig, args.out)
     print(f"\nFigura salva em {args.out}")
     print("Desvio no tempo de Page vs n:", ", ".join(f"n={n}: {s:.2e}" for n, s in zip(ns, mid_std)))
 
