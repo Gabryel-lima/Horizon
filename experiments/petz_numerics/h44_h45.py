@@ -110,3 +110,44 @@ def h46(per: int = 4, seed0: int = 4601):
             opt = rc.optimal_recovery_fe(V, r, e, restarts=6, iters=400, seed=sd, petz_start=False)
             rows.append((k, nb, d, sd, len(S), opt, opt - 1 / len(S)))
     return rows
+
+
+def leaked_from_environment(V, r, e, k, tol=1e-9):
+    """S pelo critério intrínseco (§7.50 F3): P ∈ S sse ∃ O em E com V P = (1⊗O) V (mínimos quadrados)."""
+    import itertools
+    l = V.shape[1]
+    A = V.reshape(r, e, l).transpose(1, 0, 2).reshape(e, r * l)
+    out = []
+    for xs in itertools.product((0, 1), repeat=2 * k):
+        P = rc.logical_pauli(xs[:k], xs[k:])
+        B = (V @ P).reshape(r, e, l).transpose(1, 0, 2).reshape(e, r * l)
+        O = B @ np.linalg.pinv(A, rcond=1e-10)
+        if np.abs(O @ A - B).max() < tol:
+            out.append(P)
+    return out
+
+
+def choi_diff_twirl(V, r, e, k):
+    l = V.shape[1]
+    Ms, Ks = rc.petz_kraus(V, r, e), rc.kraus_ops(V, r, e)
+    Ts = [M @ K for M in Ms for K in Ks]
+    Ss = leaked_from_environment(V, r, e, k)
+    tw = [s / np.sqrt(len(Ss)) for s in Ss]
+    def choi(kr):
+        J = np.zeros((l * l, l * l), dtype=complex)
+        for T in kr:
+            v = T.reshape(-1)
+            J += np.outer(v, v.conj())
+        return J
+    return float(np.abs(choi(Ts) - choi(tw)).max()), len(Ss)
+
+
+def h47(per: int = 3, seed0: int = 4701):
+    rng = np.random.default_rng(seed0)
+    rows = []
+    for k, nb, d in ((1, 3, 1), (2, 3, 2), (2, 3, 3), (3, 3, 2)):
+        for _ in range(per):
+            V, r, e, S = clifford_case(k, nb, d, int(rng.integers(1 << 30)))
+            diff, nS = choi_diff_twirl(V, r, e, k)
+            rows.append((k, nb, d, nS, len(S), diff))
+    return rows
