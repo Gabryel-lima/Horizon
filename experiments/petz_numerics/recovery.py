@@ -623,6 +623,23 @@ def cptp_completion_table(es, rs, N: int, n_states: int, seed: int):
     return out
 
 
+def trace_scaling_table(l: int, es, rs, N: int, n_states: int, seed: int):
+    """Hipótese H6 (docs/VALIDACAO.md): ε₁ (norma de traço, cota INFERIOR por amostragem) em Haar.
+    {(e, r): (ε_HS média, dp, ε₁ média, dp, N)} (ddof=1); um único default_rng(seed) na ordem dos laços."""
+    rng = np.random.default_rng(seed)
+    out = {}
+    for e in es:
+        for r in rs:
+            a, b = [], []
+            for _ in range(N):
+                V = haar_isometry(l, r, e, rng)
+                a.append(hs_defect_norms(V, r, e)[1])
+                b.append(trace_blindness_lower(V, r, e, n_states, int(rng.integers(1 << 30))))
+            out[(e, r)] = (float(np.mean(a)), float(np.std(a, ddof=1)),
+                           float(np.mean(b)), float(np.std(b, ddof=1)), N)
+    return out
+
+
 def dual_recovery_table(l: int, es, rs, N: int, seed: int):
     """Tabela da §6.14: {(e, r): (erro_med, erro_dp, cota_med, cota_dp, razão_mín, cota2_med, cota2_dp, razão2_mín)}
     (ddof=1); cota = DR4 (|E|²ε²), cota2 = refinada DR5 (|L|²ε²)."""

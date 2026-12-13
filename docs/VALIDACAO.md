@@ -17,6 +17,7 @@ Este documento prepara a etapa de **validação com dados**: separa o que já é
 | H2 | $\delta/\varepsilon^2=O(1)$ (termo linear de DR6 é de 2ª ordem) | **conjectura**, sem prova (§6.14, §7.10) | `h_delta` | $\delta/\varepsilon^2$ crescendo com $\lvert R\rvert$ ou $\lvert L\rvert$ |
 | H3 | $\sup_U\lVert\Phi_U\rvert_{\rm tl}\rVert=\sqrt{\lfloor\lvert E\rvert^2/2\rfloor/\lvert E\rvert}$ | **conjectura** ajustada a $\lvert E\rvert\le6$ (§7.12) | `h_traceless` | $\lvert E\rvert\ge7$ fora da fórmula |
 | H5 | $c=\tau^{-1}$ **não** é admissível em Haar: $\lambda_{\max}(\mathcal N(\mathbb 1))>\tau$ (resultado negativo, §7.18) | observação numérica | `h_cptp_hyp` | $\lambda_{\max}/\tau\le1$ em Haar com $\lvert R\rvert$ grande |
+| H6 | $\varepsilon_1$ (norma de **traço**) de Haar cai como $\lvert R\rvert^{-1/2}$ para $\lvert E\rvert\le8$ (critério fixado **antes** de rodar: inclinação log–log em $[-0{,}65,-0{,}35]$; refutada se $>-0{,}25$) | observação numérica, **limite inferior** de $\varepsilon_1$ (§7.19) | `h_trace_scaling` | inclinação $>-0{,}25$ ou $\varepsilon_1$ estagnando em $\lvert R\rvert$ crescente |
 | H4 | cegueira em HS pequena **não** implica cegueira em traço | demonstrado por **contraexemplo** (cálculo no papel + §7.15–7.16) | `h_trace_vs_hs` | (contraexemplo; é um fato) |
 
 ## 2. O que ainda precisa de dados (ordem de prioridade)

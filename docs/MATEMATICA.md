@@ -993,6 +993,32 @@ $[[5,1,3]]$ com 1 qubit no ambiente: $\lambda_{\max}/\tau=1$ exato, erro $\sim10
 
 **Limitações.** Só $\lvert L\rvert=2$; erro é cota inferior (40 estados); um único $u$; nenhuma comparação formal com Petz aproximado; a hipótese $\mathbb 1-cQ\succeq0$ **não** foi derivada de ε-cegueira.
 
+### 7.19 Escala de $\varepsilon_1$ (traço) em Haar com $\lvert E\rvert$ crescente (`trace_scaling_table`, hipótese H6)
+
+`MODEL`. **Critério fixado antes de rodar** (docs/VALIDACAO.md, H6): $\varepsilon_1$ deve cair como $\lvert R\rvert^{-1/2}$ (inclinação log–log em $[-0{,}65,-0{,}35]$); **refutada** se a inclinação for $>-0{,}25$. $\lvert L\rvert=2$, Haar, $N=6$ realizações × 60 estados puros $\rho=\lvert\psi\rangle\!\langle\psi\rvert-\lvert\phi\rangle\!\langle\phi\rvert$, semente 2026 (um único `default_rng`, ordem dos laços), média ± desvio-padrão amostral ($\mathrm{ddof}=1$). **$\varepsilon_1$ é limite inferior** (amostragem).
+
+| $\lvert E\rvert$ | $\lvert R\rvert$ | $\varepsilon_{\rm HS}$ | $\varepsilon_1\ (\ge)$ | $\varepsilon_1/\varepsilon_{\rm HS}$ |
+|---|---|---|---|---|
+| 2 | 16 | $0{,}308\pm0{,}039$ | $0{,}302\pm0{,}038$ | $0{,}98$ |
+| 2 | 64 | $0{,}134\pm0{,}037$ | $0{,}132\pm0{,}036$ | $0{,}98$ |
+| 2 | 256 | $0{,}084\pm0{,}014$ | $0{,}083\pm0{,}015$ | $0{,}99$ |
+| 4 | 16 | $0{,}294\pm0{,}026$ | $0{,}362\pm0{,}031$ | $1{,}23$ |
+| 4 | 64 | $0{,}146\pm0{,}020$ | $0{,}182\pm0{,}015$ | $1{,}25$ |
+| 4 | 256 | $0{,}076\pm0{,}010$ | $0{,}092\pm0{,}012$ | $1{,}21$ |
+| 8 | 16 | $0{,}272\pm0{,}027$ | $0{,}444\pm0{,}031$ | $1{,}63$ |
+| 8 | 64 | $0{,}141\pm0{,}012$ | $0{,}236\pm0{,}021$ | $1{,}67$ |
+| 8 | 256 | $0{,}068\pm0{,}006$ | $0{,}115\pm0{,}008$ | $1{,}70$ |
+| 16 | 64 | $0{,}136\pm0{,}004$ | $0{,}322\pm0{,}016$ | $2{,}36$ |
+| 16 | 256 | $0{,}065\pm0{,}002$ | $0{,}156\pm0{,}005$ | $2{,}38$ |
+
+($\lvert E\rvert=16$: $N=4$ realizações, 40 estados, mesma semente; só dois valores de $\lvert R\rvert$, inclinação de $\varepsilon_1$ $=-0{,}53$.)
+
+Inclinações log–log (3 pontos, $\lvert R\rvert=16,64,256$): $\varepsilon_{\rm HS}$: $-0{,}47$; $-0{,}49$; $-0{,}50$; $\varepsilon_1$: $-0{,}47$ ($\lvert E\rvert=2$), $-0{,}49$ (4), $-0{,}49$ (8) para $\lvert E\rvert=2,4,8$.
+
+**Resultado.** **H6 não foi refutada** para $\lvert E\rvert\le16$: $\varepsilon_1\sim\lvert R\rvert^{-1/2}$ (inclinações $\approx-0{,}47$ a $-0{,}49$, dentro do critério). **Novo:** a razão $\varepsilon_1/\varepsilon_{\rm HS}$ **cresce com $\lvert E\rvert$** ($\approx1{,}0;\ 1{,}2;\ 1{,}7;\ 2{,}4$ para $\lvert E\rvert=2,4,8,16$) e é estável em $\lvert R\rvert$ — o fator HS→traço é realizado em parte, mas **muito abaixo** de $\sqrt{\lvert E\rvert}$ ($1{,}4;\ 2;\ 2{,}8;\ 4$): sugere que a conversão $\lVert\cdot\rVert_1\le\sqrt d\lVert\cdot\rVert_F$ é frouxa para Haar típico (observação; ver o código saturante §7.15 onde ela é quase atingida).
+
+**Limitações.** 3 valores de $\lvert R\rvert$ ($16$–$256$) e inclinação por ajuste de 3 pontos (incerteza grande, sem erro padrão da inclinação); $\varepsilon_1$ é **cota inferior** — a conclusão "cai como $\lvert R\rvert^{-1/2}$" vale para o **limite inferior**, o supremo verdadeiro pode cair mais devagar; só $\lvert L\rvert=2$; $\lvert E\rvert=16$ com só 2 pontos e $N=4$.
+
 ---
 
 ## 8. Ligação entre as camadas
@@ -1033,7 +1059,7 @@ Petz P4 (Lean)             ──►  petz_kraus: F_e = 1 em código cego (testa
 | DT1–DT2 | recuperação aproximada em **norma de traço** pelo dual reescalado, com fator $\sqrt{\lvert L\rvert}$; caso exato | `dual_recovery_trace`, `dual_recovery_trace_exact` | `Quantum/ApproxRecoveryTrace.lean` | `THEOREM` |
 | CP1–CP2 | completamento CPTP do dual escalado (Kraus explícita) e recuperação aproximada **por canal** em norma de traço, condicional em $\mathbb 1-cQ\succeq0$ | `exists_cptp_completion`, `approx_recovery_cptp_trace` | `Quantum/ApproxRecoveryCPTP.lean` | `THEOREM` (condicional) |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
-| N1–N9 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits, escala $\varepsilon_{\rm HS}\sim|R|^{-1/2}$ (Haar, §7.7), dependência em $|E|,|L|$ (§7.8), Petz vs. dual (§7.9), $\delta/\varepsilon^2$ vs. $|L|$ (§7.10), $\varepsilon'/\varepsilon$ num passo de emissão (§7.11), norma do canal de emissão em traço nulo (§7.12), Haar vs. pior caso (§7.13), saturação de $\sqrt{\lvert R'\rvert}$ (§7.14), código explícito saturante (§7.15), cegueira em norma de traço (§7.16), conferência da cota em traço do dual (§7.17), completamento CPTP e teste de $\mathcal N(\mathbb 1)\le\tau\mathbb 1$ (§7.18) | — | `experiments/…` | `MODEL` / numérico |
+| N1–N9 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits, escala $\varepsilon_{\rm HS}\sim|R|^{-1/2}$ (Haar, §7.7), dependência em $|E|,|L|$ (§7.8), Petz vs. dual (§7.9), $\delta/\varepsilon^2$ vs. $|L|$ (§7.10), $\varepsilon'/\varepsilon$ num passo de emissão (§7.11), norma do canal de emissão em traço nulo (§7.12), Haar vs. pior caso (§7.13), saturação de $\sqrt{\lvert R'\rvert}$ (§7.14), código explícito saturante (§7.15), cegueira em norma de traço (§7.16), conferência da cota em traço do dual (§7.17), completamento CPTP e teste de $\mathcal N(\mathbb 1)\le\tau\mathbb 1$ (§7.18), escala de $\varepsilon_1$ em Haar com $\lvert E\rvert$ crescente (§7.19) | — | `experiments/…` | `MODEL` / numérico |
 
 **Como verificar tudo.**
 
