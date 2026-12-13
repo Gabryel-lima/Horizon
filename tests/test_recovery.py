@@ -780,3 +780,14 @@ def test_h40_closed_form_lower_bound_of_optimal_fe():
         pe = rc.entanglement_fidelity(V, r, e, rc.petz_kraus(V, r, e))
         o = rc.optimal_recovery_fe(V, r, e, restarts=1, iters=150, seed=1, m=4 * e)
         assert est <= pe + 1e-9 and est <= o + 1e-9 and 3e-3 < o - est < 1.2e-2
+
+
+def test_h41_h42_gradient_at_uniform_omega_scale():
+    """κ = ‖P∇F²(1/e)‖_F / (√e F²): ≈0,078 em d=1 (e=8) e ≈0,013 em d=2 (e=4); H41 (γ∝e^−0,5) e H42 refutadas."""
+    rng = np.random.default_rng(1717)
+    V, r, e = rc.hp_code_isometry(1, 3, 1, rng, "haar")
+    gn, f0 = rc.grad_f2_uniform_norm(V, r, e)
+    assert 0.06 < gn / (np.sqrt(e) * f0) < 0.1
+    V, r, e = rc.hp_code_isometry(1, 3, 2, rng, "haar")
+    gn, f0 = rc.grad_f2_uniform_norm(V, r, e)
+    assert 0.005 < gn / (np.sqrt(e) * f0) < 0.03
