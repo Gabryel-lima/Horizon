@@ -808,3 +808,26 @@ def test_h43_pauli_family_cauchy_schwarz_and_bound_slack():
     p = rng.dirichlet(np.ones(4)); V, r, e = rc.pauli_complement_code(p)
     pe = rc.entanglement_fidelity(V, r, e, rc.petz_kraus(V, r, e))
     assert abs((rc.fe_bound_three_paulis(V, r, e) - pe) - rc.pauli_family_cauchy_schwarz(p)[1]) < 1e-12
+
+
+def test_h44_petz_twirl_k3_and_negative_control():
+    """H44/H44c (§7.49): Λ_Petz = projeção em S⊥ também em k=3 e n_B=4; Clifford perturbado falha."""
+    import h44_h45 as hh
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments" / "hayden_preskill"))
+    rows = hh.h44(n_per=3)
+    assert max(r[4] for r in rows) < 1e-8 and max(r[5] for r in rows) < 1e-8
+    assert any(r[3] > 1 for r in rows)                       # há S nontrivial (não vacuoso)
+    ctrl = hh.h44c(6)
+    assert np.mean(np.array(ctrl) > 1e-3) >= 0.8
+
+
+def test_h45_optimal_recovery_never_exceeds_inverse_leak_group():
+    """H45 (§7.49): nenhuma recuperação (Reimpell–Werner, inícios aleatórios) excede 1/|S| em Clifford."""
+    import h44_h45 as hh
+    import stabilizer_hp as sh
+    for k, nb, d in ((1, 3, 1), (2, 3, 3)):
+        for s in (11, 12):
+            V, r, e, S = hh.clifford_case(k, nb, d, s)
+            opt = rc.optimal_recovery_fe(V, r, e, restarts=2, iters=150, seed=s)
+            assert opt <= 1 / len(S) + 1e-8
+            assert opt >= 1 / len(S) - 1e-6
