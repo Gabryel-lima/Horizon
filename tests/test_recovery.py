@@ -726,3 +726,26 @@ def test_h35_omega_star_local_quadratic_and_petz_between():
         assert 1.85 < np.polyfit(np.log(ts), np.log(g), 1)[0] < 2.1
         pe = rc.entanglement_fidelity(V, r, e, rc.petz_kraus(V, r, e))
         assert fsE - 1e-9 <= pe <= fs + 1e-8
+
+
+def test_h36_h37_phi_in_unit_interval_and_not_constant_across_families():
+    """φ = (F_e(Petz) − F²(σ_E)) / (F²(ω*) − F²(σ_E)) ∈ [0,1] (ordem F²(σ_E) ≤ Petz ≤ ótimo) e
+    varia muito em Clifford perturbado (concentração de medida explica a constância em Haar)."""
+    import scipy.linalg as sl
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments" / "hayden_preskill"))
+    from hayden_preskill import clifford_unitary
+    rng = np.random.default_rng(9292)
+    phis = []
+    for _ in range(6):
+        U0 = clifford_unitary(4, np.random.default_rng(int(rng.integers(1 << 30))), 100)
+        G = rng.normal(size=(16, 16)) + 1j * rng.normal(size=(16, 16))
+        G = (G + G.conj().T) / 2
+        th = 10 ** rng.uniform(np.log10(0.05), 0)
+        V, r, e = rc.hp_code_from_unitary(sl.expm(-1j * th * G / np.linalg.norm(G, 2)) @ U0, 1, 3, 1)
+        _, fs, f0 = rc.optimal_omega(V, r, e)
+        pe = rc.entanglement_fidelity(V, r, e, rc.petz_kraus(V, r, e))
+        if fs - f0 > 1e-6:
+            phis.append((pe - f0) / (fs - f0))
+    phis = np.array(phis)
+    assert phis.min() > -1e-6 and phis.max() < 1 + 1e-6
+    assert phis.std(ddof=1) > 0.05

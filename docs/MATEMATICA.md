@@ -1523,6 +1523,22 @@ $b',b''$ os outros dois. Daí $F_e(\mathrm{Petz})=\frac14\bigl(1+\sum_{b\ne0}\La
 
 **O que NÃO foi provado.** A ordem $F^2(\sigma_E)\le$ Petz $\le$ ótimo; que $\hat h$ explica a inclinação entre códigos; $87\%$ como constante (só 30 códigos, uma família).
 
+### 7.42 Fração $\varphi$ de $g_1$ que Petz recupera: constante em Haar por concentração de medida, não por Petz (H36, H37)
+
+`MODEL`. Pergunta (§7.41): por que Petz recupera $\approx87\%$ de $g_1=F^2(\omega^*)-F^2(\sigma_E)$? Defino $\varphi=\dfrac{F_e(\mathrm{Petz})-F^2(\sigma_E)}{g_1}$. **Reparametrização** (não é um resultado): se $F^2$ ao longo de $\sigma_E+s(\omega^*-\sigma_E)$ vale $f_0+g_1(2s-s^2)$, então $\varphi=2s-s^2$, $s=1-\sqrt{1-\varphi}$. Isto **não** testa que Petz está nesse segmento: $s$ é só outro nome de $\varphi$.
+
+> **H36 (formulada antes de rodar, amostra nova, semente 9191).** Em Haar ($k=1$, $n_B=3$), $\operatorname{dp}(s)<0{,}05$ dentro de cada $d$ ($d=1,2$; 30 códigos cada) e $\varphi\in[0{,}5;1]$. Refutação: o contrário. Chamar $s$ de lei exigiria também que $s$ fosse o mesmo (dentro de $0{,}1$) entre $d$.
+
+**Resultado H36: não refutada, mas pouco informativa.** $d=1$: $\varphi=0{,}863\ [0{,}813;0{,}922]$, $s=0{,}631\pm0{,}034$; $d=2$: $\varphi=0{,}983\ [0{,}959;0{,}991]$, $s=0{,}873\pm0{,}025$. $s$ **difere em $0{,}24$** entre $d=1$ e $2$ (> $0{,}1$): não é universal; sobe com $d$ (coerente com o gap ótimo$-$Petz cair com $d$, §7.37).
+
+> **H37 (minha previsão, formulada antes de rodar).** Numa família que varia muito (Clifford perturbado, $d=1$, $\theta\in[0{,}05;1]$, 60 códigos, semente 9292), $\varphi$ **não** é constante: $\operatorname{dp}(\varphi)\ge0{,}05$. Se $<0{,}05$, a constância em Haar seria uma propriedade de Petz e não artefato.
+
+**Resultado H37: prevista, confirmada.** 54/60 códigos com $g_1>10^{-6}$: $\varphi=0{,}890$, $\operatorname{dp}=0{,}198$, faixa $[0{,}148;\,0{,}999]$; por faixa de $\theta$: $0{,}93\pm0{,}18$, $0{,}86\pm0{,}24$, $0{,}87\pm0{,}17$. Logo a constância de $\varphi$ em Haar vem de **concentração de medida** (os códigos Haar são parecidos entre si), e não de uma propriedade de Petz.
+
+**O que se mantém.** $\varphi\in[0,1]$, isto é, $F^2(\sigma_E)\le F_e(\mathrm{Petz})\le F_e(\text{ótimo})$, em **todos** os 54 códigos de Clifford perturbado ($0{,}15\le\varphi\le0{,}999$) e nos 150+ Haar: uma segunda família muito diferente. É observação robusta, **não** teorema.
+
+**O que NÃO foi provado.** A ordem acima; por que $\varphi\approx0{,}87$ em Haar $d=1$ e $\approx0{,}98$ em $d=2$; que Petz esteja no segmento $\sigma_E\to\omega^*$ (nem testei).
+
 
 ---
 
@@ -1552,6 +1568,7 @@ $b',b''$ os outros dois. Daí $F_e(\mathrm{Petz})=\frac14\bigl(1+\sum_{b\ne0}\La
 | EF1–EF6 | fidelidade de emaranhamento: produto tensorial, $F_e\le1$, desfasamento em $m$ setores ($\ge1/m$, $=1/m$ com postos iguais), apagamento $1/l^2$, desfasamento $\otimes$ apagamento $=1/(m\,l'^2)$ | `entFid_kron`, `entFid_le_one`, `one_div_card_le_entFid`, `entFid_dephase`, `entFid_erase`, `entFid_dephase_kron_erase` | `Quantum/EntanglementFidelity.lean` | `THEOREM` (aritmética dos canais-modelo; a ponte para Petz em estabilizadores é **conjectura**, §7.26) |
 | SD1–SD3 | dualidade simplética sobre $\mathbb F_2$: forma não degenerada, $\lvert S\rvert\cdot\lvert S^\perp\rvert=4^k$, $\lvert S^\perp\rvert/4^k=1/\lvert S\rvert$ | `sympForm_nondegenerate`, `card_mul_card_orthogonal`, `card_orthogonal_div` | `Codes/SymplecticDuality.lean` | `THEOREM` (só a contagem; a ponte para Petz é H17, numérica, §7.28) |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
+| H36/H37 | $\varphi$ (fração de $g_1$ recuperada por Petz): Haar concentrado ($0{,}86\pm0{,}03$, $d=1$; $0{,}98$, $d=2$), mas Clifford perturbado varia ($0{,}89\pm0{,}20$): constância em Haar é concentração de medida (§7.42) | — | `experiments/petz_numerics/recovery.py` | numérico; H37 prevista e confirmada |
 | H35/H35b | $g_1=F^2(\omega^*)-F^2(\sigma_E)\propto\delta^2$ entre códigos — **refutadas** (inclinação 1,68 e 1,66); dentro de um código $\propto t^2$ (inclinação 1,97–1,99) (§7.41) | — | `experiments/petz_numerics/recovery.py` | refutadas (numérico); escala local confirmada |
 | H33/H34 | H33 ($F_e$(Petz) $=F^2$ em $\omega=\sigma_E$) **refutada**; H34: $F_e$ ótima $=\max_\omega F(J_c,\mathbb 1/l\otimes\omega)^2$ (21 códigos, $7\times10^{-9}$; prova por Uhlmann); H31 deduzida no papel: $F_e(\mathrm{Petz})=\frac14(\sum\sqrt{p_j})^2$ ótimo em $V_p$ (§7.40) | — | `experiments/petz_numerics/recovery.py` | dedução no papel (Opus) + numérico |
 | H31/H32 | $k=1$, $\lvert E\rvert=2$ ≡ canal de Pauli com $p$ de $M$ (redução de papel, §7.39); Petz ótimo na família (104 $p$, gap $\le1{,}3\times10^{-15}$); Haar $\equiv V_p$ ($2\times10^{-15}$) | — | `experiments/petz_numerics/recovery.py` | dedução de papel + numérico; H31 conjectura |
