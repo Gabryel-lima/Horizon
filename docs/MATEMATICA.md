@@ -471,6 +471,7 @@ Norma de Hilbert–Schmidt (Frobenius) $\lVert A\rVert_F=\sqrt{\operatorname{Tr}
 |---|---|---|---|
 | AK1 | $\operatorname{Tr}(Y^\dagger D_C(\rho))=\operatorname{Tr}(D_{KL}(Y)^\dagger\rho)$ (adjunção, precisa $\omega^\dagger=\omega$) | `defect_adjoint` | `THEOREM` |
 | AK2 | $\varepsilon\ge0$: `ApproxBlind V ω ε` ⇔ `ApproxKL V ω ε` | `approxBlind_iff_approxKL` | `THEOREM` |
+| AK2′ | **sem** $\omega^\dagger=\omega$: $\operatorname{Tr}(Y^\dagger D_C(\rho))=\operatorname{Tr}(\rho\,D_{KL}(Y^\dagger))$ e `ApproxBlind V ω ε` ⇔ `ApproxKL V ω ε` (qualquer $\omega$) | `defect_adjoint'`, `hsNorm_conjTranspose`, `approxBlind_iff_approxKL'` | `THEOREM` |
 | AK3 | `ApproxBlind V ω 0` ⇔ `IsBlind V ω` | `approxBlind_zero_iff` | `THEOREM` |
 | AK0 | $\operatorname{Tr}(A^\dagger B)=\langle A,B\rangle$ (Cauchy–Schwarz) | `trace_conjTranspose_mul_eq_inner`, `norm_trace_conjTranspose_mul_le` | `THEOREM` |
 
@@ -482,7 +483,7 @@ Norma de Hilbert–Schmidt (Frobenius) $\lVert A\rVert_F=\sqrt{\operatorname{Tr}
 
 **Limitações (leia antes de citar).**
 * A norma é a de **Frobenius**, não a de **traço**/diamante. Elas se relacionam por $\lVert X\rVert_F\le\lVert X\rVert_1\le\sqrt{d}\,\lVert X\rVert_F$, então **converter perde um fator $\sqrt d$** (informalmente, não provado aqui): de HS→HS para traço→traço perde-se $\sqrt{|E|}$ (a dimensão de saída); para a norma diamante, $\sqrt{|E|\,|L|}$; no sentido inverso, $\sqrt{|L|}$. Nada aqui é uma cota em traço.
-* A hipótese $\omega^\dagger=\omega$ é usada em AK1 (e na prova de AK2 como escrita); a dualidade AK2 provavelmente vale sem ela (via $Y\mapsto Y^\dagger$), mas isso **não** foi provado. Isso importa fisicamente: em um buraco negro $d$ é exponencialmente grande.
+* A hipótese $\omega^\dagger=\omega$ é usada em AK1/AK2, mas **AK2′ a elimina**: trocando $Y\mapsto Y^\dagger$ a adjunção vira $\operatorname{Tr}(Y^\dagger D_C(\rho))=\operatorname{Tr}(\rho\,D_{KL}(Y^\dagger))$ (prova: CH2 e $\operatorname{Tr}(Y^\dagger\omega)\operatorname{Tr}\rho=\operatorname{Tr}(\rho\,\operatorname{Tr}(Y^\dagger\omega)\mathbb 1)$), e Cauchy–Schwarz com $\lVert A^\dagger\rVert_F=\lVert A\rVert_F$ dá a mesma $\varepsilon$. A adjunção AK1 em si (matrizes $M_{KL}=M_C^\dagger$) **continua falsa** para $\omega$ não hermitiana (teste numérico); o que vale é a igualdade das normas. Isso importa fisicamente: em um buraco negro $d$ é exponencialmente grande.
 * **Não** há recuperação aproximada aqui. Falta a fase 2 (Uhlmann), que **não** foi feita. O que o Mathlib oferece para ela (e o que falta: norma de traço, SVD matricial, fidelidade) está em `docs/auditoria_mathlib_fase2.md`.
 * $\omega$ foi tomado hermitiana como hipótese; não provei que a melhor $\omega$ é $\mathcal N^c(\mathbb 1/l)$ nem otimizei $\varepsilon$ em $\omega$.
 
@@ -654,7 +655,7 @@ Petz P4 (Lean)             ──►  petz_kraus: F_e = 1 em código cego (testa
 | UN1–UN2, HA1–HA2 | unicidade módulo imagem; comparação com Harlow | `reconstruction_sub_mul_kraus`, `reconstruction_agree_on_range`, `harlowOp_reconstruction`, `harlow_agrees_with_recovery` | `Quantum/ReconstructionUnique.lean` | `THEOREM` |
 | ST1–ST4 | teorema de estrutura (isometria parcial) e recíproca | `kraus_eq_sum_rot`, `harlowData_of_blind`, `blind_of_harlowData`, `structure_operator_reconstruction`, `structure_agrees_on_range` | `Quantum/HarlowStructure.lean` | `THEOREM` |
 | FQ1–FQ6 | código [[5,1,3]]: isometria, cego para cauda de 1–2 qubits, recuperação, reconstrução, não cego para 3 | `fiveV_*`, `five_tail1/2`, `five_qubit_exact_recovery`, `five_qubit_reconstruction`, `five_tail3_not_blind` | `Codes/CincoQubits.lean` | `THEOREM` |
-| AK0–AK3 | KL aproximado, fase 1 (Hilbert–Schmidt): adjunção, dualidade ε↔ε, caso ε=0 | `defect_adjoint`, `approxBlind_iff_approxKL`, `approxBlind_zero_iff` | `Quantum/ApproxBlind.lean` | `THEOREM` |
+| AK0–AK3 | KL aproximado, fase 1 (Hilbert–Schmidt): adjunção, dualidade ε↔ε (também sem ω hermitiana), caso ε=0 | `defect_adjoint`, `approxBlind_iff_approxKL`, `approxBlind_iff_approxKL'`, `approxBlind_zero_iff` | `Quantum/ApproxBlind.lean` | `THEOREM` |
 | EV0–EV4, ET1–ET3 | modelo discreto de evaporação: complemento evolui por Kraus, cegueira e recuperação persistem; linha do tempo do $[[5,1,3]]$ | `stepV_eq`, `chanC_step`, `blind_step`, `stepV_isometry`, `recovery_persists`, `five_qubit_timeline`, `five_qubit_recovery_timeline`, `emitU_isometry`, `stepV_fiveV` | `Quantum/Evaporation.lean`, `Codes/EvaporacaoCincoQubits.lean` | `THEOREM` |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
 | N1–N7 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits, escala $\varepsilon_{\rm HS}\sim|R|^{-1/2}$ (Haar, §7.7), dependência em $|E|,|L|$ (§7.8) | — | `experiments/…` | `MODEL` / numérico |

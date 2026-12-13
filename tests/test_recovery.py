@@ -246,3 +246,14 @@ def test_haar_hs_defect_grows_with_L_and_saturates_in_E():
     assert b > 1.5 * a
     big = rc.haar_hs_scaling(2, (16,), (2,), 4, 3)[(16, 2)][0]
     assert 0.6 < big < 0.85          # ≈ 1/√2, longe de 0
+
+
+def test_hs_duality_holds_without_hermitian_omega():
+    """AK2' (approxBlind_iff_approxKL'): ε_C = ε_KL mesmo com ω NÃO hermitiana (adjunção MK=MC† falha, mas as normas coincidem)."""
+    rng = np.random.default_rng(4)
+    for (l, r, e) in [(2, 4, 3), (3, 6, 3)]:
+        V = rc.haar_isometry(l, r, e, rng)
+        W = rng.normal(size=(e, e)) + 1j * rng.normal(size=(e, e))
+        ec, ek, MC, MK = rc.hs_defect_norms(V, r, e, omega=W)
+        assert abs(ec - ek) < 1e-9 * max(1.0, ec)
+        assert np.linalg.norm(MK - MC.conj().T) > 1e-3
