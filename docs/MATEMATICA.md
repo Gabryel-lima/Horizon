@@ -856,7 +856,27 @@ Junto com `entFid_petz_stabIso` (§6.27: Petz atinge $1/|S|$), Petz é ótima na
 
 **Leitura física.** O ambiente aprende os Paulis lógicos de $S$ (T2: eles são destruídos); nenhuma recuperação traz de volta mais que a fração $|S^\perp|/4^k$ do espaço de Paulis. É a cota de otimalidade numérica da §7.49, agora teorema.
 
-**O que NÃO está provado.** (a) A hipótese é **TP**: $\sum R_a^\dagger R_a=\mathbb 1$. O mapa de Petz sozinho é só trace-nonincreasing (tem $\sum M^\dagger M=S\tau S$, projetor no suporte), então o teorema não se aplica a ele diretamente; a versão TP (completando com um Kraus no complemento do suporte) só pode **aumentar** $F_e$ e fica então $\le1/|S|$ pelo teorema e $\ge1/|S|$ pela §6.27, logo $=1/|S|$, mas essa completação não foi formalizada. (b) Vale para `StabIso` (inclui toda a família HP–Clifford, §6.28–6.29). (c) Só $\sigma\propto\mathbb 1$.
+**O que NÃO está provado.** (a) ~~Petz TP~~ **resolvido na §6.32**. A hipótese é **TP**: $\sum R_a^\dagger R_a=\mathbb 1$. O mapa de Petz sozinho é só trace-nonincreasing (tem $\sum M^\dagger M=S\tau S$, projetor no suporte), então o teorema não se aplica a ele diretamente; a versão TP (completando com um Kraus no complemento do suporte) só pode **aumentar** $F_e$ e fica então $\le1/|S|$ pelo teorema e $\ge1/|S|$ pela §6.27, logo $=1/|S|$, mas essa completação não foi formalizada. (b) Vale para `StabIso` (inclui toda a família HP–Clifford, §6.28–6.29). (c) Só $\sigma\propto\mathbb 1$.
+
+### 6.31 Forma física: $W$ age só em $(B,m)$ e é a identidade em $R_e$ — `Horizon/Codes/HPPhysical.lean`
+
+`THEOREM` (Lean, sem `sorry`; axiomas padrão). `idKron nB W` $=\mathbb 1_{R_e}\otimes W$ em $n_B+n$ qubits (concatenação de qubits, `Fin.appendEquiv`). Provado: `idKron_unitary` ($W$ unitário $\Rightarrow$ $\mathbb 1\otimes W$ unitário), `idKron_isCl` ($W$ Clifford $\Rightarrow$ $\mathbb 1\otimes W$ Clifford: $(\mathbb 1\otimes W)(P_u\otimes P_v)=c\,(P_u\otimes P_{v'})(\mathbb 1\otimes W)$) e **`entFid_hp_physical`**: para $W$ Clifford unitário em $(B,m)$ ($n_B+k$ qubits),
+$$V|m\rangle=(\mathbb 1_{R_e}\otimes W)\big(|\Phi\rangle_{R_eB}\otimes|m\rangle\big),\qquad F_e(\mathcal R_{\rm Petz}\circ\mathcal N)=\frac1{|S|},$$
+com a saída regrupada em $R\otimes E$ ($r+e=n_B+(n_B+k)$).
+
+**Leitura física.** É exatamente a construção de Hayden–Preskill da §7.50 (a menos da ordem dos qubits $(B,m)$ vs. $(m,B)$, que é uma permutação, e permutações são Clifford: §6.29), agora sem passar por "qualquer Clifford nos $N$ qubits".
+
+**O que NÃO está provado.** (a) A ordem $(B,m)$ em vez de $(m,B)$: um $W$ que age em $(m,B)$ equivale a $W\circ\mathrm{swap}$ (Clifford), não formalizado como lema. (b) Só $\sigma\propto\mathbb 1$. (c) $W$ qualquer Clifford: nenhuma hipótese sobre $d$, $|E|$ ou $S$ (o tamanho de $S$ depende de $W$).
+
+### 6.32 O mapa de Petz completado a canal TP tem $F_e=1/|S|$ — `Horizon/Codes/StabilizerPetzTP.lean`
+
+`THEOREM` (Lean, sem `sorry`; axiomas padrão), **condicional a `StabIso`**. O Petz $M_a=sK_a^\dagger S$ é só trace-nonincreasing ($\sum M_a^\dagger M_a=\Pi=S\tau S$, projetor no suporte, `petz_tp`). `tpPetz` acrescenta $M'_j=|i_0\rangle\langle j|(\mathbb 1-\Pi)$, $j\in R$: $\sum_jM_j'^\dagger M_j'=(\mathbb 1-\Pi)^2=\mathbb 1-\Pi$ (`tpPetz_tp`, usa `IsPinvSqrt.proj_herm`, `proj_idem`), logo $\sum M^\dagger M=\mathbb 1$. Então (`StabIso.entFid_tpPetz`)
+$$F_e(\{\texttt{tpPetz}_x\,K_c\})=\frac1{|S|}.$$
+*Prova.* $\le$: cota de otimalidade (§6.30, o canal é TP). $\ge$: $F_e=\sum|\operatorname{Tr}M_i|^2/d^2$ só cresce ao acrescentar Kraus (`entFid_le_of_sum`) e a subfamília de Petz tem $F_e=1/|S|$ (§6.27).
+
+**Leitura física.** Fechar o Petz para um canal verdadeiro (probabilidade 1) não muda nada: o que ele não recupera já é o teto $1/|S|$, e o suporte extra só entra com peso não negativo.
+
+**O que NÃO está provado.** (a) A completação escolhida ($|i_0\rangle\langle j|$) é uma entre muitas; o teorema dá $F_e=1/|S|$ para ela, e a cota vale para qualquer outra. (b) Só $\sigma\propto\mathbb 1$.
 
 ## 7. Modelos numéricos e semiclássicos (Python)
 
@@ -1894,6 +1914,8 @@ e $\Lambda_b\le F_a$ (H20, §7.30) é, neste modelo, **Cauchy–Schwarz**. A igu
 | H17-HP | $F_e(\mathcal R_{\rm Petz}\circ\mathcal N)=1/|S|$ para $V=UV_0$, $V_0$ = Bell⊗identidade, $U$ unitária que leva Paulis em Paulis (HP–Clifford) | `StabIso.mapClifford`, `hpBase`, `entFid_hp_clifford` | `Codes/HPClifford.lean`, `Codes/HPBase.lean` | `THEOREM` (§6.28); $U$ concreto: §6.29 |
 | H17-C | $F_e=1/|S|$ para qualquer Clifford $W$ (`IsCl`) e para todo circuito de $H$, $S$, CNOT; $H$, $S$, CNOT, permutações são Clifford unitários | `entFid_hp_cliffordN`, `entFid_hp_circuit`, `circMat_clifford`, `hGate_isCl`, `sGate_isCl`, `permMat_isCl` | `Codes/HPCliffordN.lean` | `THEOREM` (§6.29) |
 | H17-OPT | nenhuma recuperação TP supera $F_e=1/|S|$ para `StabIso` (inclui HP–Clifford) | `entFid_le_inv_card`, `re_trace_le`, `krausMap_pauli_of_not_mem` | `Codes/StabilizerOptimal.lean` | `THEOREM` (§6.30) |
+| H17-PHYS | forma física $V=(\mathbb 1_{R_e}\otimes W)(\lvert\Phi\rangle\otimes\lvert m\rangle)$: $F_e=1/\lvert S\rvert$ para $W$ Clifford em $(B,m)$ | `idKron_isCl`, `entFid_hp_physical` | `Codes/HPPhysical.lean` | `THEOREM` (§6.31) |
+| H17-TP | Petz completado a canal TP tem $F_e=1/\lvert S\rvert$ exato | `tpPetz_tp`, `entFid_tpPetz` | `Codes/StabilizerPetzTP.lean` | `THEOREM` condicional a `StabIso` (§6.32) |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
 | H43 | em $V_p$ ($k=1$, $\lvert E\rvert=2$): $\Lambda_b=F_a\cos\alpha_{ab}$ (Cauchy–Schwarz, $7\times10^{-16}$); folga $B-F_e=\frac14\sum_b(\min_{a\ne b}F_a-\Lambda_b)$, zero em uniforme/puro/$(\frac12,\frac12,0,0)$, média $0{,}026$ genérica (§7.48) | — | `experiments/petz_numerics/recovery.py` | dedução no papel + numérico (confirmada) |
 | H41/H42 | gradiente de $F^2$ em $\omega=\mathbb 1/e$: H41 ($\gamma\propto e^{-0{,}5}$) refutada ($+1{,}49$); H42 ($\kappa$ constante em $e$, $d=2$) refutada (17%); $\kappa\approx0{,}078$ ($d=1$) vs $0{,}013$ ($d=2$) (§7.46) | — | `experiments/petz_numerics/recovery.py` | refutadas (numérico) |
