@@ -1576,6 +1576,16 @@ Em Clifford exato $F_a\in\{0,1\}$ ($F_a=0\iff a\in S$) e $B(V)=\lvert S^\perp\rv
 
 **O que NÃO foi provado.** (a) $n\le6$ qubits, $k=1$, $N=20$, $\tau$ fixo por etapa (não varri $\tau$ entre scrambling parcial e total). (b) A lei $1-F_e\sim4^{-d}$ é observação, não ajuste nem prova. (c) “Buraco velho” = $n_B$ qubits **perfeitamente** emaranhados com $R_e$ (o mesmo Bell de HP); um buraco com emaranhamento parcial com a radiação antiga não foi simulado. (d) SYK por etapa, instância independente a cada passo (não um Hamiltoniano único contínuo). (e) $d$ limitado a $n-1$. (f) Nada em Lean.
 
+### 7.60 Simulador, fase 4: quanto vale a radiação antiga? (pré-registro H60)
+
+`MODEL`. Resposta ao item 1 das condições de §7.59 (decodificador usa $R_e$) e ao item (c) (buraco “velho” = Bell perfeito). Cada qubit de $B$ é emaranhado com um qubit de $R_e$ no estado $\cos\theta\lvert00\rangle+\sin\theta\lvert11\rangle$ ($\theta=\pi/4$: Bell, buraco velho; $\theta=0$: produto, buraco “jovem”, sem emaranhamento com a radiação antiga). Um embaralhamento SYK$_4$ $U$ ($\tau=10$, $n=k+n_B=5$ qubits, $k=1$, $n_B=4$) age em $(m,B)$; $D$ são os $d$ primeiros qubits de saída e $Z$ os restantes. Dois decodificadores, ambos Petz com $\sigma=\mathbb 1/l$: **com $R_e$** ($R=D\otimes R_e$, $E=Z$) e **sem $R_e$** ($R=D$, $E=Z\otimes R_e$, isto é, a radiação antiga é inacessível). Em $\theta=\pi/4$ o primeiro coincide com `hp_code_from_unitary` (testado).
+
+> **H60.** (a) Sem $R_e$ e com $\theta=\pi/4$: $\bar F_e(d=2)\le0{,}6$ e a diferença para o caso com $R_e$ é $\ge0{,}3$ em $d=2$. (b) Com $R_e$, $d=2$ e $d=3$: $\bar F_e(\theta=0)<\bar F_e(\pi/8)<\bar F_e(\pi/4)$ (médias estritamente ordenadas). *Refutação:* qualquer uma falha.
+
+**Protocolo (fixado antes de rodar).** $N=20$ instâncias SYK (semente 6001), $\theta\in\{0,\pi/8,\pi/4\}$, $d=1,\dots,5$, as duas decodificações. Registro $\bar F_e$ e desvio-padrão amostral. Limite declarado: $n=5$, $k=1$.
+
+**O que NÃO foi provado (a preencher).**
+
 ## 8. Ligação entre as camadas
 
 ```text
