@@ -459,6 +459,33 @@ Em palavras: $V=(W\otimes\mathbb 1_E)(\mathbb 1_L\otimes|\chi\rangle)$, com $|\c
 
 **Escopo — o que NÃO foi formalizado.** Só os cortes com $E$ = *cauda* de 1, 2 e 3 qubits. Que **todo** $E$ com $|E|\le2$ (10 pares) seja cego decorre da simetria cíclica do código e de permutações de qubits, mas isso **não** está em Lean (hoje só no espelho numérico, `five_qubit_blindness`). Tampouco foi formalizado que $V$ é a projeção do estabilizador $XZZXI$ (as amplitudes são dadas explicitamente e conferidas contra o Python por `test_lean_five_qubit_amplitudes_match_python`), nem que $d=3$ como propriedade do estabilizador. Para FQ6 basta um corte (3 qubits na cauda); ele não prova sozinho que *nenhum* conjunto de 3 qubits é cego.
 
+### 6.12 Knill–Laflamme aproximado, fase 1: dualidade em norma de Hilbert–Schmidt — `Horizon/Quantum/ApproxBlind.lean`
+
+**Por que uma "fase 1".** O teorema aproximado completo (Kretschmann–Schlingemann–Werner; Bény–Oreshkov) diz, em palavras: se $\mathcal N^c$ está $\varepsilon$-perto de um canal constante, existe recuperação com erro $O(\sqrt\varepsilon)$. A prova usa **unicidade de Stinespring/Uhlmann** e normas de traço/diamante; nada disso existe no Mathlib. Esta seção prova a parte **puramente algébrica**, que é o alicerce: a equivalência entre "complemento quase constante" e "Knill–Laflamme quase satisfeito".
+
+**Definições.** Seja $\omega=\omega^\dagger$ em $E$. Defeito de cegueira e defeito de Knill–Laflamme:
+$$D_C(\rho)=\mathcal N^c(\rho)-\operatorname{Tr}(\rho)\,\omega,\qquad D_{KL}(Y)=V^\dagger(\mathbb 1\otimes Y)V-\operatorname{Tr}(Y\omega)\,\mathbb 1 .$$
+Norma de Hilbert–Schmidt (Frobenius) $\lVert A\rVert_F=\sqrt{\operatorname{Tr}A^\dagger A}$ (`hsNorm`). `ApproxBlind V ω ε`: $\lVert D_C(\rho)\rVert_F\le\varepsilon\lVert\rho\rVert_F\ \forall\rho$. `ApproxKL V ω ε`: $\lVert D_{KL}(Y)\rVert_F\le\varepsilon\lVert Y\rVert_F\ \forall Y$.
+
+| ID | Enunciado | Lean | Etiqueta |
+|---|---|---|---|
+| AK1 | $\operatorname{Tr}(Y^\dagger D_C(\rho))=\operatorname{Tr}(D_{KL}(Y)^\dagger\rho)$ (adjunção, precisa $\omega^\dagger=\omega$) | `defect_adjoint` | `THEOREM` |
+| AK2 | $\varepsilon\ge0$: `ApproxBlind V ω ε` ⇔ `ApproxKL V ω ε` | `approxBlind_iff_approxKL` | `THEOREM` |
+| AK3 | `ApproxBlind V ω 0` ⇔ `IsBlind V ω` | `approxBlind_zero_iff` | `THEOREM` |
+| AK0 | $\operatorname{Tr}(A^\dagger B)=\langle A,B\rangle$ (Cauchy–Schwarz) | `trace_conjTranspose_mul_eq_inner`, `norm_trace_conjTranspose_mul_le` | `THEOREM` |
+
+**Prova de AK1.** Por CH2 (`trace_mul_chanC`), $\operatorname{Tr}(Y^\dagger\mathcal N^c(\rho))=\operatorname{Tr}(\rho\,V^\dagger(\mathbb 1\otimes Y^\dagger)V)=\operatorname{Tr}((V^\dagger(\mathbb 1\otimes Y)V)^\dagger\rho)$, pois $(\mathbb 1\otimes Y)^\dagger=\mathbb 1\otimes Y^\dagger$. O termo constante: $\operatorname{Tr}(Y^\dagger\operatorname{Tr}(\rho)\omega)=\operatorname{Tr}(\rho)\operatorname{Tr}(Y^\dagger\omega)$ e $\overline{\operatorname{Tr}(Y\omega)}=\operatorname{Tr}(\omega^\dagger Y^\dagger)=\operatorname{Tr}(Y^\dagger\omega)$ (usa $\omega^\dagger=\omega$).
+
+**Prova de AK2 (⇐; a outra direção é simétrica).** Fixe $\rho$ e $X=D_C(\rho)$. Por AK1 com $Y=X$: $\lVert X\rVert_F^2=\operatorname{Tr}(X^\dagger X)=\operatorname{Tr}(D_{KL}(X)^\dagger\rho)\le\lVert D_{KL}(X)\rVert_F\lVert\rho\rVert_F\le\varepsilon\lVert X\rVert_F\lVert\rho\rVert_F$ (Cauchy–Schwarz e hipótese). Se $\lVert X\rVert_F>0$, divida por ele; se $=0$ é trivial.
+
+**Leitura física.** "O ambiente aprende pouco" (complemento quase constante) e "os operadores do ambiente quase não se distinguem no código" (KL aproximado) são **a mesma condição**, com a **mesma** constante $\varepsilon$ — é a versão quantitativa do Teorema 1(2)⇔KL (BL1–BL3). O espelho numérico (`hs_defect_norms`, `test_hs_duality_*`) verifica diretamente a adjunção AK1 (as matrizes dos superoperadores nas bases de unidades matriciais satisfazem $M_{KL}=M_C^\dagger$ para $\omega$ hermitiana, e **não** para $\omega$ não hermitiana) e que as normas de operador HS→HS coincidem, em isometrias de Haar. **Este $\varepsilon$ é o da norma HS→HS; não é comparável diretamente ao $\varepsilon$ (diamante) de KSW/Bény–Oreshkov.**
+
+**Limitações (leia antes de citar).**
+* A norma é a de **Frobenius**, não a de **traço**/diamante. Elas se relacionam por $\lVert X\rVert_F\le\lVert X\rVert_1\le\sqrt{d}\,\lVert X\rVert_F$, então **converter perde um fator $\sqrt d$** (informalmente, não provado aqui): de HS→HS para traço→traço perde-se $\sqrt{|E|}$ (a dimensão de saída); para a norma diamante, $\sqrt{|E|\,|L|}$; no sentido inverso, $\sqrt{|L|}$. Nada aqui é uma cota em traço.
+* A hipótese $\omega^\dagger=\omega$ é usada em AK1 (e na prova de AK2 como escrita); a dualidade AK2 provavelmente vale sem ela (via $Y\mapsto Y^\dagger$), mas isso **não** foi provado. Isso importa fisicamente: em um buraco negro $d$ é exponencialmente grande.
+* **Não** há recuperação aproximada aqui. Falta a fase 2 (Uhlmann), que **não** foi feita.
+* $\omega$ foi tomado hermitiana como hipótese; não provei que a melhor $\omega$ é $\mathcal N^c(\mathbb 1/l)$ nem otimizei $\varepsilon$ em $\omega$.
+
 ---
 
 ## 7. Modelos numéricos e semiclássicos (Python)
@@ -565,7 +592,8 @@ Petz P4 (Lean)             ──►  petz_kraus: F_e = 1 em código cego (testa
 | UN1–UN2, HA1–HA2 | unicidade módulo imagem; comparação com Harlow | `reconstruction_sub_mul_kraus`, `reconstruction_agree_on_range`, `harlowOp_reconstruction`, `harlow_agrees_with_recovery` | `Quantum/ReconstructionUnique.lean` | `THEOREM` |
 | ST1–ST4 | teorema de estrutura (isometria parcial) e recíproca | `kraus_eq_sum_rot`, `harlowData_of_blind`, `blind_of_harlowData`, `structure_operator_reconstruction`, `structure_agrees_on_range` | `Quantum/HarlowStructure.lean` | `THEOREM` |
 | FQ1–FQ6 | código [[5,1,3]]: isometria, cego para cauda de 1–2 qubits, recuperação, reconstrução, não cego para 3 | `fiveV_*`, `five_tail1/2`, `five_qubit_exact_recovery`, `five_qubit_reconstruction`, `five_tail3_not_blind` | `Codes/CincoQubits.lean` | `THEOREM` |
-| — | extensão a unitária, todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
+| AK0–AK3 | KL aproximado, fase 1 (Hilbert–Schmidt): adjunção, dualidade ε↔ε, caso ε=0 | `defect_adjoint`, `approxBlind_iff_approxKL`, `approxBlind_zero_iff` | `Quantum/ApproxBlind.lean` | `THEOREM` |
+| — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
 | N1–N5 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits | — | `experiments/…` | `MODEL` / numérico |
 
 **Como verificar tudo.**
