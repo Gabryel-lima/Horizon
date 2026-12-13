@@ -2112,3 +2112,36 @@ make check FILE=Horizon/Quantum/Recovery.lean   # imprime #print axioms (só os 
 lake build                                      # biblioteca inteira
 .venv/bin/python -m pytest -q                   # testes numéricos (inclui o espelho da seção 7.5)
 ```
+
+## 10. Síntese: o que o projeto mostra e o que não mostra
+
+`MODEL`. Esta seção resume, em um lugar, o alcance de tudo o que está acima. Ela **não** adiciona resultado novo; cada linha aponta para a seção onde a afirmação é justificada.
+
+### 10.1 Três camadas, com forças diferentes
+
+| Camada | O que é | Força | Onde |
+|---|---|---|---|
+| **Lean** (`THEOREM`) | Teorema 1 (recuperação exata ⇔ complemento cego); para códigos de estabilizador/HP–Clifford: $F_e(\mathcal R_{\rm Petz}\circ\mathcal N)=1/\lvert S\rvert$, ótimo entre recuperações TP, atingido por uma completação TP do Petz; vale para qualquer Clifford unitário, circuitos de $H,S,$CNOT, forma $\mathbb 1_{R_e}\otimes W$ e **toda** carta $R\otimes E$ | Verificado pelo Lean; axiomas padrão; só $\sigma\propto\mathbb 1$ | §3–§6.32 |
+| **Papel** (`THEOREM` não formalizado) | Cota $\Lambda_{bb}\le F(\sigma_+,\sigma_-)$ para toda recuperação ($k=1$, estados puros); simetria de Pauli $F_e(\sigma)=F_e(P\sigma P^\dagger)$ | Prova revisada por mim e pelo Opus (§7.30) ou só por mim (§7.55); **sem** revisão humana externa | §7.30, §7.55 |
+| **Numérica** (`MODEL`) | Hipóteses pré-registradas H18–H60; simulador (§7.57–§7.60) | Evidência, não prova; $n\le9$ qubits | §7 |
+
+### 10.2 O que as simulações mostram (e só isso)
+
+1. **Clifford é um caso especial.** O resultado exato ($F_e=1/\lvert S\rvert$) não descreve o regime caótico: com scramblers caóticos (Haar, SYK$_4$ com $N=10$, circuitos locais com $\ge4$ portas $T$) a cota $B(V)$ de §7.56 vale (nunca violada) mas fica frouxa (§7.56–§7.58). SYK satura no valor de Haar em $t\sim5$–$10$ ($J=1$).
+2. **Emitir um qubit por vez equivale a um só embaralhamento** quando cada etapa embaralha de verdade ($\tau=10$): diferença $\le0{,}003$ em $\bar F_e$ (§7.59). Com $\tau$ abaixo do tempo de scrambling o resultado é **trivial** (o diário ainda está no qubit emitido).
+3. **A recuperação rápida (Hayden–Preskill) depende da radiação antiga.** Com $n=5$, $k=1$: com $R_e$, $\bar F_e(d=2)=0{,}95$; sem $R_e$, $0{,}27$ ($\approx1/4$, nível de “não recuperar”). Buraco jovem só recupera depois de emitir mais da metade dos qubits (§7.60).
+
+### 10.3 O que o projeto **não** mostra
+
+* **Nada sobre buracos negros reais.** O modelo é “código quântico + scrambler” com $n\le9$ qubits; SYK com $N=10$ Majoranas não é o limite de $N$ grande nem gravidade semiclássica.
+* **Nenhuma afirmação sobre o paradoxo da informação.** A recuperação aqui é um fato da estrutura de informação do modelo, com um decodificador que **conhece** $V$ e tem acesso a $R_e$; não trata complexidade do decodificador, nem a “firewall”, nem a dinâmica semiclássica do interior (§1 do plano).
+* **Só $\sigma\propto\mathbb 1$ em Lean.** Para $\sigma$ genérico há uma simetria provada no papel (§7.55) e evidência numérica de $F_e(\sigma)\ge F_{\rm pred}(\sigma)$ (H49), mas **nenhuma fórmula fechada**.
+* **Cota justa fora de Clifford:** não existe. $B(V)$ é justa em Clifford e frouxa em Haar; o caso intermediário (§7.57) mostra justeza **por caso**, sem regra.
+* **Dopagem genuína** (um qubit de $T$ cruzando o corte $R/E$) foi pouco amostrada.
+
+### 10.4 Problemas abertos, em ordem de custo crescente
+
+1. Revisão humana externa dos enunciados de `StabIso` e dos teoremas finais (§6.25–6.32): reduz risco de erro sistemático compartilhado por mim e pelo Opus.
+2. Lei de escala de $1-F_e(d)$ com $n$ maior e $k\ge2$, com ajuste e barras de erro (observação $\sim4^{-d}$ de §7.59 é só $k=1$, $n\le6$).
+3. Cota justa para códigos não Clifford genéricos; prova de H49, H51 ($k\ge2$, estados mistos).
+4. Fórmula fechada de $F_e(\sigma)$ e formalização do Petz com $\sigma$ genérico em Lean.
