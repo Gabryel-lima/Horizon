@@ -16,6 +16,8 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "experiments" / "petz_numerics"))
 import recovery as rc  # noqa: E402
+sys.path.insert(0, str(ROOT / "experiments" / "figures"))
+from figcheck import save_fig as _save  # noqa: E402
 
 OUT = ROOT / "docs" / "figuras"
 OUT.mkdir(parents=True, exist_ok=True)
@@ -23,6 +25,10 @@ plt.rcParams.update({"mathtext.fontset": "cm", "font.family": "serif", "font.siz
                      "grid.alpha": 0.3, "figure.dpi": 150, "savefig.bbox": "tight"})
 C = ["#0072B2", "#D55E00", "#009E73", "#CC79A7"]   # paleta Okabe–Ito (daltônicos)
 N = 20
+
+
+def save_fig(fig, name: str) -> None:
+    _save(fig, OUT / name)
 
 
 def fig_petz() -> None:
@@ -49,7 +55,7 @@ def fig_petz() -> None:
         a.set_xlabel(r"dimensão da radiação acessível $|R|$"); a.set_ylabel(yl); a.legend()
     ax[0].set_title("(a) Infidelidade de Petz")
     ax[1].set_title(f"(b) Distância do complemento a cego  [$|L|=2$, N={N}]")
-    fig.savefig(OUT / "fig1_petz_vs_R.png"); plt.close(fig)
+    save_fig(fig, "fig1_petz_vs_R.png")
 
 
 def fig_five_qubit() -> None:
@@ -76,7 +82,7 @@ def fig_five_qubit() -> None:
     ax[1].plot(ks, [f[1] for f in fe], "ko", label=r"máx.")
     ax[1].set_xlabel(r"qubits no ambiente $|E|$"); ax[1].set_ylabel(r"$F_e(R_{\rm Petz}\circ N)$")
     ax[1].set_title("(b) Fidelidade de emaranhamento (Petz)"); ax[1].legend()
-    fig.savefig(OUT / "fig2_five_qubit.png"); plt.close(fig)
+    save_fig(fig, "fig2_five_qubit.png")
 
 
 def fig_page_time() -> None:
@@ -90,7 +96,7 @@ def fig_page_time() -> None:
     ax.plot([e0], [1 - (e0 / (1 + e0)) ** 1.5], "o", color=C[1])
     ax.set_xlabel(r"entropia emitida por entropia perdida, $\eta$ (parâmetro do MODELO)")
     ax.set_ylabel("fração (adimensional)"); ax.set_title("Tempo de Page sob H1–H3 (independe de $M_0$)")
-    ax.legend(); fig.savefig(OUT / "fig3_page_time.png"); plt.close(fig)
+    ax.legend(); save_fig(fig, "fig3_page_time.png")
 
 
 def fig_evaporation() -> None:
@@ -105,7 +111,7 @@ def fig_evaporation() -> None:
     ax[1].axvline(2.5, color="gray", ls="--", lw=1, label="guia visual: $t=3$")
     ax[1].set_xlabel(r"qubits emitidos $t$"); ax[1].set_ylabel(r"$I(L':R_t)$ (bits)")
     ax[1].set_title(r"(b) Informação mútua: salto em $t=3$ (exato, $N=1$)"); ax[1].legend()
-    fig.savefig(OUT / "fig4_evaporation_timeline.png"); plt.close(fig)
+    save_fig(fig, "fig4_evaporation_timeline.png")
 
 
 def fig_haar_scaling() -> None:
@@ -122,7 +128,7 @@ def fig_haar_scaling() -> None:
     ax.set_xticks(rs); ax.set_xticklabels([str(r) for r in rs]); ax.minorticks_off()
     ax.set_xlabel(r"$|R|$"); ax.set_ylabel(r"$\varepsilon_{\rm HS}$ (norma HS$\to$HS)")
     ax.set_title(rf"Haar, $|L|={l}$, $N={Nn}$ (média $\pm$ desvio-padrão)"); ax.legend(fontsize=7)
-    fig.savefig(OUT / "fig5_haar_hs_scaling.png"); plt.close(fig)
+    save_fig(fig, "fig5_haar_hs_scaling.png")
 
 
 def fig_haar_l_e() -> None:
@@ -148,7 +154,7 @@ def fig_haar_l_e() -> None:
     ax[1].set_xscale("log"); ax[1].set_xticks(ls); ax[1].set_xticklabels([str(x) for x in ls]); ax[1].minorticks_off()
     ax[1].set_xlabel(r"$|L|$"); ax[1].set_ylabel(r"$\varepsilon_{\rm HS}$")
     ax[1].set_title(rf"(b) $|R|={r0}$, $|E|={e0}$ ($N={Nn}$)", fontsize=9); ax[1].legend()
-    fig.savefig(OUT / "fig6_haar_l_e.png"); plt.close(fig)
+    save_fig(fig, "fig6_haar_l_e.png")
 
 
 def fig_emission_step() -> None:
@@ -173,7 +179,7 @@ def fig_emission_step() -> None:
     ax[1].set_xlabel(r"$|E|$"); ax[1].set_ylabel(r"norma HS$\to$HS em traço nulo")
     ax[1].set_xticks(es2)
     ax[1].set_title("(b) otimização local, 4 sementes (desvio $<10^{-6}$)", fontsize=9); ax[1].legend(fontsize=8)
-    fig.savefig(OUT / "fig7_emission_step.png"); plt.close(fig)
+    save_fig(fig, "fig7_emission_step.png")
 
 
 def fig_stabilizer_hp() -> None:
@@ -212,7 +218,7 @@ def fig_stabilizer_hp() -> None:
     ax[2].loglog(ns, np.array(ns) * 2.0, "k--", lw=1, label=r"guia visual $\propto n$")
     ax[2].set_xticks(ns); ax[2].set_xticklabels([str(v) for v in ns]); ax[2].minorticks_off(); ax[2].set_xlabel(r"$n=k+n_B$"); ax[2].set_ylabel(r"$t^*$ (portas)"); ax[2].legend(fontsize=7)
     ax[2].set_title(f"(c) tempo de scrambling; $S={S}$ por ponto", fontsize=9)
-    fig.savefig(OUT / "fig8_stabilizer_hp.png"); plt.close(fig)
+    save_fig(fig, "fig8_stabilizer_hp.png")
 
 
 if __name__ == "__main__":

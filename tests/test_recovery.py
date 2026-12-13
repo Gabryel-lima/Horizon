@@ -3,6 +3,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import pytest
 from scipy.stats import unitary_group
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments" / "petz_numerics"))
@@ -449,3 +450,19 @@ def test_stabilizer_tableau_matches_unitary_and_exact_count():
     assert sh.union_bound(1, 3, 2) >= sh.uniform_leak_prob_exact(3, 2)
     c = sh.leak_curve(3, 1, 2, (0, 200), 500, 1)
     assert c[0][0] == 0.0 and 0.08 < c[200][0] < 0.26
+
+
+def test_figcheck_rejects_overlap_and_accepts_clean(tmp_path):
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments" / "figures"))
+    import matplotlib.pyplot as plt
+    import figcheck
+    x = np.linspace(0, 1, 30)
+    fig, ax = plt.subplots(); ax.plot(x, x, label="legenda sobre a linha"); ax.legend(loc="center")
+    with pytest.raises(RuntimeError, match="sobrepostos"):
+        figcheck.save_fig(fig, tmp_path / "ruim.png")
+    plt.close(fig)
+    fig, ax = plt.subplots(); ax.plot(x, x, label="legenda fora"); ax.legend(loc="upper left", bbox_to_anchor=(1.02, 1))
+    figcheck.save_fig(fig, tmp_path / "boa.png")
+    assert (tmp_path / "boa.png").exists()
