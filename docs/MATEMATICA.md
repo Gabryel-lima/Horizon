@@ -1613,6 +1613,43 @@ com $\lambda_i$ os autovalores de $J_c$ ($F(\rho,\mathbb 1/N)=\operatorname{Tr}\
 
 **O que NÃO foi provado.** Qualquer lei para $\kappa(e,d)$; o valor de $\hat h$; $e>64$; Clifford/$k\ge2$.
 
+### 7.47 Síntese: o que as §7.29–§7.46 (H18–H42) estabelecem, o que refutam, e como não me enganar de novo
+
+Leia esta seção antes das §7.29–§7.46. Como na §7.27: diz **de que tipo** é cada afirmação. Nenhuma é teorema em Lean. Todas valem para o modelo Hayden–Preskill (HP) de poucos qubits ($n\le8$; $k=1$ salvo menção) e não dizem nada sobre um buraco negro real.
+
+**O que se sustenta**
+
+| # | Afirmação | Tipo | Onde |
+|---|---|---|---|
+| 1 | Para **toda** recuperação $\mathcal R$ e todo par de Paulis lógicos anticomutantes $(a,b)$: $\lVert\Lambda(|+\rangle\langle-|)\rVert_1\le F(\sigma_+,\sigma_-)$, logo $\Lambda_{bb}\le F_a$ ($F=\lVert\sqrt\rho\sqrt\sigma\rVert_1$ dos estados do ambiente) | **dedução no papel** (lema das purificações + monotonia de $F$), revisada pelo Opus; numérico em $\ge2\,900$ pares (Clifford, perturbado, Haar, recuperações aleatórias) | §7.29–7.30 |
+| 2 | $F_e(\mathcal R\circ\mathcal N)\le B=\frac14(1+\sum_b\min_{a\perp b}F_a)$ ($k=1$); exata em Clifford, **frouxa** em Haar ($0{,}12$ em $d=1$, estável até $n=8$; pico em $d=1$, nula em $d=0$) | consequência de 1 + numérico | §7.31–7.33, 7.43 |
+| 3 | $F_e^{\rm ótima}=\max_\omega F(J_c,\frac{\mathbb 1}{l}\otimes\omega)^2$ (identidade por entrada, atribuída a Bény–Oreshkov **de memória**) | esboço por Uhlmann (Opus) + $31$ códigos a $\le10^{-8}$; **referência não conferida** | §7.40 |
+| 4 | Petz em Haar fica a $\sim6$–$8\times10^{-4}$ do ótimo, **plano** de $n=4$ a $7$ ($d=1$); não é exatamente ótimo | numérico (Reimpell–Werner; início aleatório concorda) | §7.34, 7.44 |
+| 5 | $k=1$, $\lvert E\rvert=2$: todo código HP $\equiv$ canal de Pauli ($p$ dos valores singulares com sinal de $M$); $F_e(\mathrm{Petz})=\frac14(\sum_j\sqrt{p_j})^2=F_e^{\rm ótima}$ (explica o zero exato) | dedução no papel (parte revisada pelo Opus; a **redução** HP$\to V_p$ não) + numérico | §7.39–7.40 |
+| 6 | No modelo HP, $\sigma_++\sigma_-=\frac2{\lvert E\rvert}\mathbb 1$, logo $[\sigma_+,\sigma_-]=0$ e $F=\sum_i\sqrt{\lambda_i(2/\lvert E\rvert-\lambda_i)}$ | dedução no papel + teste a $10^{-8}$ | §7.35 |
+| 7 | $F_e^{\rm ótima}\ge(\sum\sqrt{\lambda_i})^2/(l\,e)$ ($\lambda_i$ de $J_c$), erro $\approx5\times10^{-3}$, plano em $n=4,6$ | cond. a 3 + numérico | §7.45 |
+
+**O que foi refutado (e por que importa)**
+
+| Hipótese | Resultado | Lição |
+|---|---|---|
+| "H18 refutada" (PR #61) | era **bug meu** (`eigh` num Pauli anti-hermitiano); corrigido em #62 | testar entradas hermitianas; um resultado impossível (Λ$\approx$1 com $F\approx$0) denuncia o bug |
+| H25 (comutador explica ótimo$-$Petz) | variável $\equiv0$ no modelo HP | verificar se a variável pode ser $\ne0$ **antes** de prever |
+| H27 (dispersão espectral de $\sigma_+$) | Spearman $-0{,}69$, não monótona | uma só variável não explica; $d$ domina |
+| H28 (lei de potência em $\lvert R\rvert/\lvert E\rvert$) | refutada por pontos $\lvert E\rvert=2$ de gap 0 que não excluí | declarar exclusões **antes** |
+| H30 ("Petz ótimo se $\lvert E\rvert\le\lvert L\rvert$") | falso em $k=2$ | o zero exato é só de $k=1$ |
+| H33 (Petz $=F^2(\sigma_E)$) | difere até $5\times10^{-3}$ | Petz $\ne$ ponto $\omega=\sigma_E$ |
+| H35/H35b ($g_1\propto\delta^2$ entre códigos) | $1{,}68$ e $1{,}66$; dentro de um código é $1{,}97$–$1{,}99$ | lei **local** $\ne$ lei **entre** códigos |
+| H41/H42 (gradiente em $\omega=\mathbb 1/e$) | $e^{+1{,}49}$; $17\%$ de variação | normalização escolhida sem checar |
+| H38 | refutada por $0{,}0005$ (limite apertado demais) | não ajusto o critério depois |
+| (antes) H13 ($1-F_e\propto1/\lvert R\rvert$) | refutada | — |
+
+**Observações sem teste prospectivo.** $F^2(\sigma_E)\le F_e(\mathrm{Petz})\le F_e^{\rm ótima}$ em todos os $\sim150$ códigos (inclusive Clifford perturbado); $\varphi\approx0{,}87$ em Haar $d=1$ e $\approx0{,}98$ em $d=2$ é **concentração de medida** (em Clifford perturbado $\varphi$ varia de $0{,}15$ a $1{,}00$); $\kappa=\lVert G\rVert_F/(\sqrt e\,F^2)\approx0{,}078$ ($d=1$) é plano até $e=64$ mas não em $d=2$.
+
+**Como não me enganar de novo (minha leitura do padrão; $\approx$20 previsões, classificadas *depois*, então é impressão e não estatística).** As previsões que acertaram vinham de **identidade ou simetria** (H20, H21, H29–H32, H34); as que erraram eram **extrapolações de tendência** vistas em $n\le4$ ou normalizações escolhidas sem verificar (H27, H28, H41, H42, partes de H35). Protocolo adotado a partir de agora, antes de rodar qualquer hipótese: (1) a previsão decorre de uma **identidade/simetria** (cite qual) ou de um **padrão observado**? (2) se é padrão: a variável pode ser $\ne0$ e varia no conjunto testado? (3) exclusões e limiares declarados **antes**; (4) amostra e semente novas, e **outro valor** de um parâmetro estrutural ($d$, $k$) para separar concentração de medida de lei; (5) separar lei **local** (dentro de um código) de lei **entre** códigos.
+
+**O que continua em aberto.** (i) Formalizar 1 e a identidade 3 (exigem fidelidade/Uhlmann, ausentes do Mathlib); conferir a referência de 3. (ii) $k\ge2$ para tudo acima exceto a refutação de H30 e H34. (iii) Uma cota que use a complementaridade entre $F_X,F_Y,F_Z$ (não derivada; $B$ perde $0{,}12$). (iv) Por que Petz recupera $87\%$/$98\%$ de $g_1$. (v) Qualquer coisa em $n\to\infty$.
+
 
 ---
 

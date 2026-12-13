@@ -51,6 +51,7 @@ Ordem de leitura: **§0–§5** (preliminares, traço parcial, canais) → **§6
 | 7.10 | $\delta/\varepsilon^2$ | $\approx0{,}1$–$0{,}3$, sem crescer com $\lvert L\rvert$ (observação) |
 | 7.11–7.13 | passo de emissão: $\varepsilon'/\varepsilon$, norma em traço nulo, Haar vs. pior caso | Haar: $\varepsilon'/\varepsilon\approx0{,}75\ll\lvert E\rvert$; pior caso numérico $\approx\sqrt{\lvert E\rvert/2}$, fortemente não-unital |
 | 7.14–7.21 | saturação, código saturante, $\varepsilon_1$ (traço), dual em traço, CPTP, $\varepsilon_1$ de Haar, $\delta/\varepsilon^2$, traço nulo $\lvert E\rvert\le9$ | cegueira HS pequena não implica cegueira em traço; $\varepsilon_1\sim\lvert R\rvert^{-1/2}$ em Haar |
+| 7.29–7.47 | **Códigos aproximados e recuperação ótima** (H18–H42): cota $\Lambda_{bb}\le F$ para toda recuperação (papel), $F_e$ ótima como fidelidade com o complementar, Petz ótimo no canal de Pauli, folga de $B$, muitas refutações | **leia a §7.47 primeiro** (tabela de tipos e lista de refutadas); nada aqui é Lean |
 | 7.22–7.27 | **Hayden–Preskill como código**: Haar vs. Clifford, estabilizadores no tableau, decodificação de Petz, $k=2$, síntese | Clifford: $\varepsilon_1\in\{0,1\}$ e $1-F_e=1-1/\lvert S\rvert$ (conjectura); Haar: erro de Petz depende de $d$, **não** de $n_B$; ver a tabela de tipos da §7.27 |
 
 ## 4. O que **não** está provado (lista honesta)
