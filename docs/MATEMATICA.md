@@ -1445,6 +1445,12 @@ $$F_e(\mathcal R\circ\mathcal N)=\frac{1}{4^k}\sum_a\Lambda_{aa}\ \le\ \frac{\lv
 
 ---
 
+### 7.53 H48: $\mathcal R_{\rm Petz,\sigma}\circ\mathcal N$ para $\sigma$ genérico é o twirl sobre $S$? (pré-registro)
+
+`MODEL`. Até aqui (§7.50, §6.27–6.32) tudo vale para $\sigma=\mathbb 1/l$. Pergunta: para $\sigma$ **qualquer** (posto cheio), com $\mathcal R_\sigma(Y)=\sigma^{1/2}\mathcal N^\dagger(\mathcal N(\sigma)^{-1/2}Y\mathcal N(\sigma)^{-1/2})\sigma^{1/2}$ (Kraus $M_a=\sigma^{1/2}K_a^\dagger\mathcal N(\sigma)^{-1/2}$), a fidelidade de emaranhamento com entrada $\sigma$, $F_e(\sigma)=\sum_i\lvert\operatorname{Tr}(\sigma M_iK_c)\rvert^2$, coincide com a do twirl sobre $S$? **Hipótese H48:** $F_e(\sigma)=\frac1{\lvert S\rvert}\sum_{s\in S}\lvert\operatorname{Tr}(\sigma P_s)\rvert^2$ (para $\sigma=\mathbb 1/l$ dá $1/\lvert S\rvert$).
+
+**Critério de refutação (fixado antes de rodar).** 8 códigos HP–Clifford ($(k,n_B,d)\in\{(2,3,2),(2,3,3),(3,3,2),(2,4,2)\}$, 2 sementes cada, circuito de profundidade 150), $\sigma$ = matriz de Wishart $GG^\dagger/\operatorname{Tr}$ de posto cheio (semente fixa), $\lvert S\rvert$ registrado. **H48 é refutada** se $\max\lvert F_e(\sigma)-F_{\rm pred}(\sigma)\rvert>10^{-8}$ em algum caso. Se for refutada, a generalização de §6.27 para $\sigma$ genérico **não é verdadeira nessa forma** e não há o que formalizar.
+
 ## 8. Ligação entre as camadas
 
 ```text
