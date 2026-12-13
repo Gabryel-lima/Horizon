@@ -1545,6 +1545,17 @@ Em Clifford exato $F_a\in\{0,1\}$ ($F_a=0\iff a\in S$) e $B(V)=\lvert S^\perp\rv
 
 **O que NÃO foi provado.** (a) $N=10$ Majoranas, $n=5$ qubits, só dois $(k,n_B,d)$, $N=20$ instâncias, $J=1$ fixo; nenhum limite de $N$ grande. (b) **Não** medi o tempo de scrambling nem seu escalonamento com $n$ (só dois valores de $(k,n_B)$ com mesmo $n$). (c) “Satura em Haar” é só a média de $F_e$ (e um desvio-padrão); não comparei distribuições nem espectro (não verifiquei estatística de níveis tipo GUE/GOE). (d) SYK é um modelo, não gravidade; a evaporação passo a passo (emissão contínua) ainda não foi simulada. (e) Nada em Lean.
 
+### 7.59 Simulador, fase 3: evaporação passo a passo (pré-registro H57–H58)
+
+`MODEL`. Fases 1–2 (§7.57–7.58) usavam **um** embaralhamento $U$ e emitiam $d$ qubits de uma vez. Agora a emissão é **passo a passo**: o diário $m$ ($k$ qubits) entra num buraco negro $B$ ($n_B$ qubits) já maximamente emaranhado com a radiação antiga $R_e$ (buraco “velho”, como em Hayden–Preskill, §6.28). Em cada etapa $s=0,\dots,d-1$: um SYK$_4$ de tempo $\tau$ (§7.58, instância nova por etapa) age nos $n-s$ qubits que restam, e o primeiro deles é emitido. O isométrico resultante é $V_d=\text{hp\_code\_from\_unitary}(U_d)$ com $U_d=\prod_{s<d}(\mathbb 1_{2^s}\otimes W_s)$, radiação coletada $R=R_e\otimes D_d$ e ambiente $E$ = qubits restantes. Mede-se $F_e(d)$ do Petz ($\sigma=\mathbb 1/l$) e $B(V_d)$ (§7.56). **Limite declarado:** $n\le7$ qubits; SYK$_4$ de $2m$ Majoranas em cada etapa; isto é um modelo de recuperação do diário, **não** de gravidade.
+
+> **H57 (tempo de Hayden–Preskill).** Para $k=1$, $n_B\in\{3,4,5,6\}$, $\tau=2$: o menor $d$ com $\bar F_e(d)\ge0{,}99$ satisfaz $d^*\le k+3=4$ para todo $n_B$. *Refutação:* $d^*>4$ (ou $\bar F_e(4)<0{,}99$) para algum $n_B$ (média de $N=20$ instâncias).
+> **H58 (passo a passo $\approx$ um só embaralhamento).** Com $\tau=2$ e $n_B=4$, $k=1$: $\lvert\bar F_e^{\rm passo}(d)-\bar F_e^{\rm Haar}(d)\rvert\le0{,}05$ para $d=1,\dots,4$, onde Haar é um $U$ de Haar em $n$ qubits (mesmo $d$, $N=20$). *Refutação:* desvio $>0{,}05$ em algum $d$.
+
+**Protocolo (fixado antes de rodar).** $N=20$ instâncias por $(n_B,d)$ (semente 5901), Haar $N=20$ (semente 5902), $d\in\{1,\dots,5\}$. Registro $\bar F_e(d)$, desvio-padrão amostral e $\overline{B-F_e}$. Também registro, como controle, $\tau=0{,}5$ (não pré-registrado como hipótese).
+
+**O que NÃO foi provado (a preencher).**
+
 ## 8. Ligação entre as camadas
 
 ```text
