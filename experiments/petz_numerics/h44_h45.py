@@ -94,3 +94,19 @@ if __name__ == "__main__":
         print("H45 (k,nb,d,|S|,opt,opt-1/|S|):")
         for r_ in rows:
             print("  ", r_[:4], f"{r_[4]:.8f} {r_[5]:+.2e}")
+
+
+def h46(per: int = 4, seed0: int = 4601):
+    """H46 (§7.51): otimização só com inícios aleatórios; códigos com |S|>1 por varredura de sementes."""
+    rows = []
+    for k, nb, d in ((1, 3, 1), (2, 3, 2)):
+        found, sd = 0, seed0
+        while found < per:
+            sd += 1
+            V, r, e, S = clifford_case(k, nb, d, sd)
+            if len(S) == 1:
+                continue
+            found += 1
+            opt = rc.optimal_recovery_fe(V, r, e, restarts=6, iters=400, seed=sd, petz_start=False)
+            rows.append((k, nb, d, sd, len(S), opt, opt - 1 / len(S)))
+    return rows
