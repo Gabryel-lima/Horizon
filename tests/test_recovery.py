@@ -424,3 +424,9 @@ def test_hp_code_is_isometry_and_clifford_bimodal():
     assert rc.hp_trace_blindness(V, r, e, 5, 1) < 1e-9
     V, r, e = rc.hp_code_isometry(1, 2, 0, rng, "haar")
     assert rc.hp_trace_blindness(V, r, e, 5, 1) > 0.99
+
+
+def test_hp_depth_zero_is_blind_and_bimodal():
+    t = rc.hp_depth_table(1, 2, 1, (0, 20), 8, 5, 3)
+    assert t[0][0] < 1e-9 and t[0][2] == 1.0       # U = 1: o diário está em D
+    assert all(0.0 <= v[4] <= 1.0 for v in t.values())
