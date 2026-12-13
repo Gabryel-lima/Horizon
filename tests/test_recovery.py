@@ -604,3 +604,18 @@ def test_h24_optimal_recovery_between_petz_and_bound():
         assert pe - 1e-9 <= o <= B + 1e-9                         # Petz é factível; B limita toda recuperação
         assert o - pe < 0.03 and B - o > 0.05                     # H24: Petz quase ótimo, B frouxa (d=1)
         assert abs(o - o2) < 1e-4                                 # início aleatório chega ao mesmo valor
+
+
+def test_h25_refuted_commutator_and_h26_spectral_fidelity():
+    """σ_+ + σ_- = (2/e)·1 ⇒ [σ_+,σ_-]=0 (H25 refutada: a variável é identicamente 0) e
+    F = Σ √(λ(2/e−λ)) (fórmula espectral)."""
+    rng = np.random.default_rng(6060)
+    for kind in ("haar", "clifford"):
+        for d in (1, 2):
+            V, r, e = rc.hp_code_isometry(1, 3, d, rng, kind, 100)
+            for a in (1, 2, 3):
+                sp, sm = rc.env_states_pm(V, r, e, a)
+                assert np.abs(sp + sm - 2.0 / e * np.eye(e)).max() < 1e-12
+                assert np.linalg.norm(sp @ sm - sm @ sp) < 1e-12
+                F = np.linalg.svd(rc._psd_sqrt(sp) @ rc._psd_sqrt(sm), compute_uv=False).sum()
+                assert abs(F - rc.env_fidelity_spectral(sp, e)) < 1e-8

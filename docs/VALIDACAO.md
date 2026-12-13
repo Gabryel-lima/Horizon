@@ -35,6 +35,7 @@ Este documento prepara a etapa de **validação com dados**: separa o que já é
 | H22 | folga $B-F_e(\mathrm{Petz})$ em Haar ($k=1$, $d=1,2$) estabiliza em $n_B$: $\lvert$folga(5)−folga(3)$\rvert<0{,}02$ | numérico (§7.32): 0,009 ($d=1$), 0,005 ($d=2$); não refutada; correção do 0,032 de H21 (só $d=2$) | `h_fe_gap_nb` | diferença $\ge0{,}02$ |
 | H23 | folga $B-F_e(\mathrm{Petz})$ por $d$ ($k=1$, $n_B=3$, Haar): $<0{,}05$ em $d=0,3$ e máxima em $d=1$ | numérico (§7.33): 0,000; 0,118; 0,018; 0,002; não refutada; só 4 valores de $d$ | `h_fe_gap_d` | folga($d{=}0$) ou ($d{=}3$) $\ge0{,}05$, ou pico fora de $d=1$ |
 | H24 | Haar $k=1$, $n_B=3$, $d=1$: $F_e$(ótimo, LB)$-F_e$(Petz)$<0{,}03$ (B frouxa, não Petz subótimo) | numérico (§7.34): 0,0006 (máx 0,0012); inícios aleatórios concordam à 5ª casa; não é prova de otimalidade global | `h_optimal_recovery` | ótimo$-$Petz $>0{,}06$ |
+| H25 | ótimo$-$Petz $\propto c^2$, $c=\lVert[\sigma_+,\sigma_-]\rVert$ (HP, $k=1$) | **refutada**: $c\equiv0$ (σ₊+σ₋=(2/\|E\|)1 no modelo HP) com gap positivo; erro meu de formulação (§7.35) | `test_h25_*` | inclinação log–log fora de [1,5; 2,5] |
 | H4 | cegueira em HS pequena **não** implica cegueira em traço | demonstrado por **contraexemplo** (cálculo no papel + §7.15–7.16) | `h_trace_vs_hs` | (contraexemplo; é um fato) |
 
 ## 2. O que ainda precisa de dados (ordem de prioridade)

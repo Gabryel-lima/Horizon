@@ -1407,6 +1407,20 @@ Diferenças $\text{folga}(5)-\text{folga}(3)$: $0{,}009$ ($d=1$) e $0{,}005$ ($d
 
 **O que NÃO foi provado.** Otimalidade global (ver acima); nada de $k\ge2$, $n_B\ne3$; que a diferença ótimo$-$Petz seja $O(10^{-3})$ em geral (só $n=4$, $d=1,2$).
 
+### 7.35 H25 refutada (comutador) e fórmula espectral da fidelidade do ambiente (H26) — `env_states_pm`, `env_fidelity_spectral`
+
+`MODEL` + dedução no papel. **O que perguntei (§7.34):** o que controla a distância ótimo$-$Petz ($\approx6\times10^{-4}$ em Haar, $0$ em Clifford)? Sugeri a não-comutatividade $c=\max_a\lVert[\sigma^{(a)}_+,\sigma^{(a)}_-]\rVert_F$ e previ $\text{ótimo}-\text{Petz}\propto c^2$ (**H25**, refutação: inclinação log–log fora de $[1{,}5;2{,}5]$).
+
+**Resultado: H25 refutada, e de forma degenerada.** Em 60 códigos (Clifford perturbado, $\theta\in[0{,}02;1]$, $d=1$, semente 6060) $c=3\times10^{-17}$ **em todos**, enquanto ótimo$-$Petz chegou a $2{,}3\times10^{-3}$: gap positivo com $c=0$. Em Haar, idem ($c\sim10^{-17}$ com $\lVert\sigma\rVert\approx0{,}39$). A variável que propus era **identicamente zero**; um ajuste log–log nem faz sentido. Erro meu: não verifiquei se a quantidade podia ser não nula antes de formular a hipótese.
+
+**Por que $c\equiv0$ (dedução no papel).** No código de Hayden–Preskill a entrada do canal complementar com estado maximamente misto produz o marginal $\mathcal N^c(\mathbb 1/l)=\mathbb 1/|E|$ (parte do estado maximamente misto de $L\otimes B$ passado por $U$ e traçado). Logo, para $k=1$ e $\sigma_\pm=\mathcal N^c(|\pm\rangle\langle\pm|)$ ($\operatorname{Tr}\sigma_\pm=1$):
+$$\sigma_++\sigma_-=\frac{2}{|E|}\mathbb 1\ \Longrightarrow\ [\sigma_+,\sigma_-]=0\ \text{ para todo }U.$$
+**H26 (corolário, no papel).** Com $\lambda_i$ os autovalores de $\sigma_+$ (em $[0,2/|E|]$): $F(\sigma_+,\sigma_-)=\sum_i\sqrt{\lambda_i\,(2/|E|-\lambda_i)}$ (fidelidade clássica entre as distribuições comutativas). Verificado numericamente (`test_h25_*`: $\sigma_++\sigma_-=\frac2{|E|}\mathbb 1$ e fórmula espectral até $10^{-8}$, Haar e Clifford, $d=1,2$, os três Paulis).
+
+**Leitura.** (i) $F_a$ do código HP depende só do **espectro** de $\sigma_+$ (distância de $\sigma_+$ à identidade escalada), não de estrutura não comutativa; isso simplifica H20/H21 neste modelo. (ii) A pergunta fica **aberta**: o que controla ótimo$-$Petz? Uma candidata ainda não testada é a dispersão espectral de $\sigma_+$ (que já determina $F_a$); como $F_a$ determina $B$ e a folga $B-F_e$ mas não ótimo$-$Petz, não sei se basta.
+
+**O que NÃO foi provado.** A identidade vale para o modelo HP ($k=1$, entrada maximamente mista no marginal do ambiente), **não** para um código arbitrário; nada sobre o que controla ótimo$-$Petz.
+
 
 ---
 
@@ -1436,6 +1450,7 @@ Diferenças $\text{folga}(5)-\text{folga}(3)$: $0{,}009$ ($d=1$) e $0{,}005$ ($d
 | EF1–EF6 | fidelidade de emaranhamento: produto tensorial, $F_e\le1$, desfasamento em $m$ setores ($\ge1/m$, $=1/m$ com postos iguais), apagamento $1/l^2$, desfasamento $\otimes$ apagamento $=1/(m\,l'^2)$ | `entFid_kron`, `entFid_le_one`, `one_div_card_le_entFid`, `entFid_dephase`, `entFid_erase`, `entFid_dephase_kron_erase` | `Quantum/EntanglementFidelity.lean` | `THEOREM` (aritmética dos canais-modelo; a ponte para Petz em estabilizadores é **conjectura**, §7.26) |
 | SD1–SD3 | dualidade simplética sobre $\mathbb F_2$: forma não degenerada, $\lvert S\rvert\cdot\lvert S^\perp\rvert=4^k$, $\lvert S^\perp\rvert/4^k=1/\lvert S\rvert$ | `sympForm_nondegenerate`, `card_mul_card_orthogonal`, `card_orthogonal_div` | `Codes/SymplecticDuality.lean` | `THEOREM` (só a contagem; a ponte para Petz é H17, numérica, §7.28) |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
+| H25/H26 | H25 (comutador $[\sigma_+,\sigma_-]$ explica ótimo$-$Petz) **refutada** (≡0); H26: $F=\sum\sqrt{\lambda_i(2/\lvert E\rvert-\lambda_i)}$ no modelo HP (§7.35) | — | `experiments/petz_numerics/recovery.py` | refutada / dedução no papel |
 | H24 | $F_e$ ótima (limite inferior, Reimpell–Werner) $-$ $F_e$(Petz) $\approx6\times10^{-4}$ em Haar $d=1$; $B$ frouxa por $0{,}11$ (§7.34) | — | `experiments/petz_numerics/recovery.py` | numérico, hipótese não refutada |
 | H23 | folga $B-F_e(\mathrm{Petz})$ em Haar ($k=1$, $n_B=3$) em função de $d$: nula em $d=0$ ($F_e=B=\frac14$), pico em $d=1$ ($0{,}12$), $0{,}018$ em $d=2$, $0{,}002$ em $d=3$ (§7.33) | — | `experiments/petz_numerics/recovery.py` | numérico, hipótese não refutada |
 | H22 | folga $B-F_e(\mathrm{Petz})$ em Haar ($k=1$): estabiliza em $n_B$ ($d=1\approx0{,}12$, $d=2\approx0{,}024$) (§7.32) | — | `experiments/petz_numerics/recovery.py` | numérico, hipótese não refutada |
