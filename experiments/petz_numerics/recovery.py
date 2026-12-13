@@ -856,3 +856,15 @@ def direct_term_any_recovery(V: np.ndarray, r: int, e: int, Ms: list[np.ndarray]
             lam = float(np.real(sum(np.trace(Ps[b].conj().T @ (Tm @ Ps[b] @ Tm.conj().T)) for Tm in T))) / 2
             out.append((lam, D, F))
     return out
+
+
+def fe_bound_three_paulis(V: np.ndarray, r: int, e: int) -> float:
+    """H21 (k=1): B = (1 + Σ_b min_{a anticomuta com b} F_a)/4, cota (de H20) para F_e de qualquer
+    recuperação, com F_a = F(σ_+, σ_-) do Pauli lógico a (`env_fidelity_bound_pairs`)."""
+    labs, _ = petz_ptm(V, r, e, 1)
+    Ps = [logical_pauli(*lab) for lab in labs]
+    it = iter(env_fidelity_bound_pairs(V, r, e))
+    tot = 0.0
+    for b in range(1, 4):
+        tot += min(next(it)[1] for a in range(1, 4) if np.allclose(Ps[a] @ Ps[b], -Ps[b] @ Ps[a]))
+    return (1.0 + tot) / 4.0

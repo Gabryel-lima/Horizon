@@ -556,3 +556,23 @@ def test_h20_direct_term_bounded_by_env_fidelity_any_recovery():
             for lam, D, F in rc.direct_term_any_recovery(V, r, e, Ms):
                 worst_d = max(worst_d, D - F); worst_l = max(worst_l, lam - F); cnt += 1
     assert cnt > 0 and worst_d < 1e-9 and worst_l < 1e-9
+
+
+def test_h21_fe_bound_three_paulis_k1():
+    import scipy.linalg as sl
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments" / "hayden_preskill"))
+    from hayden_preskill import clifford_unitary
+    rng = np.random.default_rng(99)
+    worst, gaps = -9.0, []
+    for i in range(18):
+        U0 = clifford_unitary(4, np.random.default_rng(int(rng.integers(1 << 30))), 100)
+        G = rng.normal(size=(16, 16)) + 1j * rng.normal(size=(16, 16))
+        G = (G + G.conj().T) / 2
+        U = U0 if i < 6 else sl.expm(-1j * rng.uniform(0.02, 1) * G / np.linalg.norm(G, 2)) @ U0
+        V, r, e = rc.hp_code_from_unitary(U, 1, 3, 2)
+        fe = rc.entanglement_fidelity(V, r, e, rc.petz_kraus(V, r, e))
+        B = rc.fe_bound_three_paulis(V, r, e)
+        worst = max(worst, fe - B); gaps.append(B - fe)
+        if i < 6:
+            assert abs(B - fe) < 1e-8                      # Clifford exato: cota saturada
+    assert worst < 1e-9 and max(gaps) < 0.1

@@ -301,6 +301,31 @@ def h_direct_term_any_recovery(N: int) -> tuple[bool, str]:
     return wd < 1e-9 and wl < 1e-9, f"H20: máx(‖Λ(|+⟩⟨−|)‖₁−F)={wd:.1e}, máx(Λ_bb−F)={wl:.1e} em {cnt} pares×recuperações"
 
 
+def h_fe_bound(N: int) -> tuple[bool, str]:
+    """H21 (k=1): F_e(Petz) ≤ (1+Σ_b min_{a⊥b} F_a)/4; saturada em Clifford exato."""
+    import scipy.linalg as sl
+    from scipy.stats import unitary_group
+    sys.path.insert(0, str(ROOT / "experiments" / "hayden_preskill"))
+    from hayden_preskill import clifford_unitary
+    rng = np.random.default_rng(99)
+    worst, gap = -9.0, {"cliff": 0.0, "near": 0.0, "haar": 0.0}
+    for kind in gap:
+        for _ in range(30):
+            if kind == "haar":
+                U = unitary_group.rvs(16, random_state=rng)
+            else:
+                U0 = clifford_unitary(4, np.random.default_rng(int(rng.integers(1 << 30))), 100)
+                G = rng.normal(size=(16, 16)) + 1j * rng.normal(size=(16, 16))
+                G = (G + G.conj().T) / 2
+                U = (sl.expm(-1j * rng.uniform(0.02, 1) * G / np.linalg.norm(G, 2)) if kind == "near" else np.eye(16)) @ U0
+            V, r, e = rc.hp_code_from_unitary(U, 1, 3, 2)
+            fe = rc.entanglement_fidelity(V, r, e, rc.petz_kraus(V, r, e))
+            B = rc.fe_bound_three_paulis(V, r, e)
+            worst = max(worst, fe - B); gap[kind] = max(gap[kind], B - fe)
+    ok = worst < 1e-9 and gap["cliff"] < 1e-8
+    return ok, f"H21: máx(F_e−B)={worst:.1e}; folga máx B−F_e: Clifford {gap['cliff']:.1e}, perturbado {gap['near']:.3f}, Haar {gap['haar']:.3f}"
+
+
 CHECKS = [
     ("T", "dual_recovery_approx (HS)", t_dual_hs),
     ("T", "dual_recovery_trace (traço)", t_dual_trace),
@@ -313,6 +338,7 @@ CHECKS = [
     ("T", "tableau simplético = unitária (HP Clifford)", t_stabilizer_tableau),
     ("H", "H18: Λ_bb ≤ F(σ₊,σ₋) (códigos aproximados, k=1)", h_env_fidelity_bound),
     ("H", "H20: ‖Λ(|+⟩⟨−|)‖₁ ≤ F(σ₊,σ₋) para toda recuperação (k=1)", h_direct_term_any_recovery),
+    ("H", "H21: F_e ≤ (1+Σ_b min_{a⊥b} F_a)/4 (k=1)", h_fe_bound),
     ("H", "ε_HS(Haar) ~ |R|^{-1/2}", h_scaling),
     ("H", "δ/ε² < 0,5 (termo linear de DR6)", h_delta),
     ("H", "H6: ε₁ (traço) ~ |R|^{-1/2}", h_trace_scaling),
