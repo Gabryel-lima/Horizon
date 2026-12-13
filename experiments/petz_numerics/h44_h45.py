@@ -241,6 +241,67 @@ def h50(seed0: int = 4901, n_seeds: int = 5, cases=H49_CASES):
     return rows
 
 
+def _herm_pauli(lab):
+    P = rc.logical_pauli(*lab)
+    return P if np.allclose(P, P.conj().T) else 1j * P
+
+
+def _fid(r1, r2):
+    w, U = np.linalg.eigh(r1)
+    sq = (U * np.sqrt(np.clip(w, 0, None))) @ U.conj().T
+    w, U = np.linalg.eigh(r2)
+    sq2 = (U * np.sqrt(np.clip(w, 0, None))) @ U.conj().T
+    return float(np.linalg.svd(sq @ sq2, compute_uv=False).sum())
+
+
+def bound_B(V, r, e, k):
+    """B(V) = 4^{-k} (1 + Σ_{b≠0} min_{a: ⟨a,b⟩=1} F_a)  (§7.56)."""
+    import itertools
+    l = V.shape[1]
+    labs = [(tuple(v[:k]), tuple(v[k:])) for v in itertools.product((0, 1), repeat=2 * k)]
+    Fa = {}
+    for a in labs:
+        if not any(a[0]) and not any(a[1]):
+            continue
+        H = _herm_pauli(a)
+        Pp, Pm = (np.eye(l) + H) / 2, (np.eye(l) - H) / 2
+        rp = rc.complementary(V, r, e, Pp) / np.trace(Pp).real
+        rm = rc.complementary(V, r, e, Pm) / np.trace(Pm).real
+        Fa[a] = _fid(rp, rm)
+    tot = 1.0
+    for b in labs:
+        if not any(b[0]) and not any(b[1]):
+            continue
+        tot += min(Fa[a] for a in Fa if sh.symplectic(a, b) == 1)
+    return tot / 4**k
+
+
+def h51(seed0: int = 5101, n_seeds: int = 8, cases=((1, 3, 2), (2, 3, 2), (2, 4, 2))):
+    """H51 (§7.56): F_e(Petz) <= B(V). Linhas: (família, k, nb, d, fe, B)."""
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "hayden_preskill"))
+    from hayden_preskill import clifford_unitary
+    from scipy.stats import unitary_group
+    rng = np.random.default_rng(seed0)
+    rows = []
+    for k, nb, d in cases:
+        n = k + nb
+        for _ in range(n_seeds):
+            fams = {}
+            Uc = clifford_unitary(n, np.random.default_rng(int(rng.integers(1 << 30))), 150)
+            fams["clifford"] = Uc
+            for th in (0.2, 0.5):
+                a, b = rng.choice(n, size=2, replace=False)
+                fams[f"dopado{th}"] = rc.zz_gate(n, int(a), int(b), th) @ Uc
+            fams["haar"] = unitary_group.rvs(2**n, random_state=np.random.default_rng(int(rng.integers(1 << 30))))
+            for name, U in fams.items():
+                V, r, e = rc.hp_code_from_unitary(U, k, nb, d)
+                fe = rc.entanglement_fidelity(V, r, e, rc.petz_kraus(V, r, e))
+                rows.append((name, k, nb, d, float(fe), float(bound_B(V, r, e, k))))
+    return rows
+
+
 if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "h48":
     for row in h48():
         print(row)
@@ -259,3 +320,11 @@ if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "h50":
     rows = h50()
     for name, sel in (("S∪S⊥", [r for r in rows if r[4]]), ("demais", [r for r in rows if not r[4]])):
         print(name, "casos:", len(sel), "max|ΔF|:", max((r[5] for r in sel), default=None), "n(|ΔF|>1e-9):", sum(r[5] > 1e-9 for r in sel))
+
+if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "h51":
+    rows = h51()
+    print("casos:", len(rows), "max(fe-B):", max(r[4] - r[5] for r in rows))
+    for fam in sorted({r[0] for r in rows}):
+        sel = [r for r in rows if r[0] == fam]
+        g = [r[5] - r[4] for r in sel]
+        print(fam, len(sel), "folga B-fe min/mediana/max:", min(g), float(np.median(g)), max(g), "fe mediana", float(np.median([r[4] for r in sel])))

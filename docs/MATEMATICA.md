@@ -1497,7 +1497,11 @@ Em Clifford exato $F_a\in\{0,1\}$ ($F_a=0\iff a\in S$) e $B(V)=\lvert S^\perp\rv
 
 **Critério de refutação (fixado antes de rodar).** $(k,n_B,d)\in\{(1,3,2),(2,3,2),(2,4,2)\}$; para cada: 8 sementes por família: (i) Clifford profundidade 150, (ii) Clifford seguido de $e^{-i\theta Z_aZ_b}$ com $\theta\in\{0{,}2;0{,}5\}$ e par $(a,b)$ aleatório (não Clifford), (iii) Haar. Compara $F_e$(Petz) com $B(V)$. **H51 é refutada** se $F_e-B(V)>10^{-9}$ em algum caso. Registro a folga $B-F_e$ por família. **Atenção ao que isto testa:** a cota de §7.30 foi deduzida (papel) só para $k=1$ e estados *puros*; aqui uso $k\ge2$ e estados *mistos* $\Pi_\pm/\operatorname{Tr}$, então um teste que passa **não** é uma prova.
 
-**O que NÃO foi provado (a preencher).**
+**Resultado (`h51`, semente 5101; teste `test_h51_*`).** **H51 não foi refutada.** 96 casos (3 tipos de $(k,n_B,d)$ × 8 sementes × 4 famílias): $\max(F_e-B)=1{,}1\times10^{-15}$. Por família (só casos não triviais, $F_e<1-10^{-6}$): Clifford 10/10 **saturam** ($B-F_e<10^{-14}$, como deve ser: $B=1/\lvert S\rvert$); Clifford dopado $\theta=0{,}2$: 10/11 saturam, um caso com folga $0{,}175$; $\theta=0{,}5$: 12/12 saturam (folga $\le7{,}5\times10^{-9}$); **Haar: 0/24 saturam**, folga $0{,}011$–$0{,}241$ (mediana $0{,}23$; $F_e$ mediana $0{,}735$).
+
+**Ressalva importante sobre o “dopado”.** $e^{-i\theta Z_aZ_b}$ aplicado *depois* de $U$ é unitário em $R$ (ambos $a,b\in R$) ou em $E$ (ambos em $E$), e **não muda** $F_e$ do Petz; só um par com um qubit em $R$ e outro em $E$ altera algo. Logo a maioria dos “dopados” é Clifford disfarçado, e a saturação neles **não** é evidência de que $B$ é justa para códigos genuinamente não Clifford. O caso com folga $0{,}175$ é o único dopado realmente não trivial; o Haar é o único teste forte de “não Clifford genérico”, e aí a cota **não é justa** (folga ~$0{,}23$).
+
+**O que NÃO foi provado.** (a) $F_e\le B(V)$ para $k\ge2$ e estados mistos $\Pi_\pm$ não tem prova (a de §7.30 é $k=1$, estados puros); 96 casos, $k\le2$, $n\le6$. (b) A cota é **justa só em Clifford**; para Haar é frouxa, e não há cota justa para códigos não Clifford genéricos. (c) Dopagem *genuína* (um qubit em $R$, outro em $E$) foi pouco amostrada (poucos casos). (d) Vazamento “geral” (canais não HP) não foi tocado. (e) Nada em Lean.
 
 ## 8. Ligação entre as camadas
 
@@ -1971,6 +1975,7 @@ e $\Lambda_b\le F_a$ (H20, §7.30) é, neste modelo, **Cauchy–Schwarz**. A igu
 | H17-PHYS | forma física $V=(\mathbb 1_{R_e}\otimes W)(\lvert\Phi\rangle\otimes\lvert m\rangle)$: $F_e=1/\lvert S\rvert$ para $W$ Clifford em $(B,m)$ | `idKron_isCl`, `entFid_hp_physical` | `Codes/HPPhysical.lean` | `THEOREM` (§6.31) |
 | H17-TP | Petz completado a canal TP tem $F_e=1/\lvert S\rvert$ exato | `tpPetz_tp`, `entFid_tpPetz` | `Codes/StabilizerPetzTP.lean` | `THEOREM` condicional a `StabIso` (§6.32) |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
+| H51 | cota $F_e\le B(V)$ (HP não Clifford): 96 casos, $\max(F_e-B)=1{,}1\times10^{-15}$; justa em Clifford, frouxa em Haar (§7.56) | — | `experiments/petz_numerics/h44_h45.py` | não refutada (numérico) |
 | H50 | simetria $F_e(\sigma)=F_e(P\sigma P^\dagger)$ para todo Pauli lógico: 1300 casos, $\max\lvert\Delta\rvert=3{,}7\times10^{-15}$ (§7.55) | — | `experiments/petz_numerics/h44_h45.py` | não refutada (numérico) |
 | H49 | cota inferior $F_e(\sigma)\ge F_{\rm pred}(\sigma)$: 200 pares, 125 com $\lvert S\rvert>1$, folga mín. $3{,}2\times10^{-6}$ (§7.54) | — | `experiments/petz_numerics/h44_h45.py` | não refutada (numérico) |
 | H48 | $F_e(\sigma)$ do Petz com $\sigma$ genérico $\ne\frac1{\lvert S\rvert}\sum_{s\in S}\lvert\operatorname{Tr}(\sigma P_s)\rvert^2$: erro $0{,}11$–$0{,}22$ em 4/4 casos com $\lvert S\rvert>1$ (§7.53) | — | `experiments/petz_numerics/h44_h45.py` | refutada (numérico) |
