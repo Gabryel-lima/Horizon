@@ -25,4 +25,5 @@ public import Horizon.Quantum.EntanglementFidelity
 public import Horizon.Quantum.EntanglementPTM
 public import Horizon.Quantum.PauliBasis
 public import Horizon.Recovery.PetzIntertwine
+public import Horizon.Quantum.PauliAlgebra
 public import Horizon.Codes.SymplecticDuality
