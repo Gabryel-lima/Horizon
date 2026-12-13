@@ -32,6 +32,7 @@ Ordem de leitura: **§0–§5** (preliminares, traço parcial, canais) → **§6
 | KL aproximado (HS) | §6.12 | cegueira $\varepsilon$ ⇔ Knill–Laflamme $\varepsilon$ (qualquer $\omega$) | BL |
 | Evaporação discreta | §6.13 | complemento evolui por Kraus; cegueira persiste; linha do tempo do $[[5,1,3]]$ | Teorema 1, FQ |
 | Recuperação aproximada (dual, HS) | §6.14 | $\lVert\mathcal N^\dagger\mathcal N-\tau\,\mathrm{id}\rVert\lesssim\varepsilon$; **não** é canal (DR7) | AK, RC |
+| Cegueira aproximada sob emissão | §6.15 | $\varepsilon$-cego $\Rightarrow$ $\lvert E\rvert\varepsilon$-cego após 1 passo (2 passos: $\lvert E'\rvert\lvert E\rvert\varepsilon$); cota frouxa | §6.13, AK |
 
 ## 3. Experimentos numéricos (`MODEL`), §7
 
@@ -43,13 +44,16 @@ Ordem de leitura: **§0–§5** (preliminares, traço parcial, canais) → **§6
 | 7.5–7.6 | Petz e $[[5,1,3]]$ | $F_e=1$ onde o complemento é cego |
 | 7.7–7.8 | $\varepsilon_{\rm HS}$ de Haar | $\approx1{,}2\,\lvert R\rvert^{-1/2}$ ($\lvert L\rvert=2$), satura em $\lvert E\rvert$; cresce com $\sqrt{\lvert L\rvert}$ |
 | 7.9 | Petz vs. dual | Petz é 2–3× mais preciso e é CPTP |
+| 7.10 | $\delta/\varepsilon^2$ | $\approx0{,}1$–$0{,}3$, sem crescer com $\lvert L\rvert$ (observação) |
+| 7.11–7.13 | passo de emissão: $\varepsilon'/\varepsilon$, norma em traço nulo, Haar vs. pior caso | Haar: $\varepsilon'/\varepsilon\approx0{,}75\ll\lvert E\rvert$; pior caso numérico $\approx\sqrt{\lvert E\rvert/2}$, fortemente não-unital |
 
 ## 4. O que **não** está provado (lista honesta)
 
 * **Recuperação aproximada em norma de traço** (Uhlmann; $\varepsilon$-cego $\Rightarrow$ recuperação $O(\sqrt\varepsilon)$): o Mathlib não tem norma de traço, fidelidade nem SVD matricial (ver [`auditoria_mathlib_fase2.md`](auditoria_mathlib_fase2.md)).
 * **Recuperador CPTP aproximado com cota**: só há mapa CP (dual); Petz aproximado exige perturbar $\mathcal N(\sigma)^{-1/2}$ (precisa de gap espectral).
 * **$\delta\sim\varepsilon^2$** (termo linear de DR6) é observação em Haar, não teorema.
-* **Evaporação em vários passos** (indução de `blind_step`) e instanciação de ET3 para os 5 cortes com casts de tipo.
+* **Constante justa em `approxBlind_step`**: provado só $\lvert E\rvert$; numericamente o pior caso é $\approx\sqrt{\lvert E\rvert/2}$ (§7.12, ajuste a 5 pontos) e o caso Haar $<1$ (§7.11); a cota em vários passos cresce geometricamente.
+* **Evaporação em vários passos** (indução geral de `blind_step`/`approxBlind_step`; só 1 e 2 passos estão provados) e instanciação de ET3 para os 5 cortes com casts de tipo.
 * **Estender a isometria parcial $W$ a unitária** (§6.10); todos os $E$ com $\lvert E\rvert\le2$ no $[[5,1,3]]$ por simetria; distância $d=3$ em Lean.
 * **P5/P6** (caso de igualdade da DPI, Lieb): ver [`auditoria_physlib.md`](auditoria_physlib.md); entrariam como hipóteses nomeadas, nunca `axiom`.
 * Nada aqui diz que um buraco negro **real** é uma isometria de Haar ou que o decodificador é eficiente (Harlow–Hayden).
@@ -64,3 +68,4 @@ Ordem de leitura: **§0–§5** (preliminares, traço parcial, canais) → **§6
 2. Mostre que $\mathrm{Tr}\,\mathcal N^\dagger(X)=\mathrm{Tr}(\mathcal N(\mathbb 1)X)$ e deduza por que o dual não é, em geral, um canal (DR7).
 3. No $[[5,1,3]]$, por que cortar 3 qubits para $E$ destrói a cegueira? (use `five_tail3_not_blind` e o argumento de distância).
 4. Prove que, se $\mathcal N^c$ é $\varepsilon$-cego em HS, então $\lVert D_{KL}(E_{ab})\rVert_F\le\varepsilon$ (§6.12, e uso em §6.14).
+5. (§6.15/§7.12) Para $\lvert E\rvert=2$, mostre que um canal CPTP $\Phi:M_2\to M_2$ não expande a norma HS de matrizes hermitianas de traço nulo. Dica: representação de Bloch, $\Phi\leftrightarrow(T,\vec t)$; o deslocamento $\vec t$ não afeta a parte de traço nulo.
