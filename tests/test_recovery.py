@@ -281,3 +281,13 @@ def test_dual_recovery_refined_bound_is_valid_and_tighter_for_large_E():
         assert err <= ref + 1e-9
     V = rc.haar_isometry(2, 32, 4, rng)
     assert rc.dual_recovery_refined_bound(V, 32, 4) < rc.dual_recovery_check(V, 32, 4)[1]
+
+
+def test_dual_recovery_split_bound_is_valid_and_linear_term_is_small():
+    """DR6 (dual_recovery_approx_split): erro ≤ (2δ+|L|²ε²)/τ; numericamente δ=‖D_KL(ω†)‖_F ≪ ε‖ω‖_F."""
+    rng = np.random.default_rng(10)
+    for (l, r, e) in [(2, 32, 2), (2, 64, 4), (3, 48, 3)]:
+        V = rc.haar_isometry(l, r, e, rng)
+        err, delta, lin_bound, split = rc.dual_recovery_split(V, r, e)
+        assert err <= split + 1e-9
+        assert delta < 0.5 * lin_bound            # o termo linear NÃO satura a cota ε‖ω‖

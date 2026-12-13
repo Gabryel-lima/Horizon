@@ -312,12 +312,14 @@ theorem dual_recovery_approx (V : Matrix (r × e) l ℂ) (ω : Matrix e e ℂ) {
           nsmul_eq_mul, ← Finset.mul_sum, mul_assoc]
         ring
 
-/-- **Cota refinada (independente de `|E|`, qualquer `ω`):** com `ε`-KL em HS,
-`‖𝒩†𝒩(ρ) − ‖ω‖_F² ρ‖_F ≤ (2 ε ‖ω‖_F + |L|² ε²) ‖ρ‖_F`. -/
-theorem dual_recovery_approx' (V : Matrix (r × e) l ℂ) (ω : Matrix e e ℂ) {ε : ℝ}
+/-- **Cota com termo linear separado:** com `ε`-KL em HS,
+`‖𝒩†𝒩(ρ) − ‖ω‖_F² ρ‖_F ≤ (2 ‖D_KL(ω†)‖_F + |L|² ε²) ‖ρ‖_F`. O termo linear é `δ = ‖D_KL(ω†)‖_F`,
+que a hipótese `ε`-KL só limita por `ε‖ω‖_F`, mas que pode ser **muito menor** (numericamente
+`~ε²` para Haar). -/
+theorem dual_recovery_approx_split (V : Matrix (r × e) l ℂ) (ω : Matrix e e ℂ) {ε : ℝ}
     (hε : 0 ≤ ε) (h : ApproxKL V ω ε) (ρ : Matrix l l ℂ) :
     hsNorm (dualChan V (chan V ρ) - ((hsNorm ω ^ 2 : ℝ) : ℂ) • ρ)
-      ≤ (2 * ε * hsNorm ω + (Fintype.card l : ℝ) ^ 2 * ε ^ 2) * hsNorm ρ := by
+      ≤ (2 * hsNorm (defectKL V ω ωᴴ) + (Fintype.card l : ℝ) ^ 2 * ε ^ 2) * hsNorm ρ := by
   have hB : ApproxBlind V ω ε := (approxBlind_iff_approxKL' V ω hε).mpr h
   set Δ : e → e → Matrix l l ℂ := fun a b => defectKL V ω (Matrix.single a b (1 : ℂ)) with hΔ
   have hc : ((hsNorm ω ^ 2 : ℝ) : ℂ) • ρ
@@ -346,19 +348,14 @@ theorem dual_recovery_approx' (V : Matrix (r × e) l ℂ) (ω : Matrix e e ℂ) 
     rw [defectKL_sum_plain]
     refine Finset.sum_congr rfl fun a _ => ?_
     rw [defectKL_sum]
-  have hDn : hsNorm (defectKL V ω ωᴴ) ≤ ε * hsNorm ω := by
-    have := h ωᴴ
-    rwa [hsNorm_conjTranspose] at this
   rw [hsplit, hD]
-  have hs1 : hsNorm (ρ * (defectKL V ω ωᴴ)ᴴ) ≤ ε * hsNorm ω * hsNorm ρ := by
+  have hs1 : hsNorm (ρ * (defectKL V ω ωᴴ)ᴴ) ≤ hsNorm (defectKL V ω ωᴴ) * hsNorm ρ := by
     have := hsNorm_mul_le ρ (defectKL V ω ωᴴ)ᴴ
     rw [hsNorm_conjTranspose] at this
     calc _ ≤ hsNorm ρ * hsNorm (defectKL V ω ωᴴ) := this
-      _ ≤ hsNorm ρ * (ε * hsNorm ω) := mul_le_mul_of_nonneg_left hDn (hsNorm_nonneg _)
       _ = _ := by ring
-  have hs2 : hsNorm (defectKL V ω ωᴴ * ρ) ≤ ε * hsNorm ω * hsNorm ρ := by
-    calc _ ≤ hsNorm (defectKL V ω ωᴴ) * hsNorm ρ := hsNorm_mul_le _ _
-      _ ≤ (ε * hsNorm ω) * hsNorm ρ := mul_le_mul_of_nonneg_right hDn (hsNorm_nonneg _)
+  have hs2 : hsNorm (defectKL V ω ωᴴ * ρ) ≤ hsNorm (defectKL V ω ωᴴ) * hsNorm ρ := by
+    exact hsNorm_mul_le _ _
   have hs3 : hsNorm (∑ a, ∑ b, Δ a b * ρ * (Δ a b)ᴴ)
       ≤ (Fintype.card l : ℝ) ^ 2 * ε ^ 2 * hsNorm ρ := by
     have hper : ∀ a b, hsNorm (Δ a b * ρ * (Δ a b)ᴴ) ≤ hsNorm (Δ a b) ^ 2 * hsNorm ρ := by
@@ -385,9 +382,23 @@ theorem dual_recovery_approx' (V : Matrix (r × e) l ℂ) (ω : Matrix e e ℂ) 
     _ ≤ (hsNorm (ρ * (defectKL V ω ωᴴ)ᴴ) + hsNorm (defectKL V ω ωᴴ * ρ))
         + hsNorm (∑ a, ∑ b, Δ a b * ρ * (Δ a b)ᴴ) := by
         gcongr; exact hsNorm_add_le _ _
-    _ ≤ (ε * hsNorm ω * hsNorm ρ + ε * hsNorm ω * hsNorm ρ)
+    _ ≤ (hsNorm (defectKL V ω ωᴴ) * hsNorm ρ + hsNorm (defectKL V ω ωᴴ) * hsNorm ρ)
         + (Fintype.card l : ℝ) ^ 2 * ε ^ 2 * hsNorm ρ := by gcongr
     _ = _ := by ring
+
+
+/-- **Cota refinada (independente de `|E|`, qualquer `ω`):**
+`‖𝒩†𝒩(ρ) − ‖ω‖_F² ρ‖_F ≤ (2 ε ‖ω‖_F + |L|² ε²) ‖ρ‖_F`. -/
+theorem dual_recovery_approx' (V : Matrix (r × e) l ℂ) (ω : Matrix e e ℂ) {ε : ℝ}
+    (hε : 0 ≤ ε) (h : ApproxKL V ω ε) (ρ : Matrix l l ℂ) :
+    hsNorm (dualChan V (chan V ρ) - ((hsNorm ω ^ 2 : ℝ) : ℂ) • ρ)
+      ≤ (2 * ε * hsNorm ω + (Fintype.card l : ℝ) ^ 2 * ε ^ 2) * hsNorm ρ := by
+  have hDn : hsNorm (defectKL V ω ωᴴ) ≤ ε * hsNorm ω := by
+    have := h ωᴴ
+    rwa [hsNorm_conjTranspose] at this
+  refine (dual_recovery_approx_split V ω hε h ρ).trans ?_
+  have := hsNorm_nonneg ρ
+  nlinarith [hDn]
 
 /-- `ε = 0`: `𝒩†∘𝒩 = ‖ω‖_F² · id` (recuperação exata sem raiz inversa de Petz). -/
 theorem dual_recovery_exact (V : Matrix (r × e) l ℂ) (ω : Matrix e e ℂ)
@@ -423,6 +434,7 @@ end Recovery
 end Horizon
 
 #print axioms Horizon.dual_recovery_approx
+#print axioms Horizon.dual_recovery_approx_split
 #print axioms Horizon.dual_recovery_approx'
 #print axioms Horizon.dual_recovery_exact
 #print axioms Horizon.dual_recovery_scaled
