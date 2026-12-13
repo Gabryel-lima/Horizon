@@ -598,6 +598,18 @@ com pseudo-inversa no suporte. Como $\mathcal N^\dagger(A)=\sum_aK_a^\dagger AK_
 
 **Figura 3.** Tempo de Page sob H1–H3 em função do parâmetro $\eta$ (seção 7.4). Curvas analíticas, não simulação. O ponto marca $\eta=4/3$, $t_P/t_{\rm evap}\approx0{,}57$.
 
+### 7.7 Escala do defeito HS para isometrias de Haar (`haar_hs_scaling`, `loglog_slope`)
+
+`MODEL` (numérico; **não** é teorema). Para $V$ de Haar $\mathbb C^{|L|}\to\mathbb C^{|R|}\otimes\mathbb C^{|E|}$ e $\omega=\mathcal N^c(\mathbb 1/|L|)$, mede-se $\varepsilon_{\rm HS}$, a norma de operador HS→HS de $D_C$ (a mesma $\varepsilon$ de `ApproxBlind`, seção 6.12; igual à de `ApproxKL` por AK2).
+
+![Figura 5](figuras/fig5_haar_hs_scaling.png)
+
+**Figura 5.** $|L|=2$, $|E|\in\{2,4,8\}$, $|R|=2,\dots,64$; pontos = média de $N=20$ realizações (semente 2026), barras = desvio-padrão amostral ($\mathrm{ddof}=1$). Ajuste de mínimos quadrados em log–log (ajuste **empírico**, não derivação): inclinações $-0{,}52$, $-0{,}50$, $-0{,}50$. A linha pontilhada $\propto|R|^{-1/2}$ é **guia visual**.
+
+**Leitura.** Empiricamente $\varepsilon_{\rm HS}\approx 1{,}2\,|R|^{-1/2}$ para $|L|=2$, **quase independente de $|E|$** nesta faixa. O teste `test_haar_hs_defect_decays_like_inverse_sqrt_r` só exige inclinação em $(-0{,}65,-0{,}35)$ e monotonicidade.
+
+**Limitações.** Só $|L|=2$ e $|E|\le8$: a independência de $|E|$ pode não persistir para $|E|\gg|R|$ nem para $|L|$ maior; a constante $1{,}2$ é ajuste, o expoente $-1/2$ **não** foi derivado (a heurística de flutuação de matrizes de Haar o sugere, mas não foi provada aqui). A norma é HS→HS: converter em garantia de recuperação em traço exige a fase 2 (seção 6.12), ainda pendente.
+
 ---
 
 ## 8. Ligação entre as camadas
@@ -633,7 +645,7 @@ Petz P4 (Lean)             ──►  petz_kraus: F_e = 1 em código cego (testa
 | AK0–AK3 | KL aproximado, fase 1 (Hilbert–Schmidt): adjunção, dualidade ε↔ε, caso ε=0 | `defect_adjoint`, `approxBlind_iff_approxKL`, `approxBlind_zero_iff` | `Quantum/ApproxBlind.lean` | `THEOREM` |
 | EV0–EV4, ET1–ET3 | modelo discreto de evaporação: complemento evolui por Kraus, cegueira e recuperação persistem; linha do tempo do $[[5,1,3]]$ | `stepV_eq`, `chanC_step`, `blind_step`, `stepV_isometry`, `recovery_persists`, `five_qubit_timeline`, `five_qubit_recovery_timeline`, `emitU_isometry`, `stepV_fiveV` | `Quantum/Evaporation.lean`, `Codes/EvaporacaoCincoQubits.lean` | `THEOREM` |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
-| N1–N5 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits | — | `experiments/…` | `MODEL` / numérico |
+| N1–N6 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits, escala $\varepsilon_{\rm HS}\sim|R|^{-1/2}$ (Haar, §7.7) | — | `experiments/…` | `MODEL` / numérico |
 
 **Como verificar tudo.**
 

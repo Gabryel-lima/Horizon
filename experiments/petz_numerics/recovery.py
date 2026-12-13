@@ -288,6 +288,23 @@ def five_qubit_timeline() -> list[dict[str, float]]:
     return rows
 
 
+def haar_hs_scaling(l: int, es: tuple[int, ...], rs: tuple[int, ...], N: int, seed: int):
+    """ε_HS (norma de operador HS→HS do defeito de cegueira, ω = 𝒩ᶜ(1/l)) para isometrias de Haar.
+    Devolve {(e, r): (média, desvio-padrão amostral ddof=1)} sobre N realizações."""
+    rng = np.random.default_rng(seed)
+    out = {}
+    for e in es:
+        for r in rs:
+            v = [hs_defect_norms(haar_isometry(l, r, e, rng), r, e)[0] for _ in range(N)]
+            out[(e, r)] = (float(np.mean(v)), float(np.std(v, ddof=1)))
+    return out
+
+
+def loglog_slope(xs, ys) -> float:
+    """Inclinação do ajuste de mínimos quadrados de log y contra log x (ajuste empírico, não derivação)."""
+    return float(np.polyfit(np.log(xs), np.log(ys), 1)[0])
+
+
 if __name__ == "__main__":
     rng = np.random.default_rng(0)
     print("== código [[5,1,3]]: defeito de Knill–Laflamme por tamanho de E ==")
