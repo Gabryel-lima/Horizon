@@ -629,6 +629,25 @@ Inclinações log–log em $\lvert R\rvert$ (ajuste empírico sobre 4 pontos, **
 
 **Limitações.** A constante $\lvert E\rvert$ é *pessimista* (usa só submultiplicatividade; não aproveita que o canal de emissão é trace-preserving e aqui age sobre um defeito de traço nulo). Itera mal: $k$ passos dão $\lvert E\rvert^k\varepsilon$ (ou $(\sqrt{\lvert R'\rvert})^k\varepsilon$ pela segunda cota) por estes argumentos. Norma HS, não traço. A saturação vale para o operador $\Phi$ (ver acima); um $V$ concreto que a atinge está na §7.15 (numérico).
 
+### 6.16 Norma de traço por dualidade — `Horizon/Quantum/TraceNorm.lean`
+
+**Motivação.** O Mathlib não tem norma de traço, e a definição usual ($\sum\sigma_i=\operatorname{Tr}\sqrt{A^\dagger A}$) exige SVD/cálculo funcional. Usamos a **forma dual**, válida para $A$ quadrada $n\times n$:
+$$\lVert A\rVert_1:=\sup_{W\ \text{unitária}}\lvert\operatorname{Tr}(WA)\rvert\qquad(\texttt{traceNorm}).$$
+
+**Resultados provados (sem `sorry`; axiomas padrão).**
+| id | enunciado | Lean |
+|---|---|---|
+| TN1 | $\lvert\operatorname{Tr}(WA)\rvert\le\lVert A\rVert_1$ para $W$ unitária | `norm_trace_mul_le_traceNorm` |
+| TN2 | $\lVert A+B\rVert_1\le\lVert A\rVert_1+\lVert B\rVert_1$ | `traceNorm_add_le` |
+| TN3 | $\lVert cA\rVert_1=\lvert c\rvert\lVert A\rVert_1$, $\lVert A\rVert_1\ge0$ | `traceNorm_smul`, `traceNorm_nonneg` |
+| TN4 | **$\lVert A\rVert_1\le\sqrt n\,\lVert A\rVert_F$** (conversão HS→traço) | `traceNorm_le_sqrt_card_mul_hsNorm` |
+
+**Provas.** TN1: `le_ciSup`, o conjunto $\{\lvert\operatorname{Tr}(WA)\rvert\}$ é limitado (TN4 abaixo). TN2: cada $\lvert\operatorname{Tr}(W(A+B))\rvert\le\lvert\operatorname{Tr}WA\rvert+\lvert\operatorname{Tr}WB\rvert\le\lVert A\rVert_1+\lVert B\rVert_1$ e passa-se ao sup (a desigualdade triangular, que é a parte difícil na definição por $\operatorname{Tr}\sqrt{A^\dagger A}$, é **trivial** aqui). TN3: $\le$ direto; $\ge$ aplicando $\le$ a $c^{-1}$ e $cA$ ($c\ne0$). TN4: Cauchy–Schwarz de HS, $\lvert\operatorname{Tr}(WA)\rvert=\lvert\langle W^\dagger,A\rangle\rvert\le\lVert W^\dagger\rVert_F\lVert A\rVert_F$, e $\lVert W^\dagger\rVert_F^2=\operatorname{Tr}(WW^\dagger)=n$ para $W$ unitária.
+
+**Leitura física (heurística, `MODEL`; não decorre de TN1–TN4).** TN4 é a conversão HS→traço da §6.12/§7.8 **em Lean**, onde $n$ é a **dimensão da matriz** (para o complemento, $n=\lvert E\rvert$). Heuristicamente é esse fator $\sqrt{\lvert E\rvert}$ que faz a cegueira em HS ($\varepsilon\sim\lvert R\rvert^{-1/2}$) virar cota em traço só quando $\lvert R\rvert\gg\lvert E\rvert\lvert L\rvert$. A §7.16 mostra um código em que $\varepsilon_1\approx1$ contra $\sqrt{\lvert E\rvert}\,\varepsilon_{\rm HS}\approx1{,}41$, ou seja, cerca de $71\%$ do limite (cota inferior amostrada).
+
+**O que NÃO está provado.** (i) $\lVert A\rVert_1=0\Rightarrow A=0$ (**não feito**; é elementar no papel — as unitárias geram $M_n$, p.ex. permutações com fases, e a média sobre as fases isola cada entrada $A_{\sigma(i)i}$ — mas não foi formalizado; sem isso `traceNorm` está provada apenas **seminorma**, não norma); (ii) $\lVert A\rVert_1=\operatorname{Tr}\sqrt{A^\dagger A}=\sum\sigma_i$; (iii) $\lVert A\rVert_F\le\lVert A\rVert_1$; (iv) Hölder $\lvert\operatorname{Tr}(AB)\rvert\le\lVert A\rVert_1\lVert B\rVert_{\rm op}$ e a relação com a norma diamante; (v) só matrizes **quadradas** (os operadores retangulares $V$ não entram diretamente). Ou seja, TN1–TN4 são os fatos necessários para *enunciar* garantias em traço, **não** a teoria completa.
+
 ---
 
 ## 7. Modelos numéricos e semiclássicos (Python)
@@ -937,6 +956,7 @@ Petz P4 (Lean)             ──►  petz_kraus: F_e = 1 em código cego (testa
 | EV0–EV4, ET1–ET3 | modelo discreto de evaporação: complemento evolui por Kraus, cegueira e recuperação persistem; linha do tempo do $[[5,1,3]]$ | `stepV_eq`, `chanC_step`, `blind_step`, `stepV_isometry`, `recovery_persists`, `five_qubit_timeline`, `five_qubit_recovery_timeline`, `emitU_isometry`, `stepV_fiveV` | `Quantum/Evaporation.lean`, `Codes/EvaporacaoCincoQubits.lean` | `THEOREM` |
 | DR0–DR7 | recuperação aproximada pelo canal dual (HS; DR5/DR6 independem de $|E|$): $\lVert\mathcal N^\dagger\mathcal N-\tau\,\mathrm{id}\rVert\le(2S\varepsilon+\lvert E\rvert^2\varepsilon^2)$; caso exato $\mathcal N^\dagger\mathcal N=\tau\,\mathrm{id}$ | `dual_recovery_approx`, `dual_recovery_approx'`, `dual_recovery_approx_split`, `dual_tp_iff`, `dual_tp_card`, `dual_recovery_exact`, `dual_recovery_scaled`, `gram_eq_defect` | `Quantum/ApproxRecovery.lean` | `THEOREM` |
 | EV-A | cegueira aproximada (HS) persiste sob emissão: $\varepsilon\mapsto\lvert E\rvert\varepsilon$, resíduo $\sum_j K_j\omega K_j^\dagger$ (cota grosseira) | `defectC_step`, `hsNorm_kraus_sum_le`, `sum_hsNorm_emitK_sq`, `approxBlind_step`, `approxBlind_step_sqrt` (constante $\sqrt{\lvert R'\rvert}$), `approxBlind_step_two` | `Quantum/ApproxEvaporation.lean` | `THEOREM` |
+| TN1–TN4 | norma de traço por dualidade (sup sobre unitárias): desigualdade triangular, homogeneidade e conversão HS→traço $\lVert A\rVert_1\le\sqrt n\lVert A\rVert_F$ | `traceNorm`, `norm_trace_mul_le_traceNorm`, `traceNorm_add_le`, `traceNorm_smul`, `traceNorm_le_sqrt_card_mul_hsNorm` | `Quantum/TraceNorm.lean` | `THEOREM` |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
 | N1–N9 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits, escala $\varepsilon_{\rm HS}\sim|R|^{-1/2}$ (Haar, §7.7), dependência em $|E|,|L|$ (§7.8), Petz vs. dual (§7.9), $\delta/\varepsilon^2$ vs. $|L|$ (§7.10), $\varepsilon'/\varepsilon$ num passo de emissão (§7.11), norma do canal de emissão em traço nulo (§7.12), Haar vs. pior caso (§7.13), saturação de $\sqrt{\lvert R'\rvert}$ (§7.14), código explícito saturante (§7.15), cegueira em norma de traço (§7.16) | — | `experiments/…` | `MODEL` / numérico |
 
