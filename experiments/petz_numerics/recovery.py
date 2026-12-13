@@ -394,6 +394,22 @@ def petz_vs_dual_table(l: int, es, rs, N: int, seed: int):
     return out
 
 
+def delta_over_eps2_table(ls, e: int, rs, N: int, seed: int):
+    """{(l, r): (δ/ε² média, dp, δ/(ε‖ω‖_F) média)} com δ = ‖D_KL(ω†)‖_F (ddof=1), Haar, |E| = e."""
+    rng = np.random.default_rng(seed)
+    out = {}
+    for l in ls:
+        for r in rs:
+            a, b = [], []
+            for _ in range(N):
+                V = haar_isometry(l, r, e, rng)
+                _, d, lin, _ = dual_recovery_split(V, r, e)
+                eps = hs_defect_norms(V, r, e)[1]
+                a.append(d / eps**2); b.append(d / lin)
+            out[(l, r)] = (float(np.mean(a)), float(np.std(a, ddof=1)), float(np.mean(b)))
+    return out
+
+
 def dual_recovery_table(l: int, es, rs, N: int, seed: int):
     """Tabela da §6.14: {(e, r): (erro_med, erro_dp, cota_med, cota_dp, razão_mín, cota2_med, cota2_dp, razão2_mín)}
     (ddof=1); cota = DR4 (|E|²ε²), cota2 = refinada DR5 (|L|²ε²)."""

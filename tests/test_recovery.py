@@ -318,3 +318,10 @@ def test_petz_beats_dual_in_hs_error_and_is_exact_on_blind_codes():
     Vr, r, e = rc.split_qubits(rc.five_qubit_code(), 5, (3, 4))
     assert rc.recovery_hs_error(Vr, r, e, rc.petz_kraus(Vr, r, e)) < 1e-9
     assert rc.recovery_hs_error(Vr, r, e, rc.dual_kraus(Vr, r, e)) < 1e-9
+
+
+def test_linear_term_is_second_order_in_haar():
+    """Empírico: δ/ε² limitado (< 1) e δ ≪ ε‖ω‖_F em Haar, para |L| = 2, 3 (suporte à conjectura δ ~ ε²)."""
+    t = rc.delta_over_eps2_table((2, 3), 2, (32,), 6, 14)
+    for (l, r), (m, sd, rel) in t.items():
+        assert m < 1.0 and rel < 0.5

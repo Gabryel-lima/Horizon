@@ -733,6 +733,26 @@ com pseudo-inversa no suporte. Como $\mathcal N^\dagger(A)=\sum_aK_a^\dagger AK_
 
 **Leitura.** Petz é **2–3× mais preciso** que o dual (razões de médias; com barras que se sobrepõem em alguns pontos, então a ordem é robusta mas o fator é aproximado) **e** é CPTP; ambos decaem como $\sim\lvert R\rvert^{-1}$. No $[[5,1,3]]$ cego ($\lvert E\rvert=2$ qubits) os dois têm erro $<10^{-9}$. Isto é **evidência numérica**, não teorema: **não** há cota de Lean para o erro de Petz aproximado (a perturbação de $\mathcal N(\sigma)^{-1/2}$ exige gap espectral, §6.14/DR7). **Limitações:** $\lvert L\rvert=2$, $N=10$, $\lvert R\rvert\le128$; a métrica é HS→HS, não fidelidade/traço.
 
+### 7.10 O termo linear de DR6 em função de $\lvert L\rvert$ (`delta_over_eps2_table`)
+
+`MODEL`. Testa a **conjectura** da §6.14 ($\delta=\lVert D_{KL}(\omega^\dagger)\rVert_F\sim\varepsilon^2$) variando $\lvert L\rvert$. Haar, $\lvert E\rvert=2$, $N=8$ realizações, semente 2026 (média ± desvio-padrão amostral; última coluna = $\delta/(\varepsilon\lVert\omega\rVert_F)$, a fração da cota DR5 que o termo linear realmente ocupa):
+
+| $\lvert L\rvert$ | $\lvert R\rvert$ | $\delta/\varepsilon^2$ | $\delta/(\varepsilon\lVert\omega\rVert_F)$ |
+|---|---|---|---|
+| 2 | 16 | $0{,}22\pm0{,}14$ | $0{,}092$ |
+| 2 | 32 | $0{,}27\pm0{,}30$ | $0{,}079$ |
+| 2 | 64 | $0{,}27\pm0{,}14$ | $0{,}063$ |
+| 3 | 16 | $0{,}15\pm0{,}06$ | $0{,}097$ |
+| 3 | 32 | $0{,}16\pm0{,}12$ | $0{,}073$ |
+| 3 | 64 | $0{,}17\pm0{,}08$ | $0{,}057$ |
+| 4 | 16 | $0{,}12\pm0{,}07$ | $0{,}092$ |
+| 4 | 32 | $0{,}13\pm0{,}05$ | $0{,}076$ |
+| 4 | 64 | $0{,}10\pm0{,}07$ | $0{,}043$ |
+
+**Leitura.** $\delta/\varepsilon^2$ fica **aproximadamente constante** em $\lvert R\rvert$ ($\approx0{,}1$–$0{,}3$) e **não cresce** com $\lvert L\rvert$, enquanto $\delta/(\varepsilon\lVert\omega\rVert_F)$ **cai** com $\lvert R\rvert$ (de $\approx0{,}09$ a $\approx0{,}05$): o termo linear ocupa só ~5–10% da cota DR5 e essa fração diminui. Consistente com $\delta\approx c\,\varepsilon^2$, $c\lesssim0{,}3$.
+
+**Limitações.** As barras são **grandes** (30–110% da média: $N=8$ é pouco) e $\lvert R\rvert\le64$, $\lvert E\rvert=2$ só; a constante $c$ não é determinada com precisão; isto é **evidência**, não prova — a conjectura de que $\delta=O(\varepsilon^2)$ continua sem demonstração (§6.14).
+
 ---
 
 ## 8. Ligação entre as camadas
@@ -769,7 +789,7 @@ Petz P4 (Lean)             ──►  petz_kraus: F_e = 1 em código cego (testa
 | EV0–EV4, ET1–ET3 | modelo discreto de evaporação: complemento evolui por Kraus, cegueira e recuperação persistem; linha do tempo do $[[5,1,3]]$ | `stepV_eq`, `chanC_step`, `blind_step`, `stepV_isometry`, `recovery_persists`, `five_qubit_timeline`, `five_qubit_recovery_timeline`, `emitU_isometry`, `stepV_fiveV` | `Quantum/Evaporation.lean`, `Codes/EvaporacaoCincoQubits.lean` | `THEOREM` |
 | DR0–DR7 | recuperação aproximada pelo canal dual (HS; DR5/DR6 independem de $|E|$): $\lVert\mathcal N^\dagger\mathcal N-\tau\,\mathrm{id}\rVert\le(2S\varepsilon+\lvert E\rvert^2\varepsilon^2)$; caso exato $\mathcal N^\dagger\mathcal N=\tau\,\mathrm{id}$ | `dual_recovery_approx`, `dual_recovery_approx'`, `dual_recovery_approx_split`, `dual_tp_iff`, `dual_tp_card`, `dual_recovery_exact`, `dual_recovery_scaled`, `gram_eq_defect` | `Quantum/ApproxRecovery.lean` | `THEOREM` |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
-| N1–N8 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits, escala $\varepsilon_{\rm HS}\sim|R|^{-1/2}$ (Haar, §7.7), dependência em $|E|,|L|$ (§7.8), Petz vs. dual (§7.9) | — | `experiments/…` | `MODEL` / numérico |
+| N1–N9 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits, escala $\varepsilon_{\rm HS}\sim|R|^{-1/2}$ (Haar, §7.7), dependência em $|E|,|L|$ (§7.8), Petz vs. dual (§7.9), $\delta/\varepsilon^2$ vs. $|L|$ (§7.10) | — | `experiments/…` | `MODEL` / numérico |
 
 **Como verificar tudo.**
 
