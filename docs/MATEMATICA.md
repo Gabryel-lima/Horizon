@@ -813,6 +813,21 @@ Busca por L-BFGS sobre isometrias $U:E\to R'\otimes E'$ ($\lvert R'\rvert=\lvert
 
 **Limitações.** Otimização local: o valor é um **limite inferior** do supremo; só $\lvert R'\rvert=\lvert E'\rvert=\lvert E\rvert\le6$; a fórmula é um ajuste a 5 pontos.
 
+### 7.13 Por que Haar não é o pior caso: não-unitalidade (`haar_vs_worst_emission`)
+
+`MODEL`. Pergunta deixada na §7.12: o pior $U$ (que atinge $\sup\lVert\Phi_U|_{\rm tl}\rVert$) difere de um $U$ Haar em quê? Mede-se a **não-unitalidade** $\nu(\Phi)=\lVert\Phi(\mathbb 1)-\mathbb 1\rVert_F/\sqrt{\lvert E\rvert}$ ($\nu=0\Leftrightarrow\Phi$ unital) e a norma em traço nulo, com $\lvert R'\rvert=\lvert E'\rvert=\lvert E\rvert$. Haar: $N=30$ isometrias, semente 2026 (média ± desvio-padrão amostral); pior: melhor de 4 reinícios de L-BFGS.
+
+| $\lvert E\rvert$ | $\lVert\Phi|_{\rm tl}\rVert$ Haar | $\nu$ Haar | $\lVert\Phi|_{\rm tl}\rVert$ pior | $\nu$ pior |
+|---|---|---|---|---|
+| 2 | $0{,}85\pm0{,}15$ | $0{,}39\pm0{,}22$ | $1{,}000$ | $\approx0$ |
+| 3 | $0{,}89\pm0{,}04$ | $0{,}43\pm0{,}12$ | $1{,}155$ | $0{,}82$ |
+| 4 | $0{,}86\pm0{,}04$ | $0{,}40\pm0{,}08$ | $1{,}414$ | $1{,}00$ |
+| 5 | $0{,}79\pm0{,}04$ | $0{,}38\pm0{,}05$ | $1{,}549$ | $1{,}26$ |
+
+**Leitura (observação, não teorema).** Para $\lvert E\rvert\ge3$ o pior $U$ é **fortemente não-unital** ($\nu\gtrsim0{,}8$, crescendo com $\lvert E\rvert$; para $\lvert E\rvert=4$, $\Phi(\mathbb 1)$ tem autovalores $\{0,0,2,2\}$: o canal comprime a identidade num subespaço de dimensão $\lvert E\rvert/2$) e o maximizador é hermitiano com $X\propto$ (identidade com sinais $\pm$ em dois blocos); Haar tem $\nu\approx0{,}4$ constante e norma $<1$. Ou seja, o caso típico não explora a compressão; ela precisa de $U$ **finamente ajustado** (de medida nula entre as isometrias). Para $\lvert E\rvert=2$ o pior caso é unital (norma 1, canal unitário), onde nenhuma expansão é possível.
+
+**Limitações.** Só $\lvert R'\rvert=\lvert E'\rvert=\lvert E\rvert\le5$; o pior caso é limite inferior (otimização local); não derivei a fórmula de $\nu_{\rm pior}$ (valores $\sqrt{2/3},1,\sqrt{8/5}$ são o que saiu, sem ajuste proposto). A explicação "compressão da identidade" é **hipótese** apoiada nos autovalores de $\Phi(\mathbb 1)$ em $\lvert E\rvert\le4$.
+
 ---
 
 ## 8. Ligação entre as camadas
@@ -850,7 +865,7 @@ Petz P4 (Lean)             ──►  petz_kraus: F_e = 1 em código cego (testa
 | DR0–DR7 | recuperação aproximada pelo canal dual (HS; DR5/DR6 independem de $|E|$): $\lVert\mathcal N^\dagger\mathcal N-\tau\,\mathrm{id}\rVert\le(2S\varepsilon+\lvert E\rvert^2\varepsilon^2)$; caso exato $\mathcal N^\dagger\mathcal N=\tau\,\mathrm{id}$ | `dual_recovery_approx`, `dual_recovery_approx'`, `dual_recovery_approx_split`, `dual_tp_iff`, `dual_tp_card`, `dual_recovery_exact`, `dual_recovery_scaled`, `gram_eq_defect` | `Quantum/ApproxRecovery.lean` | `THEOREM` |
 | EV-A | cegueira aproximada (HS) persiste sob emissão: $\varepsilon\mapsto\lvert E\rvert\varepsilon$, resíduo $\sum_j K_j\omega K_j^\dagger$ (cota grosseira) | `defectC_step`, `hsNorm_kraus_sum_le`, `sum_hsNorm_emitK_sq`, `approxBlind_step`, `approxBlind_step_two` | `Quantum/ApproxEvaporation.lean` | `THEOREM` |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
-| N1–N9 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits, escala $\varepsilon_{\rm HS}\sim|R|^{-1/2}$ (Haar, §7.7), dependência em $|E|,|L|$ (§7.8), Petz vs. dual (§7.9), $\delta/\varepsilon^2$ vs. $|L|$ (§7.10), $\varepsilon'/\varepsilon$ num passo de emissão (§7.11), norma do canal de emissão em traço nulo (§7.12) | — | `experiments/…` | `MODEL` / numérico |
+| N1–N9 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits, escala $\varepsilon_{\rm HS}\sim|R|^{-1/2}$ (Haar, §7.7), dependência em $|E|,|L|$ (§7.8), Petz vs. dual (§7.9), $\delta/\varepsilon^2$ vs. $|L|$ (§7.10), $\varepsilon'/\varepsilon$ num passo de emissão (§7.11), norma do canal de emissão em traço nulo (§7.12), Haar vs. pior caso (§7.13) | — | `experiments/…` | `MODEL` / numérico |
 
 **Como verificar tudo.**
 

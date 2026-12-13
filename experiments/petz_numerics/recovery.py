@@ -461,6 +461,33 @@ def max_traceless_norm(e: int, rp: int, ep: int, restarts: int, seed: int):
     return float(max(vals)), float(np.std(vals, ddof=1))
 
 
+def nonunitality(Ks: list[np.ndarray]) -> float:
+    """‖Φ(1) − 1‖_F / √e do canal Φ(X) = Σ_j K_j X K_j† (e'=e requerido); 0 ⇔ Φ unital."""
+    e = Ks[0].shape[1]
+    Phi1 = sum(K @ K.conj().T for K in Ks)
+    return float(np.linalg.norm(Phi1 - np.eye(e)) / np.sqrt(e))
+
+
+def haar_vs_worst_emission(e: int, N: int, seed: int, restarts: int = 4):
+    """Compara, para |R'|=|E'|=e: (média, dp ddof=1) de ‖Φ_U|_tl‖ e de `nonunitality` sobre U Haar,
+    contra os valores do **pior** U encontrado por `max_traceless_norm` (mesma parametrização)."""
+    from scipy.optimize import minimize
+    rng = np.random.default_rng(seed)
+    hn, hu = [], []
+    for _ in range(N):
+        Ks = emission_kraus(rng.normal(size=2 * e * e * e), e, e, e)
+        hn.append(traceless_norm(Ks)); hu.append(nonunitality(Ks))
+    best = None
+    for _ in range(restarts):
+        r = minimize(lambda x: -traceless_norm(emission_kraus(x, e, e, e)),
+                     rng.normal(size=2 * e * e * e), method="L-BFGS-B", options={"maxiter": 500})
+        if best is None or r.fun < best.fun:
+            best = r
+    Kw = emission_kraus(best.x, e, e, e)
+    return ((float(np.mean(hn)), float(np.std(hn, ddof=1))), (float(np.mean(hu)), float(np.std(hu, ddof=1))),
+            (traceless_norm(Kw), nonunitality(Kw)))
+
+
 def dual_recovery_table(l: int, es, rs, N: int, seed: int):
     """Tabela da §6.14: {(e, r): (erro_med, erro_dp, cota_med, cota_dp, razão_mín, cota2_med, cota2_dp, razão2_mín)}
     (ddof=1); cota = DR4 (|E|²ε²), cota2 = refinada DR5 (|L|²ε²)."""
