@@ -20,7 +20,7 @@ MIN_RAM_GB   ?= 3
 # ── Cores (desligadas se a saída não for um terminal ou NO_COLOR estiver definido)
 ifneq ($(NO_COLOR),)
   COLOR := 0
-else ifeq ($(shell test -t 1 && echo 1),1)
+else ifneq ($(MAKE_TERMOUT),)                  # make >= 4.1 define MAKE_TERMOUT se a saída é um terminal ($(shell test -t 1) não serve: lá dentro a saída é um pipe)
   COLOR := 1
 else
   COLOR := 0
