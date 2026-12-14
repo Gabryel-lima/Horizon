@@ -63,7 +63,7 @@ Este documento prepara a etapa de **validação com dados**: separa o que já é
 | H55–H56 | SYK: $F_e\le B$; $F_e(t=50)$ = Haar | não refutadas (§7.58) | `test_h55_h56_syk` | — |
 | H57–H59 | evaporação passo a passo: **H58 refutada, H57 trivial** ($\tau=2$); H59 ($\tau=10$) ok | §7.59 | `test_stepwise_*` | — |
 | H60 | valor da radiação antiga ($F_e$ sem $R_e\approx$ chute) | não refutada (§7.60) | `test_h60_*` | — |
-| H61 | lei de escala $1-F_e\sim4^{k-d}$ (SYK $n=7,8$) | não refutada (§7.61) | `test_scale_*` | — |
+| H61 | lei de escala $1-F_e\sim4^{k-d}$ (SYK $n=7,8$) | não refutada (§7.61); extensão $n=10$ **parcial/incompleta** ($N=34$, só $(1,9)$, $b=1{,}44$; execução interrompida por custo, sem JSON final) | `test_scale_*` | — |
 | H62 | $\Lambda_{bb}=F_aF_{a'}$ ($k=1$) | **refutada** (§7.62), mas aproxima ($\le0{,}005$) | `test_h62_*` | — |
 | H63 | produto das fidelidades, $k=2$ | não refutada como aproximação ($\le0{,}0065$); **não é cota** (§7.63) | `test_h63_*` | — |
 | H64 | $F_e(\sigma)$ exato para $S$ abeliano | não refutada (17 casos, $7\times10^{-15}$, §7.64) | `test_h64_*` | erro $\ge10^{-8}$ |

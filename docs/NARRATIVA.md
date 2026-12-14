@@ -242,7 +242,7 @@ Para estudar o documento técnico, leia primeiro esta coluna e depois entre na s
 
 ### 6.3 Numérica e empírica
 
-11. ~~Hayden–Preskill com embaralhamento aleatório para mais de 4 qubits~~ feito até 8 qubits (SYK e Haar, `make bh-scale`); **falta** escalar além disso (custo $\sim4^n$) e estimar a lei de erro com barras de erro.
+11. ~~Hayden–Preskill com embaralhamento aleatório para mais de 4 qubits~~ feito até 8 qubits (SYK e Haar, `make bh-scale`); **falta** escalar além disso (custo $\sim4^n$; uma rodada exploratória $n=10$, só $(1,9)$ e $N=34$, foi **interrompida por custo** e ficou parcial, §7.61) e estimar a lei de erro com barras de erro.
 12. Decodificar em **simulador com ruído** e, se houver acesso, em **hardware quântico**. É o único teste contra o mundo real.
 
 ### 6.4 A ponte com a física real (a maior lacuna)

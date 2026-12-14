@@ -211,7 +211,7 @@ bh-scale: | $(VPY) ## Lei de escala de 1-F_e(d) (H61), SYK n=7,8 → JSON + PNG:
 	  --out ../../$(or $(OUT),data/bh_sim/scale.json)
 
 .PHONY: bh-plot
-bh-plot: | $(VPY) ## Refaz o gráfico de um JSON já gerado: make bh-plot KIND=run|scale JSON=data/bh_sim/run.json
+bh-plot: | $(VPY) ## Refaz o gráfico de um JSON já gerado: make bh-plot KIND=run|scale|scale-parcial JSON=data/bh_sim/run.json
 	cd experiments/bh_sim && ../../$(VPY) bh_plot.py $(or $(KIND),run) ../../$(or $(JSON),data/bh_sim/run.json)
 
 .PHONY: gpu-setup

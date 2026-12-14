@@ -1631,6 +1631,14 @@ Em Clifford exato $F_a\in\{0,1\}$ ($F_a=0\iff a\in S$) e $B(V)=\lvert S^\perp\rv
 * (b) **Confirmada:** de $(1,6)$ a $(2,6)$, o cruzamento em $1-F_e=0{,}01$ sobe $4{,}29-3{,}13=1{,}16\in[0{,}5;\,1{,}5]$.
 * **Observações exploratórias.** (i) **Independência de $n_B$:** $(1,6)$ e $(1,7)$ coincidem a $\le4\times10^{-4}$ em todos os $d$ (idem $(2,5)$ e $(2,6)$): $F_e$ depende de $(k,d)$ e **não** do tamanho do buraco antigo. (ii) $b$ fica um pouco acima de $\ln4$ para $k=1$ ($1{,}45$ contra $1{,}39$), consistente com correção de ordem superior em $d$ pequeno (o ajuste inclui $d=1$); **não** testei se é assintótico. (iii) O deslocamento $\approx+1$ por logical qubit é compatível com $1-F_e\sim4^{k-d}$, que é o **argumento heurístico** de acima; **não** é prova.
 
+**Extensão exploratória $n=10$ (parcial, NÃO é a execução planejada; fora do pré-registro H61).** Rodei $(k,n_B)=(1,9)$ ($n=10$, $20$ Majoranas) com $d\le8$, mesma $\tau=10$, semente-base 6101 (comando equivalente: `make bh-scale CONFIGS="1:9" DMAX=8 RESUME=1 OUT=data/bh_sim/scale_n10.json`). **A execução foi interrompida de propósito:** o custo clássico cresce como $\sim4^n$ e não há computador quântico para simular isso de graça, então parei com o que havia (checkpoint `data/bh_sim/scale_n10.json.parcial.jsonl`, **sem** JSON final). O plano era rodar mais instâncias; **ficaram prontas só $N=34$ instâncias de $(1,9)$**. Figura: `data/bh_sim/scale_n10_parcial.png` (`make bh-plot KIND=scale-parcial JSON=data/bh_sim/scale_n10.json.parcial.jsonl`), com o aviso de execução incompleta **desenhado no próprio gráfico**.
+
+| $d$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|
+| $1-\bar F_e$ | 0,234 | 0,0483 | 0,0117 | 0,0029 | $7{,}3\times10^{-4}$ | $1{,}9\times10^{-4}$ | $4{,}7\times10^{-5}$ | $1{,}1\times10^{-5}$ |
+
+Ajuste (mesma regra de H61, $d=1$–$5$): $b=1{,}436$ (dentro de $[1{,}236;\,1{,}536]$) e cruzamento de $1-F_e=0{,}01$ em $d=3{,}14$, iguais aos de $(1,6)$ e $(1,7)$ (1,449/1,457 e 3,13/3,12): **mais uma indicação** de independência de $n_B$, e a reta segue sem curvar até $d=8$ ($\sim10^{-5}$). **Leitura (inferência):** é uma estimativa pequena, **sem** barra de erro em $b$, um só $(k,n_B)$, e **não** substitui nem altera o veredito de H61 (não refutada, acima).
+
 **O que NÃO foi provado.** (a) $k\le2$, $n\le8$, uma só $\tau$; só SYK$_4$ com $N=14$–$16$ Majoranas; Bell perfeito; Petz com $\sigma=\mathbb 1/l$. (b) A lei $1-F_e\sim c\,4^{k-d}$ é ajuste a 3–5 pontos por configuração, com inclinação em faixa pré-registrada $\pm0{,}15$, **não** uma estimativa com erro; sem barra de erro no $b$ (propaguei só a média, sem bootstrap). (c) Não há argumento analítico, só a heurística $O(l^2/\lvert D\rvert^2)$ (Page/Haar). (d) Nada em Lean.
 
 ### 7.62 H62: a diagonal do PTM do Petz é o produto das fidelidades do ambiente? (pré-registro)
