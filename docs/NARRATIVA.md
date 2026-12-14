@@ -146,6 +146,7 @@ Cada entrada traz o termo técnico, a analogia e a ressalva de onde a analogia f
 | No código de 5 qubits, o ambiente é cego com 1 ou 2 qubits finais e não é com 3. | `THEOREM` |
 | A cegueira e a recuperabilidade persistem por emissões sucessivas, no modelo discreto. | `THEOREM` |
 | Se $E$ é quase cego, a recuperação é quase perfeita, com cota explícita (nas normas HS e de traço, pelo mapa dual). | `THEOREM` |
+| **Códigos de estabilizador (modelo Clifford de Hayden–Preskill):** com diário de estado inicial "neutro" (maximamente misturado), a fidelidade com que o mapa de Petz recupera o diário é exatamente $1/|S|$, onde $S$ é o grupo de operações do diário que "vazam" para o ambiente; nenhuma recuperação física faz melhor; vale para qualquer circuito de portas $H$, $S$ e CNOT. | `THEOREM` (Lean, §6.25–6.32) |
 
 ### 4.2 Podemos dizer com cautela (evidência numérica, não prova)
 
@@ -155,6 +156,8 @@ Cada entrada traz o termo técnico, a analogia e a ressalva de onde a analogia f
 | A curva de Page aparece nos modelos aleatórios. | `MODEL` |
 | Em Hayden–Preskill, "pouco mais de $k$ qubits" de radiação bastam para ler $k$ qubits do diário. | `MODEL` |
 | Sob suposições do modelo, o tempo de Page é cerca de 57% da vida do buraco negro. | `MODEL` |
+| Num modelo pequeno (até 8 qubits) com embaralhamento caótico (SYK), a fidelidade de recuperação do diário satura no valor de um embaralhamento aleatório completo; o erro cai ~4× a cada qubit emitido, **desde que o decodificador tenha acesso à radiação antiga**: sem ela, a recuperação fica no nível de "chute" até emitir quase tudo. | `MODEL` (§7.57–7.61) |
+| A fidelidade de recuperação com um estado de entrada não uniforme é **maior** que o previsto pelo caso uniforme; para códigos de estabilizador abelianos há fórmula exata (verificada em 17 casos) e prova no papel da desigualdade. | `MODEL` + prova no papel (§7.54, §7.64) |
 
 ### 4.3 **Não** podemos dizer
 
@@ -166,6 +169,8 @@ Cada entrada traz o termo técnico, a analogia e a ressalva de onde a analogia f
 | "Descobrimos algo novo na física." | Os resultados já estavam na literatura; a contribuição é a verificação formal. |
 | "A geometria do espaço-tempo emerge disso." | Sem enunciado preciso (`SPECULATION`). |
 | "A recuperação aproximada tem a melhor taxa de erro possível." | Cotas melhores (erro $\sim\sqrt\varepsilon$ por canal físico) estão **pendentes**. |
+| "O resultado exato dos códigos de estabilizador vale para buracos negros caóticos." | Não: ele é um caso especial; no regime caótico (Haar, SYK) a cota usada fica frouxa e só há evidência numérica (§7.58, §7.60). |
+| "O modelo mostra como resolver o paradoxo da informação." | Não: o decodificador do modelo conhece o código e usa a radiação antiga; nada se diz sobre a dificuldade de decodificar nem sobre firewalls (§10 de `MATEMATICA.md`). |
 
 ---
 
@@ -207,6 +212,11 @@ Para estudar o documento técnico, leia primeiro esta coluna e depois entre na s
 | §7.16–7.18 | Conferências em traço | Confere numericamente as cotas em norma de traço e a hipótese do §6.18. |
 | §7.19–7.21 | Escalas com $|E|$ maior | Estende os testes a ambientes maiores. |
 | §7.22–7.24 | Hayden–Preskill com Clifford | Compara embaralhamentos aleatórios com os organizados, e a profundidade necessária. |
+| §6.25–6.32 | Códigos de estabilizador em Lean | A recuperação de Petz recupera exatamente $1/|S|$ do diário; é ótima; vale para qualquer circuito $H$, $S$, CNOT. |
+| §7.53–7.56 | Entrada não uniforme, simetria e cota | Como a fidelidade muda com o estado de entrada; uma cota que vale para qualquer código e qualquer recuperação (prova no papel). |
+| §7.57–7.63 | Simulador leve (circuito local, SYK, evaporação passo a passo, radiação antiga, escala) | Evidência numérica de que Clifford é um caso especial e de que a recuperação rápida depende da radiação antiga. |
+| §7.64 | Fórmula para entrada não uniforme | Fórmula exata (códigos abelianos) e explicação da refutação anterior. |
+| §10 | Síntese | O que o projeto mostra e o que não mostra, e problemas abertos. |
 | §8 | Ligação entre camadas | Mapa de quem em Python espelha quem em Lean. |
 | §9 | Índice | Tabela de todos os resultados, com nome Lean e arquivo. |
 
@@ -232,7 +242,7 @@ Para estudar o documento técnico, leia primeiro esta coluna e depois entre na s
 
 ### 6.3 Numérica e empírica
 
-11. Hayden–Preskill com embaralhamento aleatório uniforme para mais de 4 qubits (o custo cresce como $4^n$) e erro de decodificação explícito.
+11. ~~Hayden–Preskill com embaralhamento aleatório para mais de 4 qubits~~ feito até 8 qubits (SYK e Haar, `make bh-scale`); **falta** escalar além disso (custo $\sim4^n$) e estimar a lei de erro com barras de erro.
 12. Decodificar em **simulador com ruído** e, se houver acesso, em **hardware quântico**. É o único teste contra o mundo real.
 
 ### 6.4 A ponte com a física real (a maior lacuna)

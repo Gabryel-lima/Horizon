@@ -26,7 +26,9 @@ docs/NARRATIVA.md          versão sem fórmulas: narrativa, glossário, o que s
 docs/figuras/                figuras do relatório (make figures)
 docs/auditoria_physlib.md    auditoria do Physlib (M0)
 Horizon/Quantum/             traço parcial, canais, recuperação exata (sem sorry)
-experiments/petz_numerics/   espelho numérico da construção de recuperação; código [[5,1,3]]
+experiments/petz_numerics/   espelho numérico da construção de recuperação; código [[5,1,3]]; H17–H51, H64
+experiments/bh_sim/          simulador leve (§7.57–7.63): circuito local com T, SYK pequeno, evaporação passo a passo, radiação antiga, lei de escala; `bh_run.py`, `bh_scale.py`, `results/`
+Horizon/Codes/Stabilizer*.lean, HP*.lean   H17 em Lean: códigos de estabilizador e HP–Clifford (§6.25–6.32)
 tests/                       testes Python (pytest)
 ```
 
@@ -70,6 +72,8 @@ python3 -m venv .venv
 .venv/bin/python experiments/page_curve/page_curve.py     # gera page_curve.png
 (cd experiments/semiclassical && ../../.venv/bin/python page_time.py)
 .venv/bin/python experiments/hayden_preskill/hayden_preskill.py --k 1 --nb 5
+make bh-data  NBS="3 4 5" TAUS="10" N=20 OUT=data/bh_sim/h59.json   # evaporação passo a passo (CPU paralela, JSON)
+make bh-scale N=16 OUT=data/bh_sim/scale.json                       # lei de escala de 1-F_e(d) (SYK n=7,8)
 ```
 
 ## Convenções

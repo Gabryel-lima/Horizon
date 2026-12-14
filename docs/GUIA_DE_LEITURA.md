@@ -36,6 +36,7 @@ Ordem de leitura: **§0–§5** (preliminares, traço parcial, canais) → **§6
 | Recuperação aproximada (dual, HS) | §6.14 | $\lVert\mathcal N^\dagger\mathcal N-\tau\,\mathrm{id}\rVert\lesssim\varepsilon$; **não** é canal (DR7) | AK, RC |
 | Norma de traço dual e recuperação em traço | §6.16–§6.17 | $\lVert A\rVert_1\le\sqrt n\lVert A\rVert_F$; recuperação do dual em traço com fator $\sqrt{\lvert L\rvert}$ (não é $O(\sqrt\varepsilon)$ nem CPTP) | §6.14 |
 | Fidelidade de emaranhamento: produto, desfasamento, apagamento | §6.19 | $F_e(\Phi\otimes\Psi)=F_eF_e$; desfasamento em $m$ setores $F_e=1/m$; apagamento $1/l^2$; $\le1$ | §6.14 |
+| Códigos de estabilizador / HP–Clifford: $F_e=1/\lvert S\rvert$ (Petz), ótimo, circuitos $H,S,$CNOT | §6.25–§6.32 | $F_e=1/\lvert S\rvert$ exato, ótimo entre recuperações TP, para toda `StabIso` (Lean) | §6.8, §6.19 |
 | Cegueira aproximada sob emissão | §6.15 | $\varepsilon$-cego $\Rightarrow$ $\lvert E\rvert\varepsilon$-cego após 1 passo (2 passos: $\lvert E'\rvert\lvert E\rvert\varepsilon$); cota frouxa | §6.13, AK |
 
 ## 3. Experimentos numéricos (`MODEL`), §7
@@ -63,7 +64,8 @@ Ordem de leitura: **§0–§5** (preliminares, traço parcial, canais) → **§6
 * **Evaporação em vários passos** (indução geral de `blind_step`/`approxBlind_step`; só 1 e 2 passos estão provados) e instanciação de ET3 para os 5 cortes com casts de tipo.
 * **Estender a isometria parcial $W$ a unitária** (§6.10); todos os $E$ com $\lvert E\rvert\le2$ no $[[5,1,3]]$ por simetria; distância $d=3$ em Lean.
 * **P5/P6** (caso de igualdade da DPI, Lieb): ver [`auditoria_physlib.md`](auditoria_physlib.md); entrariam como hipóteses nomeadas, nunca `axiom`.
-* **$1-F_e=1-1/\lvert S\rvert$ (Hayden–Preskill com estabilizadores)** é conjectura numérica ($k\le2$); o esboço de derivação e a decomposição centro/simplética de $S$ não estão provados, nem que Petz é ótimo (§7.26–7.27). Só a aritmética dos canais-modelo está em Lean (§6.19).
+* ~~$1-F_e=1-1/\lvert S\rvert$ (Hayden–Preskill com estabilizadores) é conjectura~~ **provado em Lean** (§6.25–§6.32): vale para `StabIso` (qualquer Clifford/circuito $H,S,$CNOT), ótimo entre recuperações TP, **só com entrada $\sigma\propto\mathbb 1$**. Para $\sigma$ genérico: simetria de Pauli e prova da cota $F_e\le B(V)$ **só no papel** (§7.55–§7.56), fórmula para $S$ abeliano e H49 no modelo (§7.64); $S$ não abeliano sem fórmula.
+* **Simulador (§7.57–§7.63):** evidência numérica, $n\le8$ qubits; sem prova; cota justa fora de Clifford **não existe** (o produto das fidelidades aproxima bem, mas não é cota).
 * Nada aqui diz que um buraco negro **real** é uma isometria de Haar ou que o decodificador é eficiente (Harlow–Hayden).
 
 ## 4b. Validação com dados
