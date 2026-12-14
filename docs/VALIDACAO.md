@@ -26,9 +26,9 @@ Este documento prepara a etapa de **validação com dados**: separa o que já é
 | H12 | HP Haar: $\varepsilon_{\rm HS}\propto2^{-n_B/2}$ (razão por $n_B$ em $[0{,}55;0{,}9]$) | numérico (§7.25) | `h_haar_nb` | razão fora |
 | H13 | HP Haar: $1-F_e\propto1/\lvert R\rvert$ | **REFUTADA** (razão $\approx1{,}0$) | — | — |
 | H14 | HP Haar: $1-F_e$ depende de $d$, não de $n_B$ ($n_B\ge3$, razão em $\pm25\%$); **formulada depois de H13**, testada em semente nova | numérico (§7.25) | `h_haar_nb` | razão fora de $\pm25\%$ |
-| H15 | Clifford $k=2$: $1-F_e(\text{Petz})=1-1/\lvert S\rvert$ ($S$ = subgrupo lógico que vaza), exato a $10^{-8}$ | numérico, **conjectura** (§7.26) | `t_petz_subgroup_k2` | qualquer amostra fora de $10^{-8}$ |
+| H15 | Clifford $k=2$: $1-F_e(\text{Petz})=1-1/\lvert S\rvert$ ($S$ = subgrupo lógico que vaza), exato a $10^{-8}$ | numérico (§7.26); **agora teorema em Lean** (H17-L, §6.27, para σ∝𝟙) | `t_petz_subgroup_k2` | qualquer amostra fora de $10^{-8}$ |
 | H16 | HP Haar $k=2$: $1-F_e$ independe de $n_B$ ($\pm25\%$) e $\varepsilon_{\rm HS}$ razão em $[0{,}55;0{,}9]$ | numérico (§7.26) | `h_haar_nb_k2` | fora dos critérios |
-| H17 | Clifford ($k=1,2$): $\mathrm{PTM}(\mathrm{Petz}\circ\mathcal N)=\operatorname{diag}(\mathbf 1[P\in S^\perp])$ — **implica H15** via $F_e=\frac1{4^k}\sum\Lambda_{aa}$ e SD2 (Lean) | numérico, **conjectura** (§7.28) | `t_ptm_commutant` | qualquer entrada do PTM fora de $10^{-8}$ |
+| H17 | Clifford ($k=1,2$): $\mathrm{PTM}(\mathrm{Petz}\circ\mathcal N)=\operatorname{diag}(\mathbf 1[P\in S^\perp])$ — **implica H15** via $F_e=\frac1{4^k}\sum\Lambda_{aa}$ e SD2 (Lean) | numérico (§7.28); **agora teorema em Lean** (§6.25–§6.32, `entFid_petz_stabIso`, `entFid_hp_circuit`) | `t_ptm_commutant` | qualquer entrada do PTM fora de $10^{-8}$ |
 | H18 | $\Lambda_{bb}(\mathrm{Petz}\circ\mathcal N)\le F(\sigma_+,\sigma_-)$ (fidelidade dos estados do ambiente) para $P_b$ anticomutando com $P_a$, $k=1$, códigos aproximados | numérico, **conjectura** (§7.29): 0 violações em 1944 pares; satura em Clifford. A “refutação” do PR #61 era um bug (corrigido) | `h_env_fidelity_bound` | qualquer violação $>10^{-9}$ |
 | H20 | $\lVert\Lambda(|+\rangle\langle-|)\rVert_1\le F(\sigma_+,\sigma_-)$ para toda recuperação $\mathcal R$ ($k=1$); implica H18 (§7.29) | dedução no papel revisada pelo Opus (§7.30) + numérico (960+960, 0 violações); não Lean | `h_direct_term_any_recovery` | violação $>10^{-9}$ |
 | H21 | $F_e(\mathrm{Petz}\circ\mathcal N)\le\frac14(1+\sum_b\min_{a\perp b}F_a)$ ($k=1$), consequência de H20 | dedução no papel + numérico (§7.31): 0 violações, saturada em Clifford, folga máx 0,032 (Haar, só $d=2$; $d=1$: ≈0,12, ver H22) | `h_fe_bound` | $F_e-B>10^{-9}$ |
@@ -53,6 +53,20 @@ Este documento prepara a etapa de **validação com dados**: separa o que já é
 | H41 | $e\lVert G\rVert_F/F^2\propto e^{-p}$, $p\in[0{,}2;0{,}8]$ (Haar $k=1$ $d=1$, $e=8$–$64$) | **refutada** (§7.46): inclinação $+1{,}49$; normalização errada | `test_h41_h42_*` | inclinação fora de $[-0{,}8;-0{,}2]$ |
 | H42 | $\kappa=\lVert G\rVert_F/(\sqrt eF^2)$ constante em $e$ ($d=2$, $<5\%$), prospectiva a partir de observação pós-hoc em $d=1$ | **refutada** (§7.46): $17\%$ ($0{,}0123$, $0{,}0135$, $0{,}0146$); $\kappa$ depende de $d$ ($0{,}078$ vs $0{,}013$) | `test_h41_h42_*` | variação $\ge5\%$ |
 | H43 | em $V_p$: $\Lambda_b=F_a\cos\alpha_{ab}$ (Cauchy–Schwarz) e $B-F_e=\frac14\sum_b(\min_{a\ne b}F_a-\Lambda_b)$, zero nos casos especiais | **confirmada** (§7.48): $7\times10^{-16}$; folga média $0{,}026$ | `test_h43_*`, `h_pauli_cauchy_schwarz` | desvio $\ge10^{-12}$ ou zero fora dos casos |
+| H44/H45 | PTM do Petz = projeção em $S^\perp$ também em $k=3$; $F_e^{\rm opt}\le1/\lvert S\rvert$ | numérico (§7.49); **provado em Lean** (§6.30) | `test_h44_*` | — |
+| H46/H47 | otimização com inícios aleatórios não excede $1/\lvert S\rvert$; $\mathrm{Petz}\circ\mathcal N=\tau_S$ (Choi) | numérico (§7.51–7.52) | `h46`, `h47` | violação |
+| H48 | $F_e(\sigma)=\frac1{\lvert S\rvert}\sum_s\lvert\operatorname{Tr}\sigma P_s\rvert^2$ para $\sigma$ genérico | **refutada** (§7.53): erro 0,11–0,22 | `test_h48_*` | — |
+| H49 | $F_e(\sigma)\ge F_{\rm pred}(\sigma)$ | não refutada (200 pares, §7.54); **provada no modelo abeliano** (§7.64) | `test_h49_*` | folga $<-10^{-9}$ |
+| H50 | $F_e(\sigma)=F_e(P\sigma P^\dagger)$, todo Pauli lógico | não refutada (1300 casos, §7.55); **prova no papel** | `test_h50_*` | $\Delta>10^{-9}$ |
+| H51 | $F_e\le B(V)$ (todo código, toda recuperação) | não refutada (96 casos, §7.56); **prova no papel** (revisada pelo Opus) | `test_h51_*` | $F_e-B>10^{-9}$ |
+| H52–H54 | simulador fase 1 (circuito local com $T$): H52 ok; **H53 refutada**; H54 (Page) ok | §7.57 | `tests/test_bh_sim.py` | critérios em §7.57 |
+| H55–H56 | SYK: $F_e\le B$; $F_e(t=50)$ = Haar | não refutadas (§7.58) | `test_h55_h56_syk` | — |
+| H57–H59 | evaporação passo a passo: **H58 refutada, H57 trivial** ($\tau=2$); H59 ($\tau=10$) ok | §7.59 | `test_stepwise_*` | — |
+| H60 | valor da radiação antiga ($F_e$ sem $R_e\approx$ chute) | não refutada (§7.60) | `test_h60_*` | — |
+| H61 | lei de escala $1-F_e\sim4^{k-d}$ (SYK $n=7,8$) | não refutada (§7.61) | `test_scale_*` | — |
+| H62 | $\Lambda_{bb}=F_aF_{a'}$ ($k=1$) | **refutada** (§7.62), mas aproxima ($\le0{,}005$) | `test_h62_*` | — |
+| H63 | produto das fidelidades, $k=2$ | não refutada como aproximação ($\le0{,}0065$); **não é cota** (§7.63) | `test_h63_*` | — |
+| H64 | $F_e(\sigma)$ exato para $S$ abeliano | não refutada (17 casos, $7\times10^{-15}$, §7.64) | `test_h64_*` | erro $\ge10^{-8}$ |
 | H4 | cegueira em HS pequena **não** implica cegueira em traço | demonstrado por **contraexemplo** (cálculo no papel + §7.15–7.16) | `h_trace_vs_hs` | (contraexemplo; é um fato) |
 
 ## 2. O que ainda precisa de dados (ordem de prioridade)
@@ -60,7 +74,7 @@ Este documento prepara a etapa de **validação com dados**: separa o que já é
 1. **Escala de $\varepsilon_1$ (traço) em Haar com $\lvert E\rvert$ grande** (§7.16 só tem $\lvert E\rvert=2$): testa a condição de Page $\lvert R\rvert\gg\lvert E\rvert\lvert L\rvert$ em norma de traço. *Falsifica H1 como critério de recuperação se $\varepsilon_1$ não cai como $\varepsilon_{\rm HS}$.*
 2. **H2 com $\lvert E\rvert>2$ e $\lvert L\rvert>4$**, $N\ge30$ (hoje $N=8$, barras 30–110%).
 3. **H3 para $\lvert E\rvert=7,8$** e $\lvert R'\rvert\ne\lvert E'\rvert$ com mais reinícios.
-4. ~~Dados de circuito (Hayden–Preskill Clifford vs Haar)~~ — feito para $k=1,n_B=3$ (H7, §7.22). Profundidade finita em $n=4$: H8 (§7.23). Feito: tableau $\mathbb F_2$ até $n=65$, $k\le3$ (H9–H11, §7.24). Feito: HP Haar até $n=6$ e erro de decodificação por Petz (H12–H14, §7.25). Feito: $k=2$ na fórmula $1-1/\lvert S\rvert$ (H15–H16, §7.26). Derivação de H15 a partir de H17 + dualidade simplética (§7.28, §6.20). Pendente: $k\ge3$, prova de H17 (Petz = projeção no comutante), $n_B>5$ em Haar (custo), derivação da fórmula de decodificação explícito.
+4. ~~Dados de circuito (Hayden–Preskill Clifford vs Haar)~~ — feito para $k=1,n_B=3$ (H7, §7.22). Profundidade finita em $n=4$: H8 (§7.23). Feito: tableau $\mathbb F_2$ até $n=65$, $k\le3$ (H9–H11, §7.24). Feito: HP Haar até $n=6$ e erro de decodificação por Petz (H12–H14, §7.25). Feito: $k=2$ na fórmula $1-1/\lvert S\rvert$ (H15–H16, §7.26). Derivação de H15 a partir de H17 + dualidade simplética (§7.28, §6.20). Feito depois: prova de H17 em Lean (§6.25–§6.32), $k=3$ (H44), $n$ até 8 em SYK/Haar (§7.61). Pendente: $F_e(\sigma)$ para $S$ não abeliano, cota justa fora de Clifford.
 5. **Dados externos/reais** (quando houver): simuladores ruidosos ou hardware (M8 do plano) — o roteiro acima é o ponto de entrada; trocar `haar_isometry` pelo canal medido.
 
 ## 3. Itens teóricos ainda abertos (não são validáveis com dados)
