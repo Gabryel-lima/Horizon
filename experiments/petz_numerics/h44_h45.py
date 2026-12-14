@@ -302,6 +302,59 @@ def h51(seed0: int = 5101, n_seeds: int = 8, cases=((1, 3, 2), (2, 3, 2), (2, 4,
     return rows
 
 
+def _psd_pow(A, p, tol=1e-12):
+    w, U = np.linalg.eigh((A + A.conj().T) / 2)
+    wp = np.where(w > tol, np.clip(w, 0, None) ** p, 0.0)
+    return (U * wp) @ U.conj().T
+
+
+def sector_projectors(S, k, rng):
+    """Projetores conjuntos Π_χ dos H_s (s ∈ S abeliano), por decomposição espectral de Σ r_s H_s."""
+    l = 2**k
+    M = sum(rng.normal() * _herm_pauli(s) for s in S)
+    w, U = np.linalg.eigh(M)
+    groups, cur = [], [0]
+    for i in range(1, len(w)):
+        if abs(w[i] - w[i - 1]) < 1e-8:
+            cur.append(i)
+        else:
+            groups.append(cur); cur = [i]
+    groups.append(cur)
+    return [U[:, g] @ U[:, g].conj().T for g in groups]
+
+
+def fe_formula_abelian(sigma, Pis):
+    """F_e(σ) = Σ_χ (Tr[σ_χ^{-1/2} Π_χ σ^{3/2} Π_χ])²  (§7.64)."""
+    s32 = _psd_pow(sigma, 1.5)
+    tot = 0.0
+    for P in Pis:
+        sc = P @ sigma @ P
+        tot += float(np.real(np.trace(_psd_pow(sc, -0.5) @ P @ s32 @ P))) ** 2
+    return tot
+
+
+def h64(seed0: int = 4901, n_seeds: int = 5, cases=H49_CASES):
+    """H64 (§7.64). Mesmas sementes de código de h49; σ = primeira de `_sigmas`.
+    Linhas: (k,nb,d,|S|,abeliano,n_setores,erro) para |S|>1."""
+    rng = np.random.default_rng(seed0)
+    rows = []
+    for k, nb, d in cases:
+        for _ in range(n_seeds):
+            seed = int(rng.integers(1 << 30))
+            V, r, e, S = clifford_case(k, nb, d, seed)
+            sigmas = _sigmas(V.shape[1], rng)
+            if len(S) == 1:
+                continue
+            abel = all(sh.symplectic(a, b) == 0 for a in S for b in S)
+            if not abel:
+                rows.append((k, nb, d, len(S), False, 0, float("nan")))
+                continue
+            Pis = sector_projectors(S, k, np.random.default_rng(seed))
+            sigma = sigmas[0]
+            rows.append((k, nb, d, len(S), True, len(Pis), abs(fe_sigma(V, r, e, sigma) - fe_formula_abelian(sigma, Pis))))
+    return rows
+
+
 if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "h48":
     for row in h48():
         print(row)
@@ -328,3 +381,11 @@ if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "h51":
         sel = [r for r in rows if r[0] == fam]
         g = [r[5] - r[4] for r in sel]
         print(fam, len(sel), "folga B-fe min/mediana/max:", min(g), float(np.median(g)), max(g), "fe mediana", float(np.median([r[4] for r in sel])))
+
+if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "h64":
+    rows = h64()
+    ab = [r for r in rows if r[4]]
+    print("casos |S|>1:", len(rows), "abelianos:", len(ab), "n_setores==|S|:", sum(r[5] == r[3] for r in ab))
+    print("erro máx (abelianos):", max((r[6] for r in ab), default=None))
+    for r in ab:
+        print(r)

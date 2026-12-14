@@ -912,3 +912,13 @@ def test_h51_bound_B_non_clifford():
     assert all(r[4] - r[5] < 1e-9 for r in rows)
     haar = [r for r in rows if r[0] == "haar"]
     assert all(r[5] - r[4] > 1e-3 for r in haar)
+
+
+def test_h64_formula_abelian_S():
+    """H64 (§7.64): F_e(σ) = Σ_χ (Tr[σ_χ^{-1/2} Π_χ σ^{3/2} Π_χ])² para S abeliano (|S|>1): 17 casos, erro < 1e-8."""
+    import h44_h45 as h
+    rows = h.h64()
+    ab = [r for r in rows if r[4]]
+    assert len(rows) == 25 and len(ab) == 17
+    assert all(r[5] == r[3] for r in ab)
+    assert max(r[6] for r in ab) < 1e-8
