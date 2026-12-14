@@ -1662,6 +1662,18 @@ Em Clifford exato $F_a\in\{0,1\}$ ($F_a=0\iff a\in S$) e $B(V)=\lvert S^\perp\rv
 
 **O que NÃO foi provado.** (a) $k\le2$, três $(n_B,d)$, $N=20$; sem argumento analítico. (b) O produto **não** é cota; **cota justa fora de Clifford continua aberta** (a prova de §7.56 dá $\min$, e $\min\ne$ valor). (c) Não testei $n$ maior, $k=3$, nem a tendência do erro com $d$. (d) Não medi o erro da estimativa de $F_e$ propriamente dita. (e) Nada em Lean.
 
+### 7.64 H64: fórmula fechada de $F_e(\sigma)$ para $S$ abeliano e prova de H49 nesse caso (pré-registro)
+
+`MODEL`. Ataque ao item "fórmula de $F_e(\sigma)$" por um **caso modelo** resolvível, antes de testar no código real. *Modelo (hipótese estrutural, ainda a ser verificada):* $S$ abeliano; $\mathcal H=\bigoplus_\chi\mathcal H_\chi$ pelos projetores conjuntos $\Pi_\chi$ dos $H_s$, $s\in S$ ($\lvert S\rvert$ setores); o ambiente aprende $\chi$ (estados de $E$ ortogonais) e $R$ carrega $\mathcal H_\chi$ por isometrias $U_\chi$ com **imagens ortogonais** em $R$. Então $K_\chi=U_\chi\Pi_\chi$, $\mathcal N(\sigma)=\sum_\chi U_\chi\sigma_\chi U_\chi^\dagger$ ($\sigma_\chi=\Pi_\chi\sigma\Pi_\chi$), $\mathcal N(\sigma)^{-1/2}=\sum_\chi U_\chi\sigma_\chi^{-1/2}U_\chi^\dagger$ (pseudoinversa) e $M_\chi K_{\chi'}=\delta_{\chi\chi'}\sigma^{1/2}\Pi_\chi\sigma_\chi^{-1/2}\Pi_\chi$. Logo, **sob o modelo**,
+$$F_e(\sigma)=\sum_\chi\Big(\operatorname{Tr}\big[\sigma_\chi^{-1/2}\,\Pi_\chi\sigma^{3/2}\Pi_\chi\big]\Big)^2.$$
+**Prova de H49 sob o modelo.** $x\mapsto x^{3/2}$ é operador-convexa em $[0,\infty)$ com $f(0)=0$; pela desigualdade de Jensen para operadores (Hansen–Pedersen), $\Pi_\chi\sigma^{3/2}\Pi_\chi\ge(\Pi_\chi\sigma\Pi_\chi)^{3/2}=\sigma_\chi^{3/2}$ no suporte. Como $\sigma_\chi^{-1/2}\ge0$, $\operatorname{Tr}[\sigma_\chi^{-1/2}\Pi_\chi\sigma^{3/2}\Pi_\chi]\ge\operatorname{Tr}\sigma_\chi=p_\chi$. Assim $F_e(\sigma)\ge\sum_\chi p_\chi^2$, e, por Parseval em $\widehat S$, $\sum_\chi p_\chi^2=\frac1{\lvert S\rvert}\sum_{s\in S}\lvert\operatorname{Tr}(\sigma P_s)\rvert^2=F_{\rm pred}(\sigma)$ (todos os setores com o mesmo posto; $p_\chi=\operatorname{Tr}\Pi_\chi\sigma$). **Igualdade** sse $\Pi_\chi\sigma^{3/2}\Pi_\chi=\sigma_\chi^{3/2}$ para todo $\chi$, isto é, sse $\sigma$ é bloco-diagonal nos setores. Isto **explica** por que H48 falhou ($F_e>F_{\rm pred}$ estrito com coerência entre setores) e é consistente com H49.
+
+> **H64.** Em todo código HP–Clifford com $S$ abeliano e $\lvert S\rvert>1$, o $F_e(\sigma)$ real (Petz, `fe_sigma`) coincide com a fórmula acima, com erro $<10^{-8}$, para $\sigma$ Wishart de posto cheio. *Refutação:* erro $\ge10^{-8}$ em qualquer caso. (Se refutada, o modelo estrutural — setores com imagens ortogonais — é falso para HP–Clifford e a "prova de H49" só vale no modelo.)
+
+**Protocolo (fixado antes de rodar).** Os 40 códigos de §7.54 (sementes de §7.54), restritos aos casos com $S$ abeliano e $\lvert S\rvert>1$; uma $\sigma$ Wishart quadrada por código (a primeira de `_sigmas`). Projetores $\Pi_\chi$ pela decomposição espectral de $\sum_sr_sH_s$ com $r_s$ aleatórios (agrupando autovalores); exijo que o número de setores seja $\lvert S\rvert$. Registro quantos casos são abelianos e o erro máximo.
+
+**O que NÃO foi provado (a preencher).**
+
 ## 8. Ligação entre as camadas
 
 ```text
