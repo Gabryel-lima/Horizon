@@ -103,3 +103,10 @@ def test_h62_product_refuted_but_closer_than_min():
     for fam, nb, d, dp, dm in rows:
         assert dp > 1e-6          # H62 refutada: não é identidade
         assert dp < dm            # mas o produto aproxima melhor que o mínimo
+
+
+def test_h63_product_k2_not_refuted():
+    rows = b.h63(cases=((2, 4, 4),), N=4)
+    for fam, nb, d, dp, dm, dg, frac in rows:
+        assert dp < 0.01          # H63 não refutada
+        assert dp < dm            # produto aproxima melhor que o mínimo
