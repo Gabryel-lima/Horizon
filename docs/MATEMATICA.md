@@ -1655,7 +1655,12 @@ Em Clifford exato $F_a\in\{0,1\}$ ($F_a=0\iff a\in S$) e $B(V)=\lvert S^\perp\rv
 
 **Protocolo (fixado antes de rodar).** $(k,n_B,d)\in\{(2,4,3),(2,4,4),(2,5,3)\}$; $N=20$ unitárias de Haar (semente 6301) e $N=20$ SYK$_4$ $\tau=10$ (semente 6302) por caso. $\Lambda_{bb}$ de `petz_ptm`, $F_a$ como em §7.56. Registro também o **sinal** de $\Lambda_{bb}-\prod F_a$ (fração de casos em que o produto é maior).
 
-**O que NÃO foi provado (a preencher).**
+**Resultado (`h63` em `experiments/bh_sim/bh_sim.py`; $N=20$ por caso e família).** **H63 não foi refutada:** $\max\lvert\Lambda_{bb}-\prod F_a\rvert=0{,}0049;\,0{,}0065$ (Haar; SYK) em $(2,4,3)$; $0{,}0007;\,0{,}0012$ em $(2,4,4)$; $0{,}0039;\,0{,}0048$ em $(2,5,3)$ (critério $0{,}01$). Comparações (sem critério): erro máximo de $\min_aF_a$: $0{,}063;\,0{,}067$ / $0{,}017;\,0{,}019$ / $0{,}059;\,0{,}060$ e da média geométrica: $0{,}065;\,0{,}071$ / $0{,}019;\,0{,}020$ / $0{,}060;\,0{,}062$. O produto fica $\sim10\times$ mais perto de $\Lambda_{bb}$ que $\min$ ou a média geométrica.
+**Sinal (exploratório).** O produto é **maior** que $\Lambda_{bb}$ em $77\%$–$100\%$ dos $b$ (por caso), mas **não sempre**: em $(2,4,4)$ Haar, $24\%$ dos $b$ têm $\Lambda_{bb}>\prod F_a$ (excesso máximo $5{,}8\times10^{-4}$); para $k=1$, $(1,4,2)$: $13\%$ (máx. $1{,}6\times10^{-3}$) e $(1,4,3)$: $43\%$ (máx. $8{,}8\times10^{-4}$). **O produto não é cota** (viola em até $\sim2\times10^{-3}$), mas é uma aproximação com erro absoluto $\lesssim0{,}007$ em $\Lambda_{bb}$ (quando $\Lambda\in[0,1]$).
+
+**Leitura (inferência).** Nos regimes testados ($k\le2$, Haar e SYK), $\Lambda_{bb}\approx\prod_{a:\langle a,b\rangle=1}F_a$ a $\sim0{,}5\%$. Para a $F_e$: $F_e\approx\tfrac1{4^k}\big(1+\sum_{b\ne0}\prod_aF_a\big)$ é **estimativa** (não cota) mais justa que $B(V)$; não calculei seu erro em $F_e$.
+
+**O que NÃO foi provado.** (a) $k\le2$, três $(n_B,d)$, $N=20$; sem argumento analítico. (b) O produto **não** é cota; **cota justa fora de Clifford continua aberta** (a prova de §7.56 dá $\min$, e $\min\ne$ valor). (c) Não testei $n$ maior, $k=3$, nem a tendência do erro com $d$. (d) Não medi o erro da estimativa de $F_e$ propriamente dita. (e) Nada em Lean.
 
 ## 8. Ligação entre as camadas
 
@@ -2129,6 +2134,7 @@ e $\Lambda_b\le F_a$ (H20, §7.30) é, neste modelo, **Cauchy–Schwarz**. A igu
 | H17-PHYS | forma física $V=(\mathbb 1_{R_e}\otimes W)(\lvert\Phi\rangle\otimes\lvert m\rangle)$: $F_e=1/\lvert S\rvert$ para $W$ Clifford em $(B,m)$ | `idKron_isCl`, `entFid_hp_physical` | `Codes/HPPhysical.lean` | `THEOREM` (§6.31) |
 | H17-TP | Petz completado a canal TP tem $F_e=1/\lvert S\rvert$ exato | `tpPetz_tp`, `entFid_tpPetz` | `Codes/StabilizerPetzTP.lean` | `THEOREM` condicional a `StabIso` (§6.32) |
 | — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
+| H63 | $\Lambda_{bb}\approx\prod_aF_a$ ($k=2$): erro $\le0{,}0065$; produto $\sim10\times$ melhor que $\min$; não é cota (§7.63) | — | `experiments/bh_sim/bh_sim.py` | não refutada (aproximação) |
 | H62 | $\Lambda_{bb}=F_aF_{a'}$ ($k=1$): refutada (erro $\le0{,}005$); produto $\sim8\times$ mais perto de $\Lambda_{bb}$ que o mínimo (§7.62) | — | `experiments/bh_sim/bh_sim.py` | refutada (aproximação boa) |
 | H61 | lei de escala $1-F_e\sim4^{k-d}$ (SYK $n=7,8$): $b=1{,}36$–$1{,}46$, deslocamento por $k$ $=1{,}16$ (§7.61) | — | `experiments/bh_sim/bh_scale.py` | não refutada |
 | H60 | valor da radiação antiga: sem $R_e$ em $d=2$ $F_e=0{,}27$ contra $0{,}95$ com; ordem em $\theta$ confirmada (§7.60) | — | `experiments/bh_sim/bh_sim.py` | não refutada |
@@ -2202,5 +2208,5 @@ lake build                                      # biblioteca inteira
 
 1. Revisão humana externa dos enunciados de `StabIso` e dos teoremas finais (§6.25–6.32): reduz risco de erro sistemático compartilhado por mim e pelo Opus.
 2. Lei de escala de $1-F_e(d)$ com $n$ maior e $k\ge2$, com ajuste e barras de erro (observação $\sim4^{-d}$ de §7.59 é só $k=1$, $n\le6$).
-3. Cota **justa** para códigos não Clifford genéricos (H62 mostrou que o produto das fidelidades é uma boa **aproximação** de $\Lambda_{bb}$ para $k=1$, mas não exata e sem sinal conhecido); prova de H49. (H51 está provada no papel, §7.56; falta Lean.)
+3. Cota **justa** para códigos não Clifford genéricos (H62/H63: o produto das fidelidades é uma boa **aproximação** de $\Lambda_{bb}$ para $k=1,2$, erro $\lesssim0{,}007$, mas não é exata e **não é cota**: viola em até $\sim2\times10^{-3}$); prova de H49. (H51 está provada no papel, §7.56; falta Lean.)
 4. Fórmula fechada de $F_e(\sigma)$ e formalização do Petz com $\sigma$ genérico em Lean.

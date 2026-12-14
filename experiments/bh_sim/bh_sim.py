@@ -284,6 +284,49 @@ def h62(cases=((1, 4, 2), (1, 4, 3), (1, 5, 2)), N: int = 20):
     return out
 
 
+def lam_and_F_k(U, k, nb, d):
+    """Para cada b != 0: (Λ_bb do Petz, produto dos F_a anticomutantes, mínimo, média geométrica)."""
+    V, r, e = rc.hp_code_from_unitary(U, k, nb, d)
+    labs, ptm = rc.petz_ptm(V, r, e, k)
+    l = V.shape[1]
+    F = {}
+    for a in labs:
+        if not any(a[0]) and not any(a[1]):
+            continue
+        H = h._herm_pauli(a)
+        Pp, Pm = (np.eye(l) + H) / 2, (np.eye(l) - H) / 2
+        F[a] = h._fid(rc.complementary(V, r, e, Pp) / np.trace(Pp).real,
+                      rc.complementary(V, r, e, Pm) / np.trace(Pm).real)
+    out = []
+    for i, bb in enumerate(labs):
+        if not any(bb[0]) and not any(bb[1]):
+            continue
+        fa = np.array([F[a] for a in F if h.sh.symplectic(a, bb) == 1])
+        out.append((float(ptm[i, i].real), float(np.prod(fa)), float(fa.min()), float(np.exp(np.mean(np.log(fa))))))
+    return out
+
+
+def h63(cases=((2, 4, 3), (2, 4, 4), (2, 5, 3)), N: int = 20):
+    """Linhas (família, nb, d, max|Λ-prod|, max|Λ-min|, max|Λ-geo|, frac(prod>Λ))."""
+    out = []
+    for (k, nb, d) in cases:
+        n = k + nb
+        for fam, seed in (("haar", 6301), ("syk", 6302)):
+            rng = np.random.default_rng(seed + nb * 10 + d)
+            dp = dm = dg = 0.0
+            above = tot = 0
+            for _ in range(N):
+                sd = int(rng.integers(1 << 30))
+                U = (unitary_group.rvs(2**n, random_state=np.random.default_rng(sd)) if fam == "haar"
+                     else syk_unitaries(n, (10.0,), np.random.default_rng(sd))[10.0])
+                for lam, prod, mn, geo in lam_and_F_k(U, k, nb, d):
+                    dp, dm, dg = max(dp, abs(lam - prod)), max(dm, abs(lam - mn)), max(dg, abs(lam - geo))
+                    above += prod > lam
+                    tot += 1
+            out.append((fam, nb, d, dp, dm, dg, above / tot))
+    return out
+
+
 if __name__ == "__main__":
     which = sys.argv[1] if len(sys.argv) > 1 else "h52"
     if which == "evap":
