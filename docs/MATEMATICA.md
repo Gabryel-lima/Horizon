@@ -1647,6 +1647,16 @@ Em Clifford exato $F_a\in\{0,1\}$ ($F_a=0\iff a\in S$) e $B(V)=\lvert S^\perp\rv
 
 **O que NÃO foi provado.** (a) Só $k=1$ ($l=2$), três $(n_B,d)$, 6 conjuntos de 20 instâncias; o produto para $k\ge2$ não tem análogo óbvio (um Pauli lógico anticomuta com muitos outros, e não há um “par” único). (b) Não testei sinal nem tendência do erro com $n$ ou $d$ (o erro cai de $d=2$ para $d=3$, mas só dois pontos). (c) Sem argumento analítico. (d) Nada em Lean.
 
+### 7.63 H63: o produto das fidelidades para $k=2$ (pré-registro)
+
+`MODEL`. Continuação de §7.62. Para $k=1$, os dois Paulis que anticomutam com $b$ são os "outros dois"; para $k=2$, $b\ne0$ anticomuta com $8$ dos $15$ Paulis não triviais. A generalização natural é $\Lambda_{bb}\approx\prod_{a:\langle a,b\rangle=1}F_a$ (produto sobre **todos** os anticomutantes), que se reduz ao de §7.62 em $k=1$ e a $\{0,1\}$ em Clifford. Comparo com $\min_a F_a$ (cota de §7.56, agora teorema no papel).
+
+> **H63.** Para $k=2$ e $\sigma=\mathbb 1/4$: $\max_{b}\lvert\Lambda_{bb}(\text{Petz})-\prod_{a:\langle a,b\rangle=1}F_a\rvert<0{,}01$ em todos os casos. *Refutação:* $\ge0{,}01$ em qualquer caso. Como comparação (sem critério), registro o erro de $\min$ e da média geométrica.
+
+**Protocolo (fixado antes de rodar).** $(k,n_B,d)\in\{(2,4,3),(2,4,4),(2,5,3)\}$; $N=20$ unitárias de Haar (semente 6301) e $N=20$ SYK$_4$ $\tau=10$ (semente 6302) por caso. $\Lambda_{bb}$ de `petz_ptm`, $F_a$ como em §7.56. Registro também o **sinal** de $\Lambda_{bb}-\prod F_a$ (fração de casos em que o produto é maior).
+
+**O que NÃO foi provado (a preencher).**
+
 ## 8. Ligação entre as camadas
 
 ```text
