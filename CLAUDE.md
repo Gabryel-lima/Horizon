@@ -50,6 +50,11 @@ Toda expressão, equação, tabela, bloco de código ou diagrama escrito nos `.m
 - **Gráficos e figuras:** além da regra de `save_fig`, todo texto matemático em figura usa `mathtext` válido (`$\alpha$`, não Unicode ambíguo), tamanho de fonte legível em tela pequena (≥ 8 pt no tamanho final) e **nenhum** rótulo/legenda cortado nas bordas. Abra a imagem gerada e confira, inclusive reduzida a ~360 px de largura.
 - Ao final, diga na resposta **o que foi testado e como** (comando e resultado) e o que não foi possível testar.
 
+## Python: pacotes (regra)
+
+- **Todo diretório com módulos Python** (`experiments/*`, `tests/`, e qualquer novo) **tem um `__init__.py`**, mesmo vazio ou só com docstring. Sem ele o linter/Pylance reclama de import não resolvido e perde a tipagem do que é importado. Ao criar um diretório novo com `.py`, crie o `__init__.py` na mesma mudança.
+- Os scripts continuam funcionando como antes (`python experiments/x/y.py`, imports por `sys.path.insert`); o `__init__.py` só informa o pacote às ferramentas.
+
 ## Fluxo
 
 1. Implementar/provar em Lean (Sonnet).

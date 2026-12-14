@@ -1,0 +1,11 @@
+{
+    // Lean: o `lake` de ~/.local/bin/lean-limited roda o servidor dentro de um
+    // cgroup (MemoryHigh 2G, MemoryMax 3G, CPU 400%, nice 10), para o Lean não
+    // travar a máquina.
+    "lean4.envPathExtensions": ["/home/gabry/.local/bin/lean-limited"],
+    "lean4.serverArgs": ["-j", "4"],
+    // Abas fixadas / não-preview: o Lean só descarta o arquivo elaborado quando
+    // a aba fecha (didClose). Mantenha abertas as .lean que usa.
+    "workbench.editor.enablePreview": false,
+    "workbench.editor.limit.enabled": false
+}
