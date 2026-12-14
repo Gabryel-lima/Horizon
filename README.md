@@ -72,8 +72,9 @@ python3 -m venv .venv
 .venv/bin/python experiments/page_curve/page_curve.py     # gera page_curve.png
 (cd experiments/semiclassical && ../../.venv/bin/python page_time.py)
 .venv/bin/python experiments/hayden_preskill/hayden_preskill.py --k 1 --nb 5
-make bh-data  NBS="3 4 5" TAUS="10" N=20 OUT=data/bh_sim/h59.json   # evaporação passo a passo (CPU paralela, JSON)
+make bh-data  NBS="3 4 5" TAUS="10" N=20 OUT=data/bh_sim/h59.json   # evaporação passo a passo (JSON + PNG, barra de progresso)
 make bh-scale N=16 OUT=data/bh_sim/scale.json                       # lei de escala de 1-F_e(d) (SYK n=7,8)
+# ambos aceitam WORKERS=4 THREADS=1 DEVICE=cpu|gpu|auto PLOT=0;  GPU: make gpu-setup (CuPy) e make bh-bench (CPU x GPU)
 ```
 
 ## Convenções

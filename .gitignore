@@ -2,4 +2,4 @@ __pycache__/
 .lake/
 .venv/
 *.pyc
-data/bh_sim/
+#data/bh_sim/

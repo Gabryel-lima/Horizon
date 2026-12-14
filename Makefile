@@ -49,17 +49,24 @@ endef
 .PHONY: help
 help: ## Mostra esta ajuda
 	@printf "\n$(C_BOLD)$(C_MAG)Horizon$(C_RESET) $(C_DIM)— Lean 4 + Mathlib · Python$(C_RESET)\n"
-	@printf "$(C_DIM)Uso:$(C_RESET) make $(C_CYAN)<alvo>$(C_RESET) [VAR=valor]\n"
-	@awk 'BEGIN { FS = ":.*## " } \
-	  /^##@/ { printf "\n$(C_BOLD)$(C_YEL)%s$(C_RESET)\n", substr($$0, 5); next } \
-	  /^[a-zA-Z0-9_.-]+:.*## / { printf "  $(C_CYAN)%-16s$(C_RESET) %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
-	@printf "\n$(C_BOLD)$(C_YEL)Variáveis$(C_RESET)\n"
-	@printf "  $(C_GREEN)%-16s$(C_RESET) %s $(C_DIM)(padrão: %s)$(C_RESET)\n" \
+	@printf "$(C_DIM)Uso:$(C_RESET) make $(C_CYAN)<alvo>$(C_RESET) [$(C_GREEN)VAR$(C_RESET)=valor]\n"
+	@printf "$(C_DIM)Legenda:$(C_RESET) $(C_BOLD)TÓPICO$(C_RESET) (cada um com sua cor) · alvo na cor do tópico · $(C_GREEN)VARIÁVEL$(C_RESET) · $(C_DIM)descrição/exemplo$(C_RESET)\n"
+	@awk 'BEGIN { FS = ":.*## "; n = split("$(C_YEL) $(C_CYAN) $(C_GREEN) $(C_MAG) $(C_BLUE) $(C_RED)", cor, " "); i = 0 } \
+	  /^##@/ { c = cor[(i++ % n) + 1]; printf "\n$(C_BOLD)%s▌ %s$(C_RESET)\n", c, substr($$0, 5); next } \
+	  /^[a-zA-Z0-9_.-]+:.*## / { k = index($$2, ": make "); desc = (k > 0) ? substr($$2, 1, k - 1) : $$2; ex = (k > 0) ? substr($$2, k + 2) : ""; \
+	    printf "  %s%-12s$(C_RESET) %s", c, $$1, desc; if (ex != "") printf "\n  %14s$(C_DIM)%s$(C_RESET)", "", ex; printf "\n" }' $(MAKEFILE_LIST)
+	@printf "\n$(C_BOLD)$(C_GREEN)▌ Variáveis$(C_RESET)\n"
+	@printf "  $(C_GREEN)%-12s$(C_RESET) %s $(C_DIM)(padrão: %s)$(C_RESET)\n" \
 	  "FILE"       "arquivo .lean usado por make check" "$(FILE)" \
 	  "PYTHON"     "interpretador Python para criar a venv"       "$(PYTHON)" \
 	  "MIN_RAM_GB" "RAM livre mínima para builds pesados"         "$(MIN_RAM_GB)" \
-	  "NO_COLOR"   "defina (ex.: NO_COLOR=1) para desligar cores" "—"
-	@printf "\n$(C_DIM)Primeira vez? Rode:$(C_RESET) $(C_BOLD)make setup$(C_RESET)\n\n"
+	  "NO_COLOR"   "defina (ex.: NO_COLOR=1) para desligar cores" "—" \
+	  "WORKERS"    "bh-*: processos na CPU (0 = todos)"           "0" \
+	  "THREADS"    "bh-*: threads de BLAS por processo"           "1" \
+	  "DEVICE"     "bh-*: cpu | gpu | auto"                       "cpu" \
+	  "PLOT"       "bh-*: PLOT=0 não gera o PNG"                  "1" \
+	  "N / OUT"    "bh-*: instâncias por caso / arquivo JSON"     "20 · 16 / data/bh_sim/*.json"
+	@printf "\n$(C_DIM)Primeira vez? Rode:$(C_RESET) $(C_BOLD)make setup$(C_RESET)  $(C_DIM)· GPU:$(C_RESET) $(C_BOLD)make gpu-setup$(C_RESET)\n\n"
 
 # ═════════════════════════════════════════════════════════════════════════════
 ##@ Ambiente
@@ -125,19 +132,6 @@ check: ## Compila um arquivo avulso: make check FILE=Horizon/.../X.lean
 	$(call say,Verificando $(FILE))
 	$(LAKE) env lean "$(FILE)"
 
-.PHONY: bh-data
-bh-data: ## Evaporação passo a passo em lote (CPU paralela), salva JSON: make bh-data NBS="3 4 5" TAUS="10" N=20 OUT=data/bh_sim/h59.json
-	$(call say,Simulador de evaporação (bh_run.py) -> $(or $(OUT),data/bh_sim/run.json))
-	cd experiments/bh_sim && OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=../petz_numerics $(PYTHON) bh_run.py \
-	  --nbs $(or $(NBS),3 4 5) --taus $(or $(TAUS),10) --n $(or $(N),20) \
-	  --seed $(or $(SEED),5911) --workers $(or $(WORKERS),0) --out ../../$(or $(OUT),data/bh_sim/run.json)
-
-.PHONY: bh-scale
-bh-scale: ## Lei de escala de 1-F_e(d) (H61), SYK em n=7,8; salva JSON: make bh-scale N=16 OUT=data/bh_sim/scale.json
-	$(call say,Lei de escala (bh_scale.py) -> $(or $(OUT),data/bh_sim/scale.json))
-	cd experiments/bh_sim && OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=../petz_numerics $(PYTHON) bh_scale.py \
-	  --n $(or $(N),16) --out ../../$(or $(OUT),data/bh_sim/scale.json)
-
 .PHONY: sorries
 sorries: ## Lista `sorry` restantes no código Lean
 	@grep -rn --include='*.lean' -E '\bsorry\b' Horizon Horizon.lean \
@@ -153,12 +147,15 @@ lean-clean: ## Apaga só o build do Horizon (mantém o Mathlib baixado)
 ##@ Python
 # ═════════════════════════════════════════════════════════════════════════════
 
-$(VPY): requirements.txt
+# `.venv/bin/python` é um symlink para o Python do sistema (não dá para `touch`); usa-se um carimbo.
+$(VENV)/.stamp: requirements.txt
 	$(call say,Criando venv em $(VENV))
 	$(PYTHON) -m venv $(VENV)
 	$(VPY) -m pip install --upgrade pip
 	$(VPY) -m pip install -r requirements.txt
-	@touch $(VPY)
+	@touch $@
+
+$(VPY): $(VENV)/.stamp
 
 .PHONY: py-setup
 py-setup: $(VPY) ## Cria a venv e instala requirements.txt
@@ -188,6 +185,44 @@ exemplars: $(VPY) ## Roda os exemplares semiclássicos
 py-clean: ## Remove a venv e caches do Python
 	rm -rf $(VENV) .pytest_cache
 	find . -name __pycache__ -type d -not -path './.lake/*' -prune -exec rm -rf {} +
+
+# ═════════════════════════════════════════════════════════════════════════════
+##@ Simulação do buraco negro (CPU/GPU, com barra de progresso e gráfico)
+# ═════════════════════════════════════════════════════════════════════════════
+
+# Variáveis comuns (valem para bh-data e bh-scale):
+#   WORKERS  processos na CPU (0 = todos)      THREADS  threads de BLAS por processo (padrão 1; ver `make help`)
+#   DEVICE   cpu | gpu | auto (padrão cpu)     PLOT=0   não gera o PNG
+BH_ENV  = OMP_NUM_THREADS=$(or $(THREADS),1) OPENBLAS_NUM_THREADS=$(or $(THREADS),1) MKL_NUM_THREADS=$(or $(THREADS),1) PYTHONPATH=../petz_numerics
+BH_COMMON = --workers $(or $(WORKERS),0) --device $(or $(DEVICE),cpu) $(if $(filter 0,$(PLOT)),--no-plot)
+
+.PHONY: bh-data
+bh-data: | $(VPY) ## Evaporação passo a passo (§7.59) → JSON + PNG: make bh-data NBS="3 4 5" TAUS="10" N=20 WORKERS=4 DEVICE=auto OUT=data/bh_sim/h59.json
+	$(call say,Evaporação passo a passo (bh_run.py) -> $(or $(OUT),data/bh_sim/run.json))
+	cd experiments/bh_sim && $(BH_ENV) ../../$(VPY) bh_run.py \
+	  --nbs $(or $(NBS),3 4 5) --taus $(or $(TAUS),10) --n $(or $(N),20) \
+	  --seed $(or $(SEED),5911) $(BH_COMMON) --out ../../$(or $(OUT),data/bh_sim/run.json)
+
+.PHONY: bh-scale
+bh-scale: | $(VPY) ## Lei de escala de 1-F_e(d) (H61), SYK n=7,8 → JSON + PNG: make bh-scale N=16 DEVICE=gpu CONFIGS="1:9" DMAX=7 RESUME=1 OUT=data/bh_sim/scale.json
+	$(call say,Lei de escala (bh_scale.py) -> $(or $(OUT),data/bh_sim/scale.json))
+	cd experiments/bh_sim && $(BH_ENV) ../../$(VPY) bh_scale.py \
+	  --n $(or $(N),16) $(BH_COMMON) $(if $(CONFIGS),--configs $(CONFIGS)) $(if $(DMAX),--dmax $(DMAX)) $(if $(RESUME),--resume) \
+	  --out ../../$(or $(OUT),data/bh_sim/scale.json)
+
+.PHONY: bh-plot
+bh-plot: | $(VPY) ## Refaz o gráfico de um JSON já gerado: make bh-plot KIND=run|scale JSON=data/bh_sim/run.json
+	cd experiments/bh_sim && ../../$(VPY) bh_plot.py $(or $(KIND),run) ../../$(or $(JSON),data/bh_sim/run.json)
+
+.PHONY: gpu-setup
+gpu-setup: | $(VPY) ## Instala o CuPy (GPU NVIDIA, CUDA 13) na venv e testa a GPU
+	$(call say,Instalando CuPy em $(VENV))
+	$(VPY) -m pip install -r requirements-gpu.txt
+	$(VPY) -c "import sys; sys.path.insert(0,'experiments/bh_sim'); import bh_backend as b; print('GPU OK:', b.get_xp('gpu')[1])"
+
+.PHONY: bh-bench
+bh-bench: | $(VPY) ## Compara CPU x GPU no SYK (tempo por n): make bh-bench NS="6 7 8"
+	cd experiments/bh_sim && $(BH_ENV) ../../$(VPY) bh_bench.py $(or $(NS),6 7 8)
 
 # ═════════════════════════════════════════════════════════════════════════════
 ##@ Limpeza

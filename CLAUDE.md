@@ -25,6 +25,31 @@
 - Experimentos numéricos geram figuras em `docs/figuras/` (`make figures`): eixos rotulados com símbolo, barras de erro = desvio-padrão amostral com N declarado, sementes fixas, guias visuais marcados como tal, paleta Okabe–Ito. Figura não é prova.
 - **Regra das legendas e textos (obrigatória):** toda figura de matplotlib do projeto é salva com `save_fig(fig, caminho)` de `experiments/figures/figcheck.py` (nunca `fig.savefig` direto). Ele **recusa salvar** se houver (1) textos sobrepostos (ticks, rótulos de eixo, títulos, legendas, anotações), (2) legenda cobrindo ticks, (3) legenda ou anotação cobrindo dados (linhas, pontos, barras, barras de erro), (4) títulos de painéis a menos de 6 px. Ao falhar, **ajuste a figura** (não o verificador): `wspace`/`hspace` ou `constrained_layout=True`, legenda menor/`ncol`, `loc` explícito ou legenda **fora do eixo** (`bbox_to_anchor`), `ylim` com folga para a legenda, rótulos de eixo mais curtos. Depois de gerar, **abra a imagem e olhe** (o verificador pega caixas, não legibilidade). Em figuras com vários painéis, nunca deixe o rótulo de y de um painel encostar nos ticks do vizinho. Antes de adicionar um valor escrito sobre o gráfico (`ax.text`/`annotate`), confira que não cai sobre outro texto ou dado.
 
+## Documentação sempre sincronizada (regra)
+
+- **Toda mudança** (Lean, Python, figuras, Makefile, dados, decisões) atualiza **na mesma mudança** todos os documentos que a mencionam, nunca só um: `docs/MATEMATICA.md` (incl. índice da §9), `docs/VALIDACAO.md` / `docs/validacao_resultados.md`, `docs/NARRATIVA.md`, `docs/GUIA_DE_LEITURA.md`, `PLANO_DE_PESQUISA.md`, `README.md` e comentários/cabeçalhos dos arquivos tocados.
+- Antes de terminar, **procure referências cruzadas** (`grep` pelo nome do lema/hipótese/alvo do Makefile/arquivo) e confira que números, nomes, contagens (ex.: nº de lemas, hipóteses H##, casos testados), comandos `make` e caminhos de figuras batem em todos os lugares. Link quebrado, número divergente ou item faltando no índice conta como erro.
+- Se algo foi propositalmente deixado desatualizado, diga isso explicitamente na resposta; não deixe divergência silenciosa.
+
+## Matemática em LaTeX/Markdown e visualização (regra)
+
+Toda expressão, equação, tabela, bloco de código ou diagrama escrito nos `.md` (e em qualquer saída que o usuário leia, inclusive no **celular**, onde o renderizador do GitHub/MathJax é mais frágil) precisa **renderizar de verdade**, não apenas "parecer certo no fonte". Escrever a fórmula não basta: **teste**.
+
+- **Sintaxe segura (renderiza em GitHub, VSCode e celular):**
+  - Inline: `$...$` sem espaço logo após a abertura nem antes do fechamento. Em bloco: `$$` em linhas próprias, com linha em branco antes e depois.
+  - Em **tabelas Markdown**, nunca use `|` dentro de math (use `\vert`, `\mid` ou `\lVert…\rVert`) nem `\\`; mantenha as fórmulas curtas. Fórmula longa vai fora da tabela.
+  - `_` e `*` em math que o Markdown possa interpretar como itálico: envolva em `$…$` corretamente; fora de math, escape (`\_`). Evite `\_` dentro de `$…$`.
+  - Evite macros/ambientes que o MathJax do GitHub não suporta (`\newcommand` próprio, `\usepackage`, `\DeclareMathOperator`, `\label/\ref/\eqref`, `\tag` em excesso, `\text{}` com acentos/`$`). Use apenas LaTeX padrão (`\mathrm`, `\operatorname`, `\mathbb`, `\mathcal`, `\begin{aligned}`, `\begin{cases}`, `\begin{pmatrix}`).
+  - Equações largas: quebre com `\begin{aligned} … \\ … \end{aligned}`; nenhuma linha deve estourar a largura de uma tela de celular (~60 caracteres de math visível por linha, como regra prática).
+  - Chaves e delimitadores balanceados (`\left`/`\right`, `{}`); sem `$` solto no texto (escreva `\$`).
+  - Blocos de código com a linguagem marcada (```` ```lean ````, ```` ```python ````, ```` ```text ````); diagramas só em formatos que o renderizador aceita (ex.: ```` ```mermaid ````), senão ASCII dentro de bloco de código.
+- **Teste obrigatório antes de dar por concluído** (sempre que uma fórmula/tabela/diagrama for criada ou alterada):
+  1. **Verificação automática:** rode um verificador de LaTeX sobre os trechos novos/alterados (ex.: compilar cada expressão com KaTeX/`latex2mathml`/`matplotlib.mathtext` ou `pandoc`; delimitadores balanceados, sem `|` em tabela, sem macro não suportada). Se o projeto ainda não tiver um script para isso, crie um em `experiments/` ou `tests/` (com teste `pytest`) e passe a usá-lo; faça-o varrer **todos** os `.md` de `docs/`, `README.md` e `PLANO_DE_PESQUISA.md`.
+  2. **Verificação visual:** renderize de fato (HTML via `pandoc --mathml`/KaTeX, ou imagem via matplotlib) e **abra a imagem/preview e olhe**; para o problema de celular, confira também numa largura estreita (~360 px). O verificador acha erro de sintaxe, não quebra de layout.
+  3. Se algo não renderizar ou estourar a largura, **corrija o fonte** (reescreva, quebre em `aligned`, tire da tabela); não contorne o verificador.
+- **Gráficos e figuras:** além da regra de `save_fig`, todo texto matemático em figura usa `mathtext` válido (`$\alpha$`, não Unicode ambíguo), tamanho de fonte legível em tela pequena (≥ 8 pt no tamanho final) e **nenhum** rótulo/legenda cortado nas bordas. Abra a imagem gerada e confira, inclusive reduzida a ~360 px de largura.
+- Ao final, diga na resposta **o que foi testado e como** (comando e resultado) e o que não foi possível testar.
+
 ## Fluxo
 
 1. Implementar/provar em Lean (Sonnet).

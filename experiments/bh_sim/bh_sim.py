@@ -131,21 +131,41 @@ def majoranas(n: int) -> list[np.ndarray]:
     return out
 
 
-def syk_hamiltonian(n: int, rng: np.random.Generator) -> np.ndarray:
+def syk_hamiltonian(n: int, rng: np.random.Generator, xp=np, _cache_max_bytes: float | None = None):
+    """H = Σ_{i<j<k<l} J_ijkl χiχjχkχl com J ~ N(0, 6/N³), N = 2n. Os J saem do `rng` na mesma ordem
+    em qualquer backend (`xp` = NumPy ou CuPy), então a instância é a mesma na CPU e na GPU.
+    Devolve a matriz em `xp`. Usa χiχj e χkχl pré-multiplicados (1 produto por termo em vez de 3)."""
     import itertools
-    chi = majoranas(n)
     N = 2 * n
+    chi = [xp.asarray(c) for c in majoranas(n)]
     sig = np.sqrt(6.0 / N**3)
-    H = np.zeros((2**n, 2**n), dtype=complex)
-    for i, j, k, l in itertools.combinations(range(N), 4):
-        H += rng.normal(0, sig) * (chi[i] @ chi[j] @ chi[k] @ chi[l])
+    dim = 2**n
+    pares = list(itertools.combinations(range(N), 2))
+    if _cache_max_bytes is None:      # CPU: 500 MB; GPU: 75% da memória livre da placa
+        _cache_max_bytes = 5e8 if xp is np else 0.75 * xp.cuda.runtime.memGetInfo()[0]
+    cache = {}
+    if len(pares) * dim * dim * 16 <= _cache_max_bytes:
+        cache = {p: chi[p[0]] @ chi[p[1]] for p in pares}
+    P = (lambda p: cache[p]) if cache else (lambda p: chi[p[0]] @ chi[p[1]])
+    H = xp.zeros((dim, dim), dtype=complex)
+    for (i, j) in pares:
+        acc = None
+        for (k, l) in pares:
+            if k <= j:
+                continue
+            term = float(rng.normal(0, sig)) * P((k, l))
+            acc = term if acc is None else acc + term
+        if acc is not None:
+            H += P((i, j)) @ acc
     return (H + H.conj().T) / 2
 
 
-def syk_unitaries(n: int, ts, rng: np.random.Generator) -> dict:
-    H = syk_hamiltonian(n, rng)
-    E, W = np.linalg.eigh(H)
-    return {t: (W * np.exp(-1j * E * t)) @ W.conj().T for t in ts}
+def syk_unitaries(n: int, ts, rng: np.random.Generator, xp=np) -> dict:
+    """{t: e^{-iHt}} (arrays NumPy no host). Diagonaliza em `xp` (GPU se for CuPy)."""
+    from bh_backend import to_host
+    H = syk_hamiltonian(n, rng, xp)
+    E, W = xp.linalg.eigh(H)
+    return {t: to_host((W * xp.exp(-1j * E * t)) @ W.conj().T) for t in ts}
 
 
 SYK_TS = (0.0, 0.5, 1.0, 2.0, 5.0, 10.0, 20.0, 50.0)
@@ -169,14 +189,31 @@ def h55_h56(seed_syk: int = 5801, seed_haar: int = 5802, N: int = 20, cases=((1,
     return rows
 
 
+def fe_petz(V: np.ndarray, r: int, e: int, xp=np) -> float:
+    """F_e(ℛ_Petz∘𝒩), mesmo valor de `rc.entanglement_fidelity(V, r, e, rc.petz_kraus(V, r, e))`, sem
+    diagonalizar a matriz r×r. Com A = [K_1 … K_e] (r × e·l, K_a = V[:, a, :]) temos 𝒩(𝟙/l) = A A†/l, de posto
+    ≤ e·l. Seja G = A†A = Vg Λ Vg† (e·l × e·l). Para cada autovalor λ_i/l > tol de 𝒩(𝟙/l):
+    Tr(M_a' K_a) = Σ_i √λ_i Σ_m v_i[a'm]·conj(v_i[am]), e F_e = Σ_{a'a} |Tr(M_a' K_a)|²/l²
+    (M_a = l^{-1/2} K_a† S, S = 𝒩(𝟙/l)^{-1/2} no suporte). Custo: eigh de (e·l)², não de r²."""
+    l = V.shape[1]
+    A = xp.asarray(V).reshape(r, e * l)                  # coluna (a, m) = (K_a)[:, m]
+    G = A.conj().T @ A
+    lam, Vg = xp.linalg.eigh((G + G.conj().T) / 2)
+    keep = lam / l > 1e-10
+    X = (Vg[:, keep] * xp.sqrt(xp.sqrt(lam[keep]))).reshape(e, l, -1)   # √λ^{1/2} v_i[(a, m)]
+    X = X.reshape(e, -1)
+    T = X @ X.conj().T                                   # T[a', a] = Σ_{i,m} √λ_i v_i[a'm] conj(v_i[am])
+    return float((xp.abs(T) ** 2).sum()) / l**2
+
+
 # ---------------- Fase 3: evaporação passo a passo (§7.59) ----------------
-def stepwise_unitaries(n: int, d_max: int, tau: float, rng: np.random.Generator) -> dict:
+def stepwise_unitaries(n: int, d_max: int, tau: float, rng: np.random.Generator, xp=np) -> dict:
     """U_d = Π_{s<d} (𝟙_{2^s} ⊗ W_s), W_s = SYK_4(τ) nos n−s qubits restantes (instância nova por etapa).
     Devolve {d: U_d} para d = 1..d_max."""
     out, U = {}, np.eye(2**n, dtype=complex)
     for s in range(d_max):
         m = n - s
-        W = syk_unitaries(m, (tau,), rng)[tau]
+        W = syk_unitaries(m, (tau,), rng, xp)[tau]
         U = np.kron(np.eye(2**s), W) @ U
         out[s + 1] = U.copy()
     return out
