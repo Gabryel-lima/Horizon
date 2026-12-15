@@ -221,6 +221,64 @@ def fig_stabilizer_hp() -> None:
     save_fig(fig, "fig8_stabilizer_hp.png")
 
 
+def fig_teorema_cego() -> None:
+    """Teorema 1 em dados: quão cego é E (defeito de KL) × quão bem R recupera/reconstrói (Petz).
+
+    Cada ponto é um código V (l=2). Haar: sementes fixas, N=12 por configuração (r,e). Código de 5 qubits:
+    todos os subconjuntos E de 1 a 3 qubits. No defeito exato 0 (zero numérico, < 1e-15) a fidelidade é 1
+    e o resíduo de reconstrução é 0 (THEOREM em Lean); fora disso a relação contínua é só evidência (MODEL).
+    """
+    import itertools
+    FLOOR = 1e-16                                  # zero numérico: desenhado nesta linha, em escala log
+    X_ = np.array([[0, 1], [1, 0]], dtype=complex)
+    Z_ = np.array([[1, 0], [0, -1]], dtype=complex)
+
+    def medida(V, r, e):
+        eps = rc.knill_laflamme_defect(V, r, e)
+        Ms = rc.petz_kraus(V, r, e)
+        inf = 1.0 - rc.entanglement_fidelity(V, r, e, Ms)
+        res = max(max(rc.reconstruction_residuals(V, r, e, Ms, O)) for O in (X_, Z_))
+        return max(eps, FLOOR), max(inf, FLOOR), max(res, FLOOR)
+
+    rng = np.random.default_rng(1101)
+    haar = [medida(rc.haar_isometry(2, r, e, rng), r, e)
+            for (r, e) in [(4, 2), (4, 4), (8, 2), (8, 4), (8, 8), (16, 4)] for _ in range(12)]
+    V5 = rc.five_qubit_code()
+    cinco = {k: [] for k in (1, 2, 3)}
+    for k in (1, 2, 3):
+        for env in itertools.combinations(range(5), k):
+            Vr, r, e = rc.split_qubits(V5, 5, env)
+            cinco[k].append(medida(Vr, r, e))
+    # códigos aproximadamente cegos: 5 qubits (|E|=2, cego exato) + perturbação gaussiana t, reortogonalizado
+    pert = []
+    for env in [(3, 4), (0, 1), (1, 3)]:
+        for t in np.logspace(-8, 0, 17):
+            G = rng.normal(size=V5.shape) + 1j * rng.normal(size=V5.shape)
+            Q, _ = np.linalg.qr(V5 + t * G / np.linalg.norm(G, 2))
+            Vr, r, e = rc.split_qubits(Q[:, :2], 5, env)
+            pert.append(medida(Vr, r, e))
+    P = np.array(pert)
+    H = np.array(haar)
+    fig, ax = plt.subplots(1, 2, figsize=(10, 4.2), constrained_layout=True)
+    for j, (idx, yl, tit) in enumerate([(1, r"$1-F_e(\mathcal{R}_{\mathrm{Petz}}\circ\mathcal{N})$", "(a) erro de recuperação"),
+                                       (2, r"$\max_{O\in\{X,Z\}}\Vert(O_R\otimes 1)V-VO\Vert$", "(b) erro de reconstrução de $O$")]):
+        ax[j].scatter(H[:, 0], H[:, idx], s=14, color=C[0], alpha=0.7, label=r"códigos de Haar ($N=72$)")
+        ax[j].scatter(P[:, 0], P[:, idx], s=16, color=C[3], marker="o", edgecolor="black", lw=0.4, alpha=0.85,
+                      label=r"5 qubits $|E|=2$ + perturbação ($N=51$)")
+        for k, cor, mk in [(1, C[2], "s"), (2, C[2], "D"), (3, C[1], "^")]:
+            A = np.array(cinco[k])
+            ax[j].scatter(A[:, 0], A[:, idx], s=34, color=cor, marker=mk, edgecolor="black", lw=0.6,
+                          label=rf"5 qubits, $|E|={k}$")
+        ax[j].set_xscale("log"); ax[j].set_yscale("log")
+        ax[j].set_xlim(5e-17, 2); ax[j].set_ylim(5e-17, 2)
+        ax[j].set_xlabel(r"defeito de cegueira $\varepsilon$ (KL)"); ax[j].set_ylabel(yl); ax[j].set_title(tit, fontsize=10)
+        ax[j].set_xticks([1e-16, 1e-12, 1e-8, 1e-4, 1]); ax[j].set_yticks([1e-16, 1e-12, 1e-8, 1e-4, 1])
+        ax[j].set_xticklabels([r"$\leq10^{-16}$", r"$10^{-12}$", r"$10^{-8}$", r"$10^{-4}$", r"$1$"])
+        ax[j].set_yticklabels([r"$\leq10^{-16}$", r"$10^{-12}$", r"$10^{-8}$", r"$10^{-4}$", r"$1$"])
+    ax[1].legend(fontsize=7, loc="upper left", bbox_to_anchor=(1.02, 1.0), borderaxespad=0)
+    save_fig(fig, "fig11_teorema_cego.png")
+
+
 if __name__ == "__main__":
-    fig_petz(); fig_five_qubit(); fig_page_time(); fig_evaporation(); fig_haar_scaling(); fig_haar_l_e(); fig_emission_step(); fig_stabilizer_hp()
+    fig_petz(); fig_five_qubit(); fig_page_time(); fig_evaporation(); fig_haar_scaling(); fig_haar_l_e(); fig_emission_step(); fig_stabilizer_hp(); fig_teorema_cego()
     print("figuras em", OUT)
