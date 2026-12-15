@@ -148,6 +148,7 @@ Cada entrada traz o termo técnico, a analogia e a ressalva de onde a analogia f
 | Num modelo de código, reconstruir o interior a partir de $R$ **equivale** a $E$ ser cego (Teorema 1). | `THEOREM` |
 | Quando vale, existe uma receita explícita de recuperação (Kraus e Petz). | `THEOREM` |
 | No código de 5 qubits, o ambiente é cego com 1 ou 2 qubits finais e não é com 3. | `THEOREM` |
+| Se $R$ reconstrói um operador, ele comuta com tudo o que $E$ enxerga (a ida do teorema de subálgebras); e há um código onde $R$ reconstrói parte do interior mas não tudo, embora $E$ enxergue algo. A **volta** ainda não está provada. | `THEOREM` (só a ida e um exemplo) |
 | A cegueira e a recuperabilidade persistem por emissões sucessivas, no modelo discreto. | `THEOREM` |
 | Se $E$ é quase cego, a recuperação é quase perfeita, com cota explícita (nas normas HS e de traço, pelo mapa dual). | `THEOREM` |
 | **Códigos de estabilizador (modelo Clifford de Hayden–Preskill):** com diário de estado inicial "neutro" (maximamente misturado), a fidelidade com que o mapa de Petz recupera o diário é exatamente $1/\lvert S\rvert $, onde $S$ é o grupo de operações do diário que "vazam" para o ambiente; nenhuma recuperação física faz melhor; vale para qualquer circuito de portas $H$, $S$ e CNOT. | `THEOREM` (Lean, §6.25–6.32) |
@@ -217,6 +218,7 @@ Para estudar o documento técnico, leia primeiro esta coluna e depois entre na s
 | §7.19–7.21 | Escalas com $\lvert E\rvert $ maior | Estende os testes a ambientes maiores. |
 | §7.22–7.24 | Hayden–Preskill com Clifford | Compara embaralhamentos aleatórios com os organizados, e a profundidade necessária. |
 | §6.25–6.32 | Códigos de estabilizador em Lean | A recuperação de Petz recupera exatamente $1/\lvert S\rvert $ do diário; é ótima; vale para qualquer circuito $H$, $S$, CNOT. |
+| §6.33 | Subálgebras (A0, A1) | Se $R$ reconstrói um operador, ele comuta com o que $E$ vê; no código de cópia, $R$ reconstrói só a parte "clássica". |
 | §7.53–7.56 | Entrada não uniforme, simetria e cota | Como a fidelidade muda com o estado de entrada; uma cota que vale para qualquer código e qualquer recuperação (prova no papel). |
 | §7.57–7.63 | Simulador leve (circuito local, SYK, evaporação passo a passo, radiação antiga, escala) | Evidência numérica de que Clifford é um caso especial e de que a recuperação rápida depende da radiação antiga. |
 | §7.64 | Fórmula para entrada não uniforme | Fórmula exata (códigos abelianos) e explicação da refutação anterior. |
@@ -235,7 +237,7 @@ Para estudar o documento técnico, leia primeiro esta coluna e depois entre na s
 2. Mais ferramentas de norma de traço (decomposição polar, desigualdade de Hölder, caso retangular).
 3. Evaporação em **muitos** passos sem o erro crescer geometricamente.
 4. Estender a isometria parcial a uma unitária (teorema de estrutura de Harlow).
-5. **Subálgebras**: reconstruir só parte do interior. **Em andamento: roteiro com marcos A0–A4 em `PLANO_DE_PESQUISA.md` §22.3.**
+5. **Subálgebras**: reconstruir só parte do interior. **Em andamento: A0 e A1 feitos (a ida do teorema e um exemplo em que $R$ reconstrói só parte do interior, `MATEMATICA.md` §6.33); falta a volta. Roteiro em `PLANO_DE_PESQUISA.md` §22.3.**
 6. **Dependência de estado**: o interior maior do que $R$ consegue codificar. É o centro do debate entre Papadodimas–Raju e AMPS.
 7. Código de 5 qubits completo: demais subconjuntos $E$ por simetria e descrição por estabilizadores.
 

@@ -426,7 +426,7 @@ Horizon/
 8. **M7:** mapa $f\leftrightarrow t$ para os exemplares reais (seção 13.2) ✅ (`experiments/semiclassical/page_time.py`). Resultado sob H1–H3 do script: $M_P/M_0=\sqrt{\eta/(1+\eta)}$ e $t_P/t_\text{evap}=1-(\eta/(1+\eta))^{3/2}$, **independentes de $M_0$**; com $\eta=4/3$ (corpo negro 3D), $t_P\approx0{,}57\,t_\text{evap}$. $\eta$ é parâmetro do `MODEL`, não resultado.
 8b. **H17 em Lean e simulador leve ✅ (2026-12):** $F_e(\mathcal R_{\rm Petz}\circ\mathcal N)=1/\lvert S\rvert$ para códigos de estabilizador/HP–Clifford, ótimo e atingido por Petz TP, qualquer circuito $H,S,$CNOT (`Codes/Stabilizer*.lean`, `HP*.lean`; `MATEMATICA.md` §6.25–§6.32); cota $F_e\le B(V)$ para todo código (papel, §7.56); simulador em `experiments/bh_sim/` com circuito local+T, SYK, evaporação passo a passo, radiação antiga, lei de escala (§7.57–§7.63); síntese de alcance e limites em §10. **Pendente:** cota justa fora de Clifford, $F_e(\sigma)$ para $S$ não abeliano, revisão humana externa dos enunciados, escala $n>8$.
 9. **M8:** decodificação em simulador ruidoso e, se houver acesso, em hardware.
-10. **M9+:** aproximado (KSW), subálgebras, dependência de estado, complexidade. **Roteiro detalhado, com marcos A0–A4 (subálgebras) e B0–B2 (custo do decodificador): seção 22.**
+10. **M9+:** aproximado (KSW), subálgebras, dependência de estado, complexidade. **A0 e A1 feitos (`Horizon/Quantum/SubalgebraReconstruction.lean`, §6.33). Roteiro detalhado, com marcos A0–A4 (subálgebras) e B0–B2 (custo do decodificador): seção 22.**
 
 ---
 
@@ -493,7 +493,7 @@ Horizon/
 | Pergunta | Estado | Onde |
 |---|---|---|
 | **Todos** os operadores de $L$ são reconstruíveis $\Leftrightarrow$ $E$ cego | `THEOREM` em Lean | §6, `reconstruction_iff_blind` |
-| **Só alguns** operadores (uma subálgebra $\mathcal A$) são reconstruíveis $\Leftrightarrow$ ? | **aberto: Linha A** | §22.3 |
+| **Só alguns** operadores (uma subálgebra $\mathcal A$) são reconstruíveis $\Leftrightarrow$ ? | **em andamento (Linha A):** A0 e A1 ✅ (ida e exemplo); a volta está pendente | §22.3, `MATEMATICA.md` §6.33 |
 | Reconstruir é **barato** ou **caro**? | **aberto: Linha B** | §22.4 |
 | A natureza satisfaz "$E$ cego"? | fora do alcance da matemática do projeto (`MODEL`) | §1.10 de `NARRATIVA.md` |
 
@@ -503,12 +503,13 @@ Horizon/
 
 $$
 \begin{aligned}
-&\forall a\in\mathcal A\ \exists\,\tilde a:\ (\tilde a\otimes\mathbb 1)V=Va\\
+&\forall a\in\mathcal A\ \exists\,\tilde a:\\
+&\quad(\tilde a\otimes\mathbb 1)V=Va,\ \ (\tilde a^\dagger\otimes\mathbb 1)V=Va^\dagger\\
 &\Longleftrightarrow\ \forall a\in\mathcal A,\ \forall y:\ [\,a,\,V^\dagger(\mathbb 1\otimes y)V\,]=0.
 \end{aligned}
 $$
 
-Leitura: $R$ reconstrói $\mathcal A$ exatamente quando **tudo o que $E$ enxerga** (os operadores $V^\dagger(\mathbb 1\otimes y)V$) **comuta com $\mathcal A$**. Se $\mathcal A=M_l$, o lado direito diz que $V^\dagger(\mathbb 1\otimes y)V$ está no centro, isto é, é múltiplo de $\mathbb 1$: é o complemento cego do Teorema 1. **Fonte verificada (2026-12-15, texto lido em arXiv).** Harlow, *The Ryu–Takayanagi Formula from Quantum Error Correction* (arXiv:1607.03901), **Teorema 5.1**: para uma álgebra de von Neumann $M$ (em dimensão finita: $*$-fechada e unital) sobre o subespaço de código, são equivalentes (2) "para todo $\tilde O\in M$ existe $O_A$ com $O_A\lvert\tilde\psi\rangle=\tilde O\lvert\tilde\psi\rangle$ **e** $O_A^\dagger\lvert\tilde\psi\rangle=\tilde O^\dagger\lvert\tilde\psi\rangle$" e (3) "$P_{\rm code}X_AP_{\rm code}=X'P_{\rm code}$ com $X'\in M'$" (eqs. 5.11–5.12). Com $P_{\rm code}=VV^\dagger$, (3) diz que $V^\dagger(\mathbb 1\otimes y)V\in\mathcal A'$, que é a minha condição de comutação. O caso de **subsistema** é o Teorema 4.1 (eq. 4.3: $P X_A P=(\mathbb 1_a\otimes X_{\bar a})P$), que corresponde ao marco A2. Versão em imagem de Heisenberg: Bény–Kempf–Kribs (arXiv:quant-ph/0608071), **Teorema 2**: $\mathcal A$ é corrigível $\Leftrightarrow$ $[P E_c^\dagger E_b P,X]=0$ para todo $X\in\mathcal A$, onde $E_c^\dagger E_b$ são os produtos de Kraus do canal visto por $R$ (no nosso caso, $V^\dagger(\mathbb 1\otimes\lvert c\rangle\langle b\rvert)V$). **Não verificado:** a prova de Harlow do caso geral usa o teorema de estrutura de álgebras de von Neumann de dimensão finita (apêndice A, Teoremas A.4–A.6); não conferi se o Mathlib o tem (marco A3).
+Leitura: $R$ reconstrói $\mathcal A$ exatamente quando **tudo o que $E$ enxerga** (os operadores $V^\dagger(\mathbb 1\otimes y)V$) **comuta com $\mathcal A$**. Se $\mathcal A=M_l$, o lado direito diz que $V^\dagger(\mathbb 1\otimes y)V$ está no centro, isto é, é múltiplo de $\mathbb 1$: é o complemento cego do Teorema 1. **Fonte verificada (2026-12-15, texto lido em arXiv).** Harlow, *The Ryu–Takayanagi Formula from Quantum Error Correction* (arXiv:1607.03901), **Teorema 5.1**: para uma álgebra de von Neumann $M$ (em dimensão finita: $*$-fechada e unital) sobre o subespaço de código, são equivalentes (2) "para todo $\tilde O\in M$ existe $O_A$ com $O_A\lvert\tilde\psi\rangle=\tilde O\lvert\tilde\psi\rangle$ **e** $O_A^\dagger\lvert\tilde\psi\rangle=\tilde O^\dagger\lvert\tilde\psi\rangle$" e (3) "$P_{\mathrm{code}}X_AP_{\mathrm{code}}=X'P_{\mathrm{code}}$ com $X'\in M'$" (eqs. 5.11–5.12). Com $P_{\mathrm{code}}=VV^\dagger$, (3) diz que $V^\dagger(\mathbb 1\otimes y)V\in\mathcal A'$, que é a minha condição de comutação. O caso de **subsistema** é o Teorema 4.1 (eq. 4.3: $P X_A P=(\mathbb 1_a\otimes X_{\bar a})P$), que corresponde ao marco A2. Versão em imagem de Heisenberg: Bény–Kempf–Kribs (arXiv:quant-ph/0608071), **Teorema 2**: $\mathcal A$ é corrigível $\Leftrightarrow$ $[P E_c^\dagger E_b P,X]=0$ para todo $X\in\mathcal A$, onde $E_c^\dagger E_b$ são os produtos de Kraus do canal visto por $R$ (no nosso caso, $V^\dagger(\mathbb 1\otimes\lvert c\rangle\langle b\rvert)V$). **Não verificado:** a prova de Harlow do caso geral usa o teorema de estrutura de álgebras de von Neumann de dimensão finita (apêndice A, Teoremas A.4–A.6); não conferi se o Mathlib o tem (marco A3).
 
 **Riscos já identificados (o que o Opus deve atacar).**
 
@@ -520,8 +521,8 @@ Leitura: $R$ reconstrói $\mathcal A$ exatamente quando **tudo o que $E$ enxerga
 
 | Marco | Conteúdo | Dificuldade |
 |---|---|---|
-| A0 | Ida ($\Rightarrow$): reconstruível implica comuta (usa $*$-fechamento). | baixa |
-| A1 | Exemplo que separa os casos: **código de cópia clássica** $V\lvert i\rangle=\lvert i\rangle_R\lvert i\rangle_E$. A subálgebra das diagonais é reconstruível; $M_l$ não é. Prova que o novo teorema não é o antigo. | baixa |
+| A0 ✅ | Ida ($\Rightarrow$): reconstruível implica comuta. Usa o adjunto embutido na forma forte (mesmo $\tilde a$ para $a$ e $a^\dagger$); **não** usa isometria nem $*$-fechamento da álgebra. `commute_seenByE_of_reconstructible`. | baixa |
+| A1 ✅ | Exemplo que separa os casos: **código de cópia clássica** $V\lvert i\rangle=\lvert i\rangle_R\lvert i\rangle_E$. A subálgebra das diagonais é reconstruível; $M_l$ não é. Prova que o novo teorema não é o antigo. `copyCode_separates` (para $\lvert L\rvert\ge2$). Revisado pelo Opus (2026-12-15). | baixa |
 | A2 | Caso **fator**: $\mathbb C^l=L_A\otimes L_B$, $\mathcal A=M_{L_A}\otimes\mathbb 1$. Ideia a verificar: aplicar o Teorema 1 a $W=(V\otimes\mathbb 1_{B'})(\mathbb 1_A\otimes\lvert\Phi\rangle_{BB'})$, com ambiente $E\otimes B'$. Se a comutação vale, $E\otimes B'$ é cego a $L_A$. | média |
 | A3 | Caso geral (somas diretas de fatores, superseleção). Depende de uma estrutura de $*$-álgebras de dimensão finita que **não sei se o Mathlib já tem**. | alta; opcional |
 | A4 | Espelho em Python (`experiments/petz_numerics/`): checar numericamente A0–A2 e o caso aproximado (defeito de comutação $\varepsilon_{\mathcal A}$ $\to$ erro de reconstrução), com figura `save_fig`. | média |
