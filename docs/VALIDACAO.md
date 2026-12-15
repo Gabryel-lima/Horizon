@@ -81,7 +81,7 @@ Este documento prepara a etapa de **validação com dados**: separa o que já é
 
 * Cota $O(\sqrt\varepsilon)$ em norma de traço por **canal CPTP** (Uhlmann/KSW): falta fidelidade/Uhlmann no Mathlib. Hoje há (i) o dual CP em traço (§6.17) e (ii) um **canal CPTP condicional** com taxa lenta (§6.18, completamento do dual). Nenhum dos dois é $O(\sqrt\varepsilon)$; Petz aproximado (gap espectral) seria o caminho com boa taxa.
 * (Definitude de `traceNorm` já provada: é norma.) Faltam: $\lVert A\rVert_1=\sum\sigma_i$, $\lVert A\rVert_F\le\lVert A\rVert_1$, Hölder, caso retangular.
-* Petz aproximado (gap espectral), propagação em vários passos sem crescimento geométrico, extensão a subálgebras/dependência de estado.
+* Petz aproximado (gap espectral), propagação em vários passos sem crescimento geométrico, extensão a subálgebras (a volta; só a ida e um exemplo estão em §6.33)/dependência de estado.
 * Nada aqui afirma que um buraco negro real seja uma isometria de Haar nem que o decodificador seja eficiente.
 
 ## 4. Encerramento de escopo (decisão do autor)

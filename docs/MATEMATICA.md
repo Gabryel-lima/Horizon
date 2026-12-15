@@ -365,7 +365,7 @@ Arquivo: `Horizon/Quantum/Reconstruction.lean` · `THEOREM`.
 
 * Comparação com Harlow: **feita na forma correta** (seção 6.9: iguais só sobre a imagem de $\mathcal N$). O teorema de estrutura foi provado na forma de isometria parcial (seção 6.10); falta estendê-la a uma unitária.
 * O mapa de **Petz** (P1–P4) já está provado: ver seção 6.8; falta o caso aproximado (P5/P6).
-* Versão **aproximada** (Kretschmann–Schlingemann–Werner, JRSWW) e **subálgebras** (reconstrução parcial).
+* Versão **aproximada** (Kretschmann–Schlingemann–Werner, JRSWW) e **subálgebras** (reconstrução parcial; só a ida A0 e o exemplo A1 estão em Lean, §6.33).
 * Código $[[5,1,3]]$: cortes de cauda feitos (seção 6.11); faltam os demais $E$ (simetria) e a descrição por estabilizadores.
 * **Dependência de estado** quando $\dim L$ excede o que $R$ codifica.
 
@@ -879,6 +879,38 @@ $$F_e(\{\texttt{tpPetz}_x\,K_c\})=\frac1{|S|}.$$
 **Leitura física.** Fechar o Petz para um canal verdadeiro (probabilidade 1) não muda nada: o que ele não recupera já é o teto $1/|S|$, e o suporte extra só entra com peso não negativo.
 
 **O que NÃO está provado.** (a) A completação escolhida ($|i_0\rangle\langle j|$) é uma entre muitas; o teorema dá $F_e=1/|S|$ para ela, e a cota vale para qualquer outra. (b) Só $\sigma\propto\mathbb 1$.
+
+### 6.33 Subálgebras: reconstruível $\Rightarrow$ comuta com o que $E$ enxerga, e o código de cópia clássica — `Horizon/Quantum/SubalgebraReconstruction.lean`
+
+`THEOREM` (Lean, sem `sorry`; axiomas padrão `propext`, `Classical.choice`, `Quot.sound`). **Só a direção "ida" (A0) e um exemplo que separa os casos (A1)**; a volta ($\Leftarrow$) **não** está formalizada (marcos A2/A3 do plano, §22.3).
+
+**Legenda.** $V:\mathbb C^l\to\mathbb C^r\otimes\mathbb C^e$ (`Matrix (r × e) l ℂ`). $\operatorname{seen}(y):=V^\dagger(\mathbb 1\otimes y)V$ (`seenByE`): o que $E$ enxerga, visto como operador no interior. `Reconstructible V a`: existe $R$ com $(R\otimes\mathbb 1)V=Va$ **e**, com o mesmo $R$, $(R^\dagger\otimes\mathbb 1)V=Va^\dagger$ (forma forte de Harlow, a mesma de `reconstruction_iff_blind`; não é a forma fraca $V^\dagger(R\otimes\mathbb 1)V=a$).
+
+**Enunciados.**
+
+* **A0** (`commute_seenByE_of_reconstructible`). Se $a$ é reconstruível, então $a$ comuta com $\operatorname{seen}(y)$ para todo $y$. **Não usa que $V$ é isometria.**
+* **A1** (`copyCode_diagonal_reconstructible`, `copyCode_offdiagonal_not_reconstructible`, `copyCode_separates`). No código de cópia clássica $V\lvert i\rangle=\lvert i\rangle_R\lvert i\rangle_E$: toda matriz diagonal é reconstruível em $R$; nenhum $\lvert i\rangle\langle j\rvert$ com $i\ne j$ é; e, para $\lvert L\rvert\ge2$, não existe $\omega$ que torne $E$ cego.
+
+**Prova de A0.** De $(R^\dagger\otimes\mathbb 1)V=Va^\dagger$, tomando o adjunto, $V^\dagger(R\otimes\mathbb 1)=aV^\dagger$. Como $(R\otimes\mathbb 1)(\mathbb 1\otimes y)=R\otimes y=(\mathbb 1\otimes y)(R\otimes\mathbb 1)$,
+
+$$
+\begin{aligned}
+a\,V^\dagger(\mathbb 1\otimes y)V
+&=V^\dagger(R\otimes\mathbb 1)(\mathbb 1\otimes y)V\\
+&=V^\dagger(\mathbb 1\otimes y)(R\otimes\mathbb 1)V\\
+&=V^\dagger(\mathbb 1\otimes y)V\,a.
+\end{aligned}
+$$
+
+A prova usa o **mesmo** $R$ para $a$ e $a^\dagger$: com $R$ diferentes o argumento não fecha.
+
+**Prova de A1.** $\operatorname{seen}(y)=\operatorname{diag}(y_{mm})$ (cada coluna de $V$ é $\lvert m\rangle\lvert m\rangle$). Positivo: $R=\operatorname{diag}(f)$ cumpre $(R\otimes\mathbb 1)V=V\operatorname{diag}(f)$; o adjunto troca $f$ por $\bar f$ e o mesmo lema vale. Negativo: com $y=\lvert i\rangle\langle i\rvert$, $\operatorname{seen}(y)=\lvert i\rangle\langle i\rvert=:D$; a entrada $(i,j)$ de $\lvert i\rangle\langle j\rvert\,D$ é $D_{jj}=0$ e a de $D\,\lvert i\rangle\langle j\rvert$ é $D_{ii}=1$, contradição se $i\ne j$. A terceira parte segue do Teorema 1 (§6.6): se $E$ fosse cego, todo operador seria reconstruível.
+
+**Leitura física.** Aqui $E$ **enxerga** o bit $i$ (a base de cópia) e ainda assim $R$ o reconstrói: "$E$ vê algo" não impede a reconstrução, só impede a reconstrução de tudo o que **não comuta** com o que $E$ vê ($\lvert i\rangle\langle j\rvert$ muda a base). É por isso que o teorema de subálgebras não é o Teorema 1: ele mede **quais** operadores sobrevivem, não só se **todos** sobrevivem.
+
+**Fontes (texto lido em arXiv, 2026-12-15).** Harlow, arXiv:1607.03901, Teorema 5.1 (a ida, de (2) para (3); subsistema: Teorema 4.1); Bény–Kempf–Kribs, arXiv:quant-ph/0608071, Teorema 2.
+
+**O que NÃO está provado.** (a) **A volta** ($V^\dagger(\mathbb 1\otimes y)V\in\mathcal A'\Rightarrow$ reconstruível): pendente (A2 para fatores, A3 para somas diretas; esta usa o teorema de estrutura de álgebras de von Neumann de dimensão finita, que não sei se o Mathlib tem). (b) O enunciado é **por elemento** $a$, não por álgebra: a fonte trata álgebras $*$-fechadas e unitais. (c) Só o caso exato; sem versão aproximada. (d) Revisado pelo Opus (matemática do Lean correta, sem trivialização); a revisão humana externa continua em aberto.
 
 ## 7. Modelos numéricos e semiclássicos (Python)
 
@@ -2180,7 +2212,8 @@ e $\Lambda_b\le F_a$ (H20, §7.30) é, neste modelo, **Cauchy–Schwarz**. A igu
 | H17-OPT | nenhuma recuperação TP supera $F_e=1/\lvert S\rvert $ para `StabIso` (inclui HP–Clifford) | `entFid_le_inv_card`, `re_trace_le`, `krausMap_pauli_of_not_mem` | `Codes/StabilizerOptimal.lean` | `THEOREM` (§6.30) |
 | H17-PHYS | forma física $V=(\mathbb 1_{R_e}\otimes W)(\lvert\Phi\rangle\otimes\lvert m\rangle)$: $F_e=1/\lvert S\rvert$ para $W$ Clifford em $(B,m)$ | `idKron_isCl`, `entFid_hp_physical` | `Codes/HPPhysical.lean` | `THEOREM` (§6.31) |
 | H17-TP | Petz completado a canal TP tem $F_e=1/\lvert S\rvert$ exato | `tpPetz_tp`, `entFid_tpPetz` | `Codes/StabilizerPetzTP.lean` | `THEOREM` condicional a `StabIso` (§6.32) |
-| — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $\lvert E\rvert \le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
+| SA0–SA1 | subálgebras: reconstruível ⇒ comuta com $V^\dagger(\mathbb 1\otimes y)V$ (ida, sem isometria); código de cópia clássica separa subálgebra de álgebra inteira (§6.33) | `commute_seenByE_of_reconstructible`, `copyCode_diagonal_reconstructible`, `copyCode_offdiagonal_not_reconstructible`, `copyCode_separates` | `Quantum/SubalgebraReconstruction.lean` | `THEOREM` (só a ida; a volta é `PENDENTE`) |
+| — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $\lvert E\rvert \le2$ (simetria), estabilizadores, versão aproximada, subálgebras (a volta $\Leftarrow$; ver SA0–SA1) | — | — | `PENDENTE` |
 | H48 | $F_e(\sigma)$ do Petz com $\sigma$ genérico $\ne\frac1{\lvert S\rvert}\sum_{s\in S}\lvert\operatorname{Tr}(\sigma P_s)\rvert^2$: erro $0{,}11$–$0{,}22$ em 4/4 casos com $\lvert S\rvert>1$ (§7.53) | — | `experiments/petz_numerics/h44_h45.py` | refutada (numérico) |
 | H49 | cota inferior $F_e(\sigma)\ge F_{\rm pred}(\sigma)$: 200 pares, 125 com $\lvert S\rvert>1$, folga mín. $3{,}2\times10^{-6}$ (§7.54); **provada no modelo de setores ortogonais ($S$ abeliano, §7.64)** | prova no papel (modelo) | `experiments/petz_numerics/h44_h45.py` | numérica + teorema no modelo |
 | H50 | simetria $F_e(\sigma)=F_e(P\sigma P^\dagger)$ para todo Pauli lógico: 1300 casos, $\max\lvert\Delta\rvert=3{,}7\times10^{-15}$ (§7.55) | prova no papel (covariância) | `experiments/petz_numerics/h44_h45.py` | teorema (papel) + numérica |
@@ -2252,6 +2285,7 @@ lake build                                      # biblioteca inteira
 
 * **Nada sobre buracos negros reais.** O modelo é “código quântico + scrambler” com $n\le9$ qubits; SYK com $N=10$ Majoranas não é o limite de $N$ grande nem gravidade semiclássica.
 * **Nenhuma afirmação sobre o paradoxo da informação.** A recuperação aqui é um fato da estrutura de informação do modelo, com um decodificador que **conhece** $V$ e tem acesso a $R_e$; não trata complexidade do decodificador, nem a “firewall”, nem a dinâmica semiclássica do interior (§1 do plano).
+* **Subálgebras: só a ida e um exemplo (§6.33).** A volta (comutação $\Rightarrow$ reconstrução) não está formalizada.
 * **Só $\sigma\propto\mathbb 1$ em Lean.** Para $\sigma$ genérico há uma simetria provada no papel (§7.55), uma fórmula fechada **só para $S$ abeliano** (verificada em 17 casos, e com H49 provada no modelo de setores ortogonais, §7.64) e **nenhuma fórmula para $S$ não abeliano**.
 * **Cota justa fora de Clifford:** não existe. $B(V)$ é justa em Clifford e frouxa em Haar; o caso intermediário (§7.57) mostra justeza **por caso**, sem regra.
 * **Dopagem genuína** (um qubit de $T$ cruzando o corte $R/E$) foi pouco amostrada.

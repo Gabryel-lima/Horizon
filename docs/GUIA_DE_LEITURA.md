@@ -39,6 +39,7 @@ Ordem de leitura: **§0–§5** (preliminares, traço parcial, canais) → **§6
 | Códigos de estabilizador / HP–Clifford: $F_e=1/\lvert S\rvert$ (Petz), ótimo, circuitos $H,S,$CNOT | §6.25–§6.32 | $F_e=1/\lvert S\rvert$ exato, ótimo entre recuperações TP, para toda `StabIso` (Lean) | §6.8, §6.19 |
 | Cegueira aproximada sob emissão | §6.15 | $\varepsilon$-cego $\Rightarrow$ $\lvert E\rvert\varepsilon$-cego após 1 passo (2 passos: $\lvert E'\rvert\lvert E\rvert\varepsilon$); cota frouxa | §6.13, AK |
 | Teorema 1 em dados (`fig11`) | §7.65 | vê $\varepsilon$, $1-F_e$ e o resíduo de reconstrução no mesmo gráfico; $\varepsilon=0$ exato, $\varepsilon>0$ só numérico | Teorema 1, §6.12 |
+| Subálgebras (A0, A1) | §6.33 | reconstruível $\Rightarrow$ comuta com o que $E$ vê; código de cópia clássica separa subálgebra de álgebra inteira | Teorema 1 |
 
 ## 3. Experimentos numéricos (`MODEL`), §7
 
@@ -67,7 +68,7 @@ Ordem de leitura: **§0–§5** (preliminares, traço parcial, canais) → **§6
 * **P5/P6** (caso de igualdade da DPI, Lieb): ver [`auditoria_physlib.md`](auditoria_physlib.md); entrariam como hipóteses nomeadas, nunca `axiom`.
 * ~~$1-F_e=1-1/\lvert S\rvert$ (Hayden–Preskill com estabilizadores) é conjectura~~ **provado em Lean** (§6.25–§6.32): vale para `StabIso` (qualquer Clifford/circuito $H,S,$CNOT), ótimo entre recuperações TP, **só com entrada $\sigma\propto\mathbb 1$**. Para $\sigma$ genérico: simetria de Pauli e prova da cota $F_e\le B(V)$ **só no papel** (§7.55–§7.56), fórmula para $S$ abeliano e H49 no modelo (§7.64); $S$ não abeliano sem fórmula.
 * **Simulador (§7.57–§7.63):** evidência numérica, $n\le8$ qubits; sem prova; cota justa fora de Clifford **não existe** (o produto das fidelidades aproxima bem, mas não é cota).
-* **Subálgebras e custo do decodificador:** ainda não há enunciado em Lean nem medida de custo; o roteiro (marcos A0–A4 e B0–B2, com riscos e critérios de refutação) está em [`PLANO_DE_PESQUISA.md`](../PLANO_DE_PESQUISA.md) §22.
+* **Subálgebras e custo do decodificador:** de subálgebras só existem em Lean a ida e um exemplo (§6.33); a volta e a medida de custo ainda não; o roteiro (marcos A0–A4 e B0–B2, com riscos e critérios de refutação) está em [`PLANO_DE_PESQUISA.md`](../PLANO_DE_PESQUISA.md) §22.
 * Nada aqui diz que um buraco negro **real** é uma isometria de Haar ou que o decodificador é eficiente (Harlow–Hayden).
 
 ## 4b. Validação com dados
