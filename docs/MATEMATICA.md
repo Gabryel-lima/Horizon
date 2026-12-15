@@ -28,15 +28,15 @@ Em Lean, um sistema quântico de dimensão finita é um **tipo finito** (`Fintyp
 | Em Lean | Em matemática | Leitura |
 |---|---|---|
 | `l`, `r`, `e` | conjuntos de índices (bases) de $\mathcal H_L,\ \mathcal H_R,\ \mathcal H_E$ | $L$ = lógico ("interior"), $R$ = radiação acessível, $E$ = ambiente (o resto) |
-| `Matrix l l ℂ` | $M_{|L|}(\mathbb C)$, operadores em $\mathcal H_L$ | matriz quadrada indexada por `l` |
-| `Matrix (r × e) l ℂ` | matriz $(|R||E|)\times|L|$ | operador $\mathcal H_L\to\mathcal H_R\otimes\mathcal H_E$ |
+| `Matrix l l ℂ` | $M_{\lvert L\rvert }(\mathbb C)$, operadores em $\mathcal H_L$ | matriz quadrada indexada por `l` |
+| `Matrix (r × e) l ℂ` | matriz $(\lvert R\rvert \lvert E\rvert )\times\lvert L\rvert $ | operador $\mathcal H_L\to\mathcal H_R\otimes\mathcal H_E$ |
 | `A ⊗ₖ B` | $A\otimes B$ (Kronecker) | $(A\otimes B)_{(i,a),(j,b)} = A_{ij}B_{ab}$ |
 | `Aᴴ` | $A^\dagger$ (adjunta = transposta conjugada) | $(A^\dagger)_{ij}=\overline{A_{ji}}$ |
 | `Aᵀ` | $A^{T}$ (transposta, sem conjugar) | |
 | `1` | identidade $\mathbb 1$ | |
 | `A.trace` | $\operatorname{Tr}A=\sum_i A_{ii}$ | |
 | `c • A` | $cA$ (escalar vezes matriz) | |
-| `Matrix.single i j c` | $c\,|i\rangle\langle j|$ | matriz com uma única entrada $c$ na posição $(i,j)$ |
+| `Matrix.single i j c` | $c\,\lvert i\rangle\langle j\rvert $ | matriz com uma única entrada $c$ na posição $(i,j)$ |
 | `Matrix.diagonal d` | $\operatorname{diag}(d)$ | |
 | `A.PosSemidef` | $A\succeq0$ | hermitiana com $x^\dagger Ax\ge0$ |
 | `e ⊕ r` | união disjunta dos índices | tipo soma, usado para juntar duas famílias de operadores |
@@ -935,8 +935,8 @@ Cada função Python tem contrapartida direta no Lean:
 |---|---|---|
 | `kraus_ops`, `channel` | `kraus`, `chan` (RC1) | $\mathcal N(\rho)=\sum K_a\rho K_a^\dagger$ |
 | `complementary` | `chanC` | $(\mathcal N^c\rho)_{ab}=\operatorname{Tr}(K_a\rho K_b^\dagger)$ |
-| `knill_laflamme_defect` | `KnillLaflamme` | $\max_Y\lVert V^\dagger(\mathbb 1\otimes Y)V-\tfrac{\operatorname{Tr}}{|L|}\mathbb 1\rVert$ (0 ⇔ cego) |
-| `exact_recovery_kraus` | RC3–RC9 | **a mesma construção**: $\omega^T=U\Lambda U^\dagger$, $F_s$, $M_s=F_s^\dagger/\sqrt{\lambda_s}$, $M'_j=|l_0\rangle\langle j|(\mathbb 1-P)$ |
+| `knill_laflamme_defect` | `KnillLaflamme` | $\max_Y\lVert V^\dagger(\mathbb 1\otimes Y)V-\tfrac{\operatorname{Tr}}{\lvert L\rvert }\mathbb 1\rVert$ (0 ⇔ cego) |
+| `exact_recovery_kraus` | RC3–RC9 | **a mesma construção**: $\omega^T=U\Lambda U^\dagger$, $F_s$, $M_s=F_s^\dagger/\sqrt{\lambda_s}$, $M'_j=\lvert l_0\rangle\langle j\rvert (\mathbb 1-P)$ |
 | `recovery_residuals` | RC9, RC10 | resíduo de $\sum M^\dagger M-\mathbb 1$ e de $\mathcal R\mathcal N(\rho)-\rho$ |
 | `reconstruct_operator`, `reconstruction_residuals` | RO3 | $O_R=\sum_iM_i^\dagger O_LM_i$; resíduos de $(O_R\otimes\mathbb 1)V-VO_L$ e da versão com adjuntas (0 em código cego; $>0$ com 3 qubits no ambiente, usando Petz como melhor recuperador) |
 
@@ -1079,7 +1079,7 @@ O máximo depende só de $\lvert E\rvert$, não de quanto ambiente novo/radiaç�
 
 `MODEL`. Pergunta deixada na §7.12: o pior $U$ (que atinge $\sup\lVert\Phi_U|_{\rm tl}\rVert$) difere de um $U$ Haar em quê? Mede-se a **não-unitalidade** $\nu(\Phi)=\lVert\Phi(\mathbb 1)-\mathbb 1\rVert_F/\sqrt{\lvert E\rvert}$ ($\nu=0\Leftrightarrow\Phi$ unital) e a norma em traço nulo, com $\lvert R'\rvert=\lvert E'\rvert=\lvert E\rvert$. Haar: $N=30$ isometrias, semente 2026 (média ± desvio-padrão amostral); pior: melhor de 4 reinícios de L-BFGS.
 
-| $\lvert E\rvert$ | $\lVert\Phi|_{\rm tl}\rVert$ Haar | $\nu$ Haar | $\lVert\Phi|_{\rm tl}\rVert$ pior | $\nu$ pior |
+| $\lvert E\rvert$ | $\lVert\Phi\vert_{\rm tl}\rVert$ Haar | $\nu$ Haar | $\lVert\Phi\vert_{\rm tl}\rVert$ pior | $\nu$ pior |
 |---|---|---|---|---|
 | 2 | $0{,}85\pm0{,}15$ | $0{,}39\pm0{,}22$ | $1{,}000$ | $\approx0$ |
 | 3 | $0{,}89\pm0{,}04$ | $0{,}43\pm0{,}12$ | $1{,}155$ | $0{,}82$ |
@@ -1686,6 +1686,29 @@ $$F_e(\sigma)=\sum_\chi\Big(\operatorname{Tr}\big[\sigma_\chi^{-1/2}\,\Pi_\chi\s
 
 **O que NÃO foi provado.** (a) **Que todo `StabIso` abeliano satisfaz o modelo** (em particular imagens ortogonais de $U_\chi$ em $R$): a fórmula bate em 17 códigos HP–Clifford, mas não demonstrei a estrutura a partir de `StabIso`; só sei que os estados de $E$ são ortogonais entre setores (de $VP_s=\mu Q_EV$), o que **não** implica imagens ortogonais em $R$. Logo H49 está **provada só no modelo**, e verificada (via H64) nos 17 casos, não demonstrada para todo código covariante. (b) **$S$ não abeliano:** sem fórmula; o análogo seria $F_e=\sum_\chi\lVert\operatorname{Tr}_2[(\mathbb 1\otimes\tau_\chi^{-1/2})\Pi_\chi\sigma^{3/2}\Pi_\chi]\rVert_{HS}^2$ ($\tau_\chi=\operatorname{Tr}_1\sigma_\chi$) **se** cada setor se fatora como $\mathcal H_1\otimes\mathcal H_2$ com $E$ guardando $\mathcal H_1$; isso é **conjectura derivada do mesmo modelo**, **não testada**. (c) $\sigma$ de uma só família (Wishart quadrada), $N=17$. (d) Nada em Lean; a prova usa Hansen–Pedersen (não formalizado aqui).
 
+### 7.65 O Teorema 1 em dados: cegueira × recuperação × reconstrução (`fig11`)
+
+`MODEL`. **Ilustração, não teste de hipótese** (não há H## nova). Objetivo: ver num só gráfico o que o Teorema 1 (§6) afirma e o que ele **não** afirma. O teorema é **exato**: $\varepsilon=0\Leftrightarrow$ recuperação e reconstrução exatas. A figura acrescenta o que é só evidência: o que acontece com $\varepsilon>0$ pequeno.
+
+**Legenda.** $\varepsilon$ = defeito de Knill–Laflamme (`knill_laflamme_defect`, §6.12), a medida de "quão pouco cego é $E$"; $1-F_e(\mathcal R_{\mathrm{Petz}}\circ\mathcal N)$ = erro de recuperação do Petz com $\sigma=\mathbb 1/l$ (§6.8, §7.5); resíduo de reconstrução $=\max_{O\in\{X,Z\}}\max\big(\lVert(O_R\otimes\mathbb 1)V-VO\rVert,\ \lVert(O_R^\dagger\otimes\mathbb 1)V-VO^\dagger\rVert\big)$ com $O_R=\mathcal R^\dagger(O)$ (`reconstruction_residuals`, espelho de `reconstruction_of_blind`).
+
+**Protocolo (sementes fixas, `fig_teorema_cego` em `experiments/figures/make_figures.py`).** Todos os códigos têm $l=2$ (um qubit lógico).
+
+* Haar: $(r,e)\in\{(4,2),(4,4),(8,2),(8,4),(8,8),(16,4)\}$, 12 códigos por configuração ($N=72$), `default_rng(1101)`.
+* $[[5,1,3]]$: todos os subconjuntos $E$ com $\lvert E\rvert=1,2,3$ (5, 10 e 10 cortes).
+* $[[5,1,3]]$ perturbado: $V_t=\mathrm{qr}\big(V+t\,G/\lVert G\rVert\big)$, $G$ gaussiana complexa, $t$ em 17 valores log-espaçados de $10^{-8}$ a $1$, três cortes com $\lvert E\rvert=2$ ($N=51$).
+* Valores $\le10^{-16}$ são desenhados na linha de base (zero numérico; $1-F_e$ perde precisão por cancelamento perto de $10^{-16}$).
+
+**Resultado.** (i) $[[5,1,3]]$ com $\lvert E\rvert=1,2$: $\varepsilon$, $1-F_e$ e resíduo na linha de base, isto é, $\lesssim10^{-15}$. (ii) $\lvert E\rvert=3$ e todos os códigos de Haar: $\varepsilon\sim0{,}1$–$1$ e erros de ordem 1. (iii) Família perturbada: ajuste log–log em 11 pontos com $t\in[10^{-6},10^{-1}]$, corte de cauda $\lvert E\rvert=2$ (conferência separada, sem entrar na figura): inclinação $2{,}005$ para $1-F_e$ e $0{,}986$ para o resíduo, ou seja, $1-F_e\sim\varepsilon^2$ e resíduo $\sim\varepsilon$.
+
+**O que isto estabelece.** Que os dois lados do teorema coincidem numericamente em $\varepsilon=0$ e que, numa família de perturbações, a degradação é contínua e suave.
+
+**O que NÃO estabelece.** (a) A lei $1-F_e\sim\varepsilon^2$ e resíduo $\sim\varepsilon$ foi vista **numa família** (perturbações do $[[5,1,3]]$, corte de cauda), não em códigos genéricos, e não é teorema; as cotas provadas são as de §6.14–§6.17 (via dual, com fator $\sqrt{\lvert L\rvert}$), que são **mais frouxas**. (b) Os códigos de Haar com $l=2$ e $r,e$ pequenos só povoam $\varepsilon\sim0{,}1$–$1$; o regime de $\varepsilon$ pequeno vem só da perturbação. (c) Sem barras de erro: cada ponto é um código determinístico; $N$ só indica quantos códigos há. (d) Figura não é prova.
+
+![Teorema 1 em dados](figuras/fig11_teorema_cego.png)
+
+**Figura 11** (`docs/figuras/fig11_teorema_cego.png`). Eixos em escala log–log. (a) Erro de recuperação $1-F_e$ contra $\varepsilon$. (b) Resíduo de reconstrução de $X,Z$ contra $\varepsilon$. Verde: $[[5,1,3]]$ com $\lvert E\rvert\le2$ (cego); laranja: $\lvert E\rvert=3$; azul: Haar; rosa: $[[5,1,3]]$ perturbado.
+
 ## 8. Ligação entre as camadas
 
 ```text
@@ -2017,7 +2040,7 @@ Leia esta seção antes das §7.29–§7.46. Como na §7.27: diz **de que tipo**
 
 | # | Afirmação | Tipo | Onde |
 |---|---|---|---|
-| 1 | Para **toda** recuperação $\mathcal R$ e todo par de Paulis lógicos anticomutantes $(a,b)$: $\lVert\Lambda(|+\rangle\langle-|)\rVert_1\le F(\sigma_+,\sigma_-)$, logo $\Lambda_{bb}\le F_a$ ($F=\lVert\sqrt\rho\sqrt\sigma\rVert_1$ dos estados do ambiente) | **dedução no papel** (lema das purificações + monotonia de $F$), revisada pelo Opus; numérico em $\ge2\,900$ pares (Clifford, perturbado, Haar, recuperações aleatórias) | §7.29–7.30 |
+| 1 | Para **toda** recuperação $\mathcal R$ e todo par de Paulis lógicos anticomutantes $(a,b)$: $\lVert\Lambda(\lvert +\rangle\langle-\rvert )\rVert_1\le F(\sigma_+,\sigma_-)$, logo $\Lambda_{bb}\le F_a$ ($F=\lVert\sqrt\rho\sqrt\sigma\rVert_1$ dos estados do ambiente) | **dedução no papel** (lema das purificações + monotonia de $F$), revisada pelo Opus; numérico em $\ge2\,900$ pares (Clifford, perturbado, Haar, recuperações aleatórias) | §7.29–7.30 |
 | 2 | $F_e(\mathcal R\circ\mathcal N)\le B=\frac14(1+\sum_b\min_{a\perp b}F_a)$ ($k=1$); exata em Clifford, **frouxa** em Haar ($0{,}12$ em $d=1$, estável até $n=8$; pico em $d=1$, nula em $d=0$) | consequência de 1 + numérico | §7.31–7.33, 7.43 |
 | 3 | $F_e^{\rm ótima}=\max_\omega F(J_c,\frac{\mathbb 1}{l}\otimes\omega)^2$ (identidade por entrada, atribuída a Bény–Oreshkov **de memória**) | esboço por Uhlmann (Opus) + $31$ códigos a $\le10^{-8}$; **referência não conferida** | §7.40 |
 | 4 | Petz em Haar fica a $\sim6$–$8\times10^{-4}$ do ótimo, **plano** de $n=4$ a $7$ ($d=1$); não é exatamente ótimo | numérico (Reimpell–Werner; início aleatório concorda) | §7.34, 7.44 |
@@ -2137,7 +2160,7 @@ e $\Lambda_b\le F_a$ (H20, §7.30) é, neste modelo, **Cauchy–Schwarz**. A igu
 | FQ1–FQ6 | código [[5,1,3]]: isometria, cego para cauda de 1–2 qubits, recuperação, reconstrução, não cego para 3 | `fiveV_*`, `five_tail1/2`, `five_qubit_exact_recovery`, `five_qubit_reconstruction`, `five_tail3_not_blind` | `Codes/CincoQubits.lean` | `THEOREM` |
 | AK0–AK3 | KL aproximado, fase 1 (Hilbert–Schmidt): adjunção, dualidade ε↔ε (também sem ω hermitiana), caso ε=0 | `defect_adjoint`, `approxBlind_iff_approxKL`, `approxBlind_iff_approxKL'`, `approxBlind_zero_iff` | `Quantum/ApproxBlind.lean` | `THEOREM` |
 | EV0–EV4, ET1–ET3 | modelo discreto de evaporação: complemento evolui por Kraus, cegueira e recuperação persistem; linha do tempo do $[[5,1,3]]$ | `stepV_eq`, `chanC_step`, `blind_step`, `stepV_isometry`, `recovery_persists`, `five_qubit_timeline`, `five_qubit_recovery_timeline`, `emitU_isometry`, `stepV_fiveV` | `Quantum/Evaporation.lean`, `Codes/EvaporacaoCincoQubits.lean` | `THEOREM` |
-| DR0–DR7 | recuperação aproximada pelo canal dual (HS; DR5/DR6 independem de $|E|$): $\lVert\mathcal N^\dagger\mathcal N-\tau\,\mathrm{id}\rVert\le(2S\varepsilon+\lvert E\rvert^2\varepsilon^2)$; caso exato $\mathcal N^\dagger\mathcal N=\tau\,\mathrm{id}$ | `dual_recovery_approx`, `dual_recovery_approx'`, `dual_recovery_approx_split`, `dual_tp_iff`, `dual_tp_card`, `dual_recovery_exact`, `dual_recovery_scaled`, `gram_eq_defect` | `Quantum/ApproxRecovery.lean` | `THEOREM` |
+| DR0–DR7 | recuperação aproximada pelo canal dual (HS; DR5/DR6 independem de $\lvert E\rvert $): $\lVert\mathcal N^\dagger\mathcal N-\tau\,\mathrm{id}\rVert\le(2S\varepsilon+\lvert E\rvert^2\varepsilon^2)$; caso exato $\mathcal N^\dagger\mathcal N=\tau\,\mathrm{id}$ | `dual_recovery_approx`, `dual_recovery_approx'`, `dual_recovery_approx_split`, `dual_tp_iff`, `dual_tp_card`, `dual_recovery_exact`, `dual_recovery_scaled`, `gram_eq_defect` | `Quantum/ApproxRecovery.lean` | `THEOREM` |
 | EV-A | cegueira aproximada (HS) persiste sob emissão: $\varepsilon\mapsto\lvert E\rvert\varepsilon$, resíduo $\sum_j K_j\omega K_j^\dagger$ (cota grosseira) | `defectC_step`, `hsNorm_kraus_sum_le`, `sum_hsNorm_emitK_sq`, `approxBlind_step`, `approxBlind_step_sqrt` (constante $\sqrt{\lvert R'\rvert}$), `approxBlind_step_two` | `Quantum/ApproxEvaporation.lean` | `THEOREM` |
 | TN1–TN5 | norma de traço por dualidade (sup sobre unitárias): desigualdade triangular, homogeneidade, definitude (**é norma**) e conversão HS→traço $\lVert A\rVert_1\le\sqrt n\lVert A\rVert_F$ | `traceNorm`, `norm_trace_mul_le_traceNorm`, `traceNorm_add_le`, `traceNorm_smul`, `traceNorm_eq_zero_iff`, `traceNorm_le_sqrt_card_mul_hsNorm` | `Quantum/TraceNorm.lean` | `THEOREM` |
 | DT1–DT2 | recuperação aproximada em **norma de traço** pelo dual reescalado, com fator $\sqrt{\lvert L\rvert}$; caso exato | `dual_recovery_trace`, `dual_recovery_trace_exact` | `Quantum/ApproxRecoveryTrace.lean` | `THEOREM` |
@@ -2151,13 +2174,13 @@ e $\Lambda_b\le F_a$ (H20, §7.30) é, neste modelo, **Cauchy–Schwarz**. A igu
 | PA1–PA6 | álgebra de Pauli: produto, unitariedade, comutação $(-1)^\omega$, traço, completude | `pauli_mul`, `pauli_unitary_left`, `pauli_comm`, `trace_pauli`, `pauli_complete` | `Quantum/PauliAlgebra.lean` | `THEOREM` (§6.24) |
 | PE1–PE2 | Pauli físico $Q_g$ em $R\otimes E$ (produto, comutação); operador que (anti)comuta com todo Pauli é um Pauli | `Qm_mul`, `Qm_comm`, `pauli_eigen_char` | `Quantum/PhysPauli.lean`, `Quantum/PauliExpand.lean` | `THEOREM` (§6.25) |
 | SI1–SI3 | `StabIso`: subespaços $G'$, $S$; Afirmação 1; L1 ($a\in S^\perp\Rightarrow$ unitário $h$ em $R$ com $K_cP_a=hK_c$) | `Gp`, `Ssub`, `claim1`, `exists_intertwine` | `Codes/StabilizerCode.lean` | `THEOREM` condicional a `StabIso` (§6.26) |
-| H17-L | $\mathcal R(\mathcal N(P_a))=P_a\mathbf 1[a\in S^\perp]$ e $F_e=1/|S|$ para toda `StabIso` | `chan_pauli_eq_zero`, `petz_krausMap_pauli_of_mem`, `entFid_petz_stabIso` | `Codes/StabilizerFidelity.lean` | `THEOREM` condicional a `StabIso`; instância HP–Clifford na §6.28 |
-| H17-HP | $F_e(\mathcal R_{\rm Petz}\circ\mathcal N)=1/|S|$ para $V=UV_0$, $V_0$ = Bell⊗identidade, $U$ unitária que leva Paulis em Paulis (HP–Clifford) | `StabIso.mapClifford`, `hpBase`, `entFid_hp_clifford` | `Codes/HPClifford.lean`, `Codes/HPBase.lean` | `THEOREM` (§6.28); $U$ concreto: §6.29 |
-| H17-C | $F_e=1/|S|$ para qualquer Clifford $W$ (`IsCl`) e para todo circuito de $H$, $S$, CNOT; $H$, $S$, CNOT, permutações são Clifford unitários | `entFid_hp_cliffordN`, `entFid_hp_circuit`, `circMat_clifford`, `hGate_isCl`, `sGate_isCl`, `permMat_isCl` | `Codes/HPCliffordN.lean` | `THEOREM` (§6.29) |
-| H17-OPT | nenhuma recuperação TP supera $F_e=1/|S|$ para `StabIso` (inclui HP–Clifford) | `entFid_le_inv_card`, `re_trace_le`, `krausMap_pauli_of_not_mem` | `Codes/StabilizerOptimal.lean` | `THEOREM` (§6.30) |
+| H17-L | $\mathcal R(\mathcal N(P_a))=P_a\mathbf 1[a\in S^\perp]$ e $F_e=1/\lvert S\rvert $ para toda `StabIso` | `chan_pauli_eq_zero`, `petz_krausMap_pauli_of_mem`, `entFid_petz_stabIso` | `Codes/StabilizerFidelity.lean` | `THEOREM` condicional a `StabIso`; instância HP–Clifford na §6.28 |
+| H17-HP | $F_e(\mathcal R_{\rm Petz}\circ\mathcal N)=1/\lvert S\rvert $ para $V=UV_0$, $V_0$ = Bell⊗identidade, $U$ unitária que leva Paulis em Paulis (HP–Clifford) | `StabIso.mapClifford`, `hpBase`, `entFid_hp_clifford` | `Codes/HPClifford.lean`, `Codes/HPBase.lean` | `THEOREM` (§6.28); $U$ concreto: §6.29 |
+| H17-C | $F_e=1/\lvert S\rvert $ para qualquer Clifford $W$ (`IsCl`) e para todo circuito de $H$, $S$, CNOT; $H$, $S$, CNOT, permutações são Clifford unitários | `entFid_hp_cliffordN`, `entFid_hp_circuit`, `circMat_clifford`, `hGate_isCl`, `sGate_isCl`, `permMat_isCl` | `Codes/HPCliffordN.lean` | `THEOREM` (§6.29) |
+| H17-OPT | nenhuma recuperação TP supera $F_e=1/\lvert S\rvert $ para `StabIso` (inclui HP–Clifford) | `entFid_le_inv_card`, `re_trace_le`, `krausMap_pauli_of_not_mem` | `Codes/StabilizerOptimal.lean` | `THEOREM` (§6.30) |
 | H17-PHYS | forma física $V=(\mathbb 1_{R_e}\otimes W)(\lvert\Phi\rangle\otimes\lvert m\rangle)$: $F_e=1/\lvert S\rvert$ para $W$ Clifford em $(B,m)$ | `idKron_isCl`, `entFid_hp_physical` | `Codes/HPPhysical.lean` | `THEOREM` (§6.31) |
 | H17-TP | Petz completado a canal TP tem $F_e=1/\lvert S\rvert$ exato | `tpPetz_tp`, `entFid_tpPetz` | `Codes/StabilizerPetzTP.lean` | `THEOREM` condicional a `StabIso` (§6.32) |
-| — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $|E|\le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
+| — | extensão a unitária, recuperação aproximada (Uhlmann, norma de traço), todos os $E$ com $\lvert E\rvert \le2$ (simetria), estabilizadores, versão aproximada, subálgebras | — | — | `PENDENTE` |
 | H48 | $F_e(\sigma)$ do Petz com $\sigma$ genérico $\ne\frac1{\lvert S\rvert}\sum_{s\in S}\lvert\operatorname{Tr}(\sigma P_s)\rvert^2$: erro $0{,}11$–$0{,}22$ em 4/4 casos com $\lvert S\rvert>1$ (§7.53) | — | `experiments/petz_numerics/h44_h45.py` | refutada (numérico) |
 | H49 | cota inferior $F_e(\sigma)\ge F_{\rm pred}(\sigma)$: 200 pares, 125 com $\lvert S\rvert>1$, folga mín. $3{,}2\times10^{-6}$ (§7.54); **provada no modelo de setores ortogonais ($S$ abeliano, §7.64)** | prova no papel (modelo) | `experiments/petz_numerics/h44_h45.py` | numérica + teorema no modelo |
 | H50 | simetria $F_e(\sigma)=F_e(P\sigma P^\dagger)$ para todo Pauli lógico: 1300 casos, $\max\lvert\Delta\rvert=3{,}7\times10^{-15}$ (§7.55) | prova no papel (covariância) | `experiments/petz_numerics/h44_h45.py` | teorema (papel) + numérica |
@@ -2170,6 +2193,7 @@ e $\Lambda_b\le F_a$ (H20, §7.30) é, neste modelo, **Cauchy–Schwarz**. A igu
 | H62 | $\Lambda_{bb}=F_aF_{a'}$ ($k=1$): refutada (erro $\le0{,}005$); produto $\sim8\times$ mais perto de $\Lambda_{bb}$ que o mínimo (§7.62) | — | `experiments/bh_sim/bh_sim.py` | refutada (aproximação boa) |
 | H63 | $\Lambda_{bb}\approx\prod_aF_a$ ($k=2$): erro $\le0{,}0065$; produto $\sim10\times$ melhor que $\min$; não é cota (§7.63) | — | `experiments/bh_sim/bh_sim.py` | não refutada (aproximação) |
 | H64 (e H49 no modelo) | fórmula $F_e(\sigma)=\sum_\chi(\operatorname{Tr}[\sigma_\chi^{-1/2}\Pi_\chi\sigma^{3/2}\Pi_\chi])^2$, $S$ abeliano: erro $\le7\times10^{-15}$ em 17 casos; H49 provada no modelo (Jensen operatorial), igualdade sse $\sigma$ bloco-diagonal (§7.64) | prova no papel (modelo) | `experiments/petz_numerics/h44_h45.py` | teorema no modelo + numérica |
+| fig11 | Teorema 1 em dados: $\varepsilon$ (KL) × $1-F_e$ (Petz) × resíduo de reconstrução; $\varepsilon=0\Rightarrow$ erro $\lesssim10^{-15}$; perturbações: $1-F_e\sim\varepsilon^{2{,}0}$, resíduo $\sim\varepsilon^{1{,}0}$ numa família (§7.65) | — | `experiments/figures/make_figures.py::fig_teorema_cego` | numérico (ilustração; sem H##) |
 | H43 | em $V_p$ ($k=1$, $\lvert E\rvert=2$): $\Lambda_b=F_a\cos\alpha_{ab}$ (Cauchy–Schwarz, $7\times10^{-16}$); folga $B-F_e=\frac14\sum_b(\min_{a\ne b}F_a-\Lambda_b)$, zero em uniforme/puro/$(\frac12,\frac12,0,0)$, média $0{,}026$ genérica (§7.48) | — | `experiments/petz_numerics/recovery.py` | dedução no papel + numérico (confirmada) |
 | H41/H42 | gradiente de $F^2$ em $\omega=\mathbb 1/e$: H41 ($\gamma\propto e^{-0{,}5}$) refutada ($+1{,}49$); H42 ($\kappa$ constante em $e$, $d=2$) refutada (17%); $\kappa\approx0{,}078$ ($d=1$) vs $0{,}013$ ($d=2$) (§7.46) | — | `experiments/petz_numerics/recovery.py` | refutadas (numérico) |
 | H40 | cota inferior fechada $F_e^{\rm ótimo}\ge(\sum\sqrt{\lambda_i})^2/(le)$ ($\lambda_i$ de $J_c$), erro $\approx5\times10^{-3}$ plano em $n=4,6$ (Haar $k=1$ $d=1$) (§7.45) | — | `experiments/petz_numerics/recovery.py` | dedução no papel (cond. a (B)) + numérico |
@@ -2187,13 +2211,13 @@ e $\Lambda_b\le F_a$ (H20, §7.30) é, neste modelo, **Cauchy–Schwarz**. A igu
 | H23 | folga $B-F_e(\mathrm{Petz})$ em Haar ($k=1$, $n_B=3$) em função de $d$: nula em $d=0$ ($F_e=B=\frac14$), pico em $d=1$ ($0{,}12$), $0{,}018$ em $d=2$, $0{,}002$ em $d=3$ (§7.33) | — | `experiments/petz_numerics/recovery.py` | numérico, hipótese não refutada |
 | H22 | folga $B-F_e(\mathrm{Petz})$ em Haar ($k=1$): estabiliza em $n_B$ ($d=1\approx0{,}12$, $d=2\approx0{,}024$) (§7.32) | — | `experiments/petz_numerics/recovery.py` | numérico, hipótese não refutada |
 | H21 | $F_e(\mathcal R\circ\mathcal N)\le\frac14(1+\sum_b\min_{a\perp b}F_a)$, $k=1$; saturada em Clifford, folga $\le0{,}032$ para Petz (§7.31) | — | `experiments/petz_numerics/recovery.py` | dedução no papel + numérico |
-| H20 | $\lVert\Lambda(|+\rangle\langle-|)\rVert_1\le F(\sigma_+,\sigma_-)$ e $\Lambda_{bb}\le F$ para **toda** recuperação ($k=1$): dedução no papel (lema de purificações + monotonia de $F$), revisada pelo Opus; 960+960 checagens numéricas (§7.30) | — | `experiments/petz_numerics/recovery.py` | dedução no papel (não Lean) |
+| H20 | $\lVert\Lambda(\lvert +\rangle\langle-\rvert )\rVert_1\le F(\sigma_+,\sigma_-)$ e $\Lambda_{bb}\le F$ para **toda** recuperação ($k=1$): dedução no papel (lema de purificações + monotonia de $F$), revisada pelo Opus; 960+960 checagens numéricas (§7.30) | — | `experiments/petz_numerics/recovery.py` | dedução no papel (não Lean) |
 | H18 | cota $\Lambda_{bb}\le F(\sigma_+,\sigma_-)$ em códigos aproximados ($k=1$; 1944 pares sem violação; satura em Clifford) (§7.29) | — | `experiments/petz_numerics/recovery.py` | numérico, conjectura |
 | H44/H45 | $\Lambda_{\rm Petz}$ = projeção em $S^\perp$ também em $k=3$ (24/24) e $F_e^{\rm opt}\le1/\lvert S\rvert$ vs. recuperações aleatórias (16/16); controle não-Clifford falha (12/12) (§7.49) | — | `experiments/petz_numerics/h44_h45.py` | numérico, conjectura |
 | H46 | otimização só com inícios aleatórios chega a $1/\lvert S\rvert$ sem excedê-lo (8/8, todos $\lvert S\rvert=2$) (§7.51) | — | `experiments/petz_numerics/h44_h45.py::h46` | numérico |
 | H47 | $\mathrm{Petz}\circ\mathcal N=\tau_S$ como canal (Choi, $S$ intrínseco), 12/12 (§7.52) | — | `experiments/petz_numerics/h44_h45.py::h47` | numérico (confere §7.50) |
 | H17 (prova) | $\mathrm{Petz}\circ\mathcal N=$ twirl sobre $S$ em HP–Clifford (lemas L1–L2, §7.50) | **formalizada**: ver H17-L … H17-TP acima (§6.25–§6.32) | `tests/test_recovery.py::test_h17_lemma_L1_*` (confere L1/L2 numericamente) | `THEOREM` (Lean) |
-| N1–N9 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits, escala $\varepsilon_{\rm HS}\sim|R|^{-1/2}$ (Haar, §7.7), dependência em $|E|,|L|$ (§7.8), Petz vs. dual (§7.9), $\delta/\varepsilon^2$ vs. $|L|$ (§7.10), $\varepsilon'/\varepsilon$ num passo de emissão (§7.11), norma do canal de emissão em traço nulo (§7.12), Haar vs. pior caso (§7.13), saturação de $\sqrt{\lvert R'\rvert}$ (§7.14), código explícito saturante (§7.15), cegueira em norma de traço (§7.16), conferência da cota em traço do dual (§7.17), completamento CPTP e teste de $\mathcal N(\mathbb 1)\le\tau\mathbb 1$ (§7.18), escala de $\varepsilon_1$ em Haar com $\lvert E\rvert$ crescente (§7.19), $\delta/\varepsilon^2$ com $\lvert E\rvert,\lvert L\rvert$ maiores (§7.20), norma em traço nulo para $\lvert E\rvert=7,8,9$ (§7.21), Hayden–Preskill como código, Haar contra Clifford em traço (§7.22), profundidade do circuito Clifford (§7.23), HP com estabilizadores: contagem exata, independência de $n_B$, scrambling (§7.24), decodificação explícita de Petz em HP (§7.25), HP com $k=2$: $1-F_e=1-1/\lvert S\rvert$ (§7.26), síntese da linha Hayden–Preskill (§7.27), PTM de Petz∘N = projeção no comutante (§7.28) | — | `experiments/…` | `MODEL` / numérico |
+| N1–N9 | Page, Hayden–Preskill, semiclássico, tempo de Page, recuperação/Petz/5 qubits, escala $\varepsilon_{\rm HS}\sim\lvert R\rvert ^{-1/2}$ (Haar, §7.7), dependência em $\lvert E\rvert ,\lvert L\rvert $ (§7.8), Petz vs. dual (§7.9), $\delta/\varepsilon^2$ vs. $\lvert L\rvert $ (§7.10), $\varepsilon'/\varepsilon$ num passo de emissão (§7.11), norma do canal de emissão em traço nulo (§7.12), Haar vs. pior caso (§7.13), saturação de $\sqrt{\lvert R'\rvert}$ (§7.14), código explícito saturante (§7.15), cegueira em norma de traço (§7.16), conferência da cota em traço do dual (§7.17), completamento CPTP e teste de $\mathcal N(\mathbb 1)\le\tau\mathbb 1$ (§7.18), escala de $\varepsilon_1$ em Haar com $\lvert E\rvert$ crescente (§7.19), $\delta/\varepsilon^2$ com $\lvert E\rvert,\lvert L\rvert$ maiores (§7.20), norma em traço nulo para $\lvert E\rvert=7,8,9$ (§7.21), Hayden–Preskill como código, Haar contra Clifford em traço (§7.22), profundidade do circuito Clifford (§7.23), HP com estabilizadores: contagem exata, independência de $n_B$, scrambling (§7.24), decodificação explícita de Petz em HP (§7.25), HP com $k=2$: $1-F_e=1-1/\lvert S\rvert$ (§7.26), síntese da linha Hayden–Preskill (§7.27), PTM de Petz∘N = projeção no comutante (§7.28) | — | `experiments/…` | `MODEL` / numérico |
 
 **Como verificar tudo.**
 

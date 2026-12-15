@@ -110,7 +110,7 @@ Decisões fixadas (mudar exige registrar no changelog):
 | Dimensão | Finita | É o que o Lean e o Mathlib suportam hoje |
 | Classe de estados | Todos os estados de $\mathcal H_L$ (pior caso). Depois: classes restritas | Independência de estado no código é a afirmação forte |
 | Operadores | Primeiro $\mathcal A_L$ = todos. Depois subálgebras | A subálgebra permite reconstrução parcial |
-| Graus acessíveis | Fator $R$ escolhido. Variar $|R|$ dá a "curva de reconstrução" | |
+| Graus acessíveis | Fator $R$ escolhido. Variar $\lvert R\rvert $ dá a "curva de reconstrução" | |
 | Erro exato | Igualdade de operadores | |
 | Erro aproximado | (i) entanglement fidelity; (ii) norma diamante $\|\mathcal R\circ\mathcal N-\mathrm{id}\|_\diamond$ | Pior caso (diamante) e caso típico são teoremas diferentes |
 | Modelo de evaporação | Formal: códigos estabilizadores / tensores perfeitos. Numérico: circuitos de Haar e aleatórios | Exatidão em Lean e estatística na numérica |
@@ -196,7 +196,7 @@ que cresce até o **tempo de Page** (quando $\log\dim R_{\le t}\approx\log\dim B
 
 | Modelo | Onde | O que mostra |
 |---|---|---|
-| Circuitos de Haar / aleatórios, $n\le 30$ qubits | Python (numérico) | Curva de Page, Hayden–Preskill, erro de Petz em função de $|R|$ |
+| Circuitos de Haar / aleatórios, $n\le 30$ qubits | Python (numérico) | Curva de Page, Hayden–Preskill, erro de Petz em função de $\lvert R\rvert $ |
 | Código estabilizador (ex.: código $[[5,1,3]]$) | Lean + Python | Teorema 1 numa instância concreta e decidível |
 | Tensores perfeitos / rede HaPPY pequena | Lean (instâncias) + Python | Reconstrução dependente da região, complementaridade |
 | Hayden–Preskill com Clifford aleatório (2-design) | Python. Lean só em instâncias | Limiar de decodificação |
@@ -353,7 +353,7 @@ Exemplares padrão: Sgr A* e M87* (massas por dinâmica estelar e imagem do EHT)
 |---|---|---|
 | **A** reconstrução exata | Teorema 1 + P4 em Lean | Formalização de `FACT` |
 | **B** reconstrução aproximada | Cota $\epsilon$ explícita em Lean (KSW ou JRSWW) | Formalização de `FACT`, longo prazo |
-| **C** limite fundamental | Lema 0; cotas de $|R|$ mínimo; cotas de dimensão do código | Parte formalização, parte possível novidade |
+| **C** limite fundamental | Lema 0; cotas de $\lvert R\rvert $ mínimo; cotas de dimensão do código | Parte formalização, parte possível novidade |
 | **D** contraexemplo | Modelos da seção 10 | Pedagógico ou novo |
 | **E** generalização | Hipóteses mais fracas que as da literatura, verificadas formalmente | Onde pode haver contribuição nova |
 | **F** complexidade | Medidas numéricas de custo de decodificação vs. $n$ | Evidência, não prova |
@@ -426,7 +426,7 @@ Horizon/
 8. **M7:** mapa $f\leftrightarrow t$ para os exemplares reais (seção 13.2) ✅ (`experiments/semiclassical/page_time.py`). Resultado sob H1–H3 do script: $M_P/M_0=\sqrt{\eta/(1+\eta)}$ e $t_P/t_\text{evap}=1-(\eta/(1+\eta))^{3/2}$, **independentes de $M_0$**; com $\eta=4/3$ (corpo negro 3D), $t_P\approx0{,}57\,t_\text{evap}$. $\eta$ é parâmetro do `MODEL`, não resultado.
 8b. **H17 em Lean e simulador leve ✅ (2026-12):** $F_e(\mathcal R_{\rm Petz}\circ\mathcal N)=1/\lvert S\rvert$ para códigos de estabilizador/HP–Clifford, ótimo e atingido por Petz TP, qualquer circuito $H,S,$CNOT (`Codes/Stabilizer*.lean`, `HP*.lean`; `MATEMATICA.md` §6.25–§6.32); cota $F_e\le B(V)$ para todo código (papel, §7.56); simulador em `experiments/bh_sim/` com circuito local+T, SYK, evaporação passo a passo, radiação antiga, lei de escala (§7.57–§7.63); síntese de alcance e limites em §10. **Pendente:** cota justa fora de Clifford, $F_e(\sigma)$ para $S$ não abeliano, revisão humana externa dos enunciados, escala $n>8$.
 9. **M8:** decodificação em simulador ruidoso e, se houver acesso, em hardware.
-10. **M9+:** aproximado (KSW), subálgebras, dependência de estado, complexidade.
+10. **M9+:** aproximado (KSW), subálgebras, dependência de estado, complexidade. **Roteiro detalhado, com marcos A0–A4 (subálgebras) e B0–B2 (custo do decodificador): seção 22.**
 
 ---
 
@@ -477,3 +477,73 @@ Horizon/
 - **Natureza:** plano de pesquisa exploratório.
 - **Status científico:** nenhuma conclusão assumida. Os resultados de reconstrução em dimensão finita citados na seção 3 são conhecidos. O projeto os reformaliza e procura limites, generalizações e testes de hipóteses.
 - **Regra de evolução:** este plano pode ser revisado a qualquer momento. Toda mudança na pergunta central (seção 1) ou nas decisões da Fase 0 (seção 4) é registrada na seção 0.
+
+---
+
+## 22. Fio condutor e roteiro atual (2026-12)
+
+> **Para que serve esta seção.** Evitar a deriva. Toda tarefa nova do projeto tem de responder à pergunta central abaixo; se não responde, vai para a lista "fora do fio" e não entra no roteiro.
+
+### 22.1 A pergunta central, em uma frase
+
+**Quais operadores do interior podem ser reconstruídos a partir de $R$, sob que condição sobre $E$, e com que custo?** (Reconstrução de **operadores**, não de estado nem de geometria.)
+
+### 22.2 O que já está firme e o que é a próxima fronteira
+
+| Pergunta | Estado | Onde |
+|---|---|---|
+| **Todos** os operadores de $L$ são reconstruíveis $\Leftrightarrow$ $E$ cego | `THEOREM` em Lean | §6, `reconstruction_iff_blind` |
+| **Só alguns** operadores (uma subálgebra $\mathcal A$) são reconstruíveis $\Leftrightarrow$ ? | **aberto: Linha A** | §22.3 |
+| Reconstruir é **barato** ou **caro**? | **aberto: Linha B** | §22.4 |
+| A natureza satisfaz "$E$ cego"? | fora do alcance da matemática do projeto (`MODEL`) | §1.10 de `NARRATIVA.md` |
+
+### 22.3 Linha A: reconstrução de subálgebras (Lean, prioridade 1)
+
+**Enunciado-alvo (a validar pelo Opus antes de formalizar).** Seja $V:\mathbb C^l\to\mathbb C^r\otimes\mathbb C^e$ isometria e $\mathcal A\subseteq M_l(\mathbb C)$ uma $*$-subálgebra. Candidata:
+
+$$
+\begin{aligned}
+&\forall a\in\mathcal A\ \exists\,\tilde a:\ (\tilde a\otimes\mathbb 1)V=Va\\
+&\Longleftrightarrow\ \forall a\in\mathcal A,\ \forall y:\ [\,a,\,V^\dagger(\mathbb 1\otimes y)V\,]=0.
+\end{aligned}
+$$
+
+Leitura: $R$ reconstrói $\mathcal A$ exatamente quando **tudo o que $E$ enxerga** (os operadores $V^\dagger(\mathbb 1\otimes y)V$) **comuta com $\mathcal A$**. Se $\mathcal A=M_l$, o lado direito diz que $V^\dagger(\mathbb 1\otimes y)V$ está no centro, isto é, é múltiplo de $\mathbb 1$: é o complemento cego do Teorema 1. Fonte na literatura (`verificar o enunciado exato antes de citar`): álgebras corrigíveis, Bény–Kempf–Kribs (2007); versão para reconstrução em Harlow (2017).
+
+**Riscos já identificados (o que o Opus deve atacar).**
+
+1. A direção $\Leftarrow$ exige $\mathcal A$ **$*$-fechada e unital**; sem isso o enunciado pode ser falso. As hipóteses têm de aparecer no Lean.
+2. Distinguir reconstrução **forte** $(\tilde a\otimes\mathbb 1)V=Va$ (a do Lean atual, `kron_one_mul_eq_iff`) da **fraca** $V^\dagger(\tilde a\otimes\mathbb 1)V=a$; a equivalência acima é para a forte.
+3. Caso de borda: $\mathcal A=\mathbb C\mathbb 1$ (trivial) e $\mathcal A$ comutativa (bit clássico).
+
+**Marcos (cada um compila e fecha antes do seguinte).**
+
+| Marco | Conteúdo | Dificuldade |
+|---|---|---|
+| A0 | Ida ($\Rightarrow$): reconstruível implica comuta (usa $*$-fechamento). | baixa |
+| A1 | Exemplo que separa os casos: **código de cópia clássica** $V\lvert i\rangle=\lvert i\rangle_R\lvert i\rangle_E$. A subálgebra das diagonais é reconstruível; $M_l$ não é. Prova que o novo teorema não é o antigo. | baixa |
+| A2 | Caso **fator**: $\mathbb C^l=L_A\otimes L_B$, $\mathcal A=M_{L_A}\otimes\mathbb 1$. Ideia a verificar: aplicar o Teorema 1 a $W=(V\otimes\mathbb 1_{B'})(\mathbb 1_A\otimes\lvert\Phi\rangle_{BB'})$, com ambiente $E\otimes B'$. Se a comutação vale, $E\otimes B'$ é cego a $L_A$. | média |
+| A3 | Caso geral (somas diretas de fatores, superseleção). Depende de uma estrutura de $*$-álgebras de dimensão finita que **não sei se o Mathlib já tem**. | alta; opcional |
+| A4 | Espelho em Python (`experiments/petz_numerics/`): checar numericamente A0–A2 e o caso aproximado (defeito de comutação $\varepsilon_{\mathcal A}$ $\to$ erro de reconstrução), com figura `save_fig`. | média |
+
+**Hipótese (esboço; o protocolo completo é fixado antes de rodar A4).** *H65:* numa família contínua de códigos que parte da cópia clássica $V\lvert i\rangle=\lvert i\rangle_R\lvert i\rangle_E$ e a deforma por um parâmetro $\theta$, o resíduo de reconstrução da álgebra das diagonais é contínuo em $\varepsilon_{\mathcal A}$ (defeito de comutação) e se anula em $\theta=0$. *Refutação:* resíduo $\ge10^{-8}$ com $\varepsilon_{\mathcal A}\le10^{-12}$, ou descontinuidade.
+
+### 22.4 Linha B: custo do decodificador (Python, prioridade 2)
+
+**Aviso metodológico.** "Complexidade" **não** pode ser medida por "o otimizador não achou o decodificador": isso mede o otimizador. Antes de qualquer experimento, fixar uma medida **bem definida** e declarar o que ela não mede.
+
+| Marco | Conteúdo |
+|---|---|
+| B0 | Definir a medida. Candidata: número mínimo de portas de 2 qubits de um decodificador exato **construído** (não buscado). Clifford: contagem exata pela redução do tableau (polinomial em $n$). |
+| B1 | Para scramblers não Clifford (SYK, circuito local com portas $T$): decodificador de Yoshida–Kitaev (desfaz o circuito conhecido) $\Rightarrow$ custo = tamanho do circuito. Compara com B0. |
+| B2 | Só depois: busca variacional como **cota superior** do custo, com controle (o mesmo otimizador num caso Clifford, onde o ótimo é conhecido). |
+
+**Hipótese pré-registrada (rodar depois de B0).** *H66:* no modelo Clifford o custo do decodificador cresce polinomialmente com $n$; no não Clifford (SYK) o decodificador de B1 cresce mais rápido que o de Clifford. *Refutação:* curvas indistinguíveis (ajuste log–log com barra de erro na inclinação) em $n=5$–$9$. Limite: $n\le9$ **não distingue polinomial de exponencial**; dizer isso na conclusão.
+
+### 22.5 Fora do fio (anotado, não agora)
+
+Ilhas e *replica wormholes* (fica como **dicionário** interpretativo "cego $\leftrightarrow$ dentro da cunha de $R$" só depois de A2), firewalls (AMPS), geometria emergente (`SPECULATION`), hardware (M8).
+
+### 22.6 Regra anti-deriva
+
+Cada marco acima termina com: (i) Lean compilando ou teste `pytest` passando; (ii) hipótese com critério de **refutação** escrito **antes** de rodar; (iii) documentos sincronizados (regra do `CLAUDE.md`); (iv) uma linha em "O que NÃO foi provado". Marco sem as quatro coisas não conta como concluído.

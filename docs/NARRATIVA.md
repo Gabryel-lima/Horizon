@@ -95,7 +95,11 @@ Nenhum resultado aqui é novo para a física. Tudo já estava na literatura. A c
 
 **Figura 2.** Código de 5 qubits. Em rosa, os qubits que temos ($R$); em verde, o ambiente cego; em laranja, o ambiente que já enxerga. Com 1 ou 2 qubits fora do nosso alcance tudo se recupera; com 3, não. Desenho conceitual. Em Lean, estão provados o corte de 1, de 2 e de 3 qubits finais; os demais subconjuntos valem por simetria e foram conferidos numericamente (ver `MATEMATICA.md` §6.11).
 
-Figuras com dados (curva de Page, escalas de erro, Hayden–Preskill) estão em `MATEMATICA.md` §7. Gere todas com `make figures`.
+![O teorema cego em dados](figuras/fig11_teorema_cego.png)
+
+**Figura 3 (com dados).** Cada ponto é um código. Eixo horizontal: quanto $E$ enxerga ($\varepsilon$, zero = cego). Eixo vertical: quanto erra a recuperação (a) e a reconstrução de operadores (b). Verde = código de 5 qubits com $E$ de 1 ou 2 qubits: cego, erro nulo. Laranja e azul = $E$ enxerga muito: erro de ordem 1. Rosa = código de 5 qubits "estragado" aos poucos: quanto menos cego, mais erra, de forma suave. O teorema só garante a ponta exata ($\varepsilon=0$); a parte suave é observação numérica (`MODEL`), detalhada em `MATEMATICA.md` §7.65.
+
+Outras figuras com dados (curva de Page, escalas de erro, Hayden–Preskill) estão em `MATEMATICA.md` §7. Gere todas com `make figures`.
 
 ---
 
@@ -146,13 +150,13 @@ Cada entrada traz o termo técnico, a analogia e a ressalva de onde a analogia f
 | No código de 5 qubits, o ambiente é cego com 1 ou 2 qubits finais e não é com 3. | `THEOREM` |
 | A cegueira e a recuperabilidade persistem por emissões sucessivas, no modelo discreto. | `THEOREM` |
 | Se $E$ é quase cego, a recuperação é quase perfeita, com cota explícita (nas normas HS e de traço, pelo mapa dual). | `THEOREM` |
-| **Códigos de estabilizador (modelo Clifford de Hayden–Preskill):** com diário de estado inicial "neutro" (maximamente misturado), a fidelidade com que o mapa de Petz recupera o diário é exatamente $1/|S|$, onde $S$ é o grupo de operações do diário que "vazam" para o ambiente; nenhuma recuperação física faz melhor; vale para qualquer circuito de portas $H$, $S$ e CNOT. | `THEOREM` (Lean, §6.25–6.32) |
+| **Códigos de estabilizador (modelo Clifford de Hayden–Preskill):** com diário de estado inicial "neutro" (maximamente misturado), a fidelidade com que o mapa de Petz recupera o diário é exatamente $1/\lvert S\rvert $, onde $S$ é o grupo de operações do diário que "vazam" para o ambiente; nenhuma recuperação física faz melhor; vale para qualquer circuito de portas $H$, $S$ e CNOT. | `THEOREM` (Lean, §6.25–6.32) |
 
 ### 4.2 Podemos dizer com cautela (evidência numérica, não prova)
 
 | Afirmação | Etiqueta |
 |---|---|
-| Em embaralhamentos aleatórios, o erro cai com a radiação coletada, como $|R|^{-1/2}$. | `MODEL` |
+| Em embaralhamentos aleatórios, o erro cai com a radiação coletada, como $\lvert R\rvert ^{-1/2}$. | `MODEL` |
 | A curva de Page aparece nos modelos aleatórios. | `MODEL` |
 | Em Hayden–Preskill, "pouco mais de $k$ qubits" de radiação bastam para ler $k$ qubits do diário. | `MODEL` |
 | Sob suposições do modelo, o tempo de Page é cerca de 57% da vida do buraco negro. | `MODEL` |
@@ -205,17 +209,18 @@ Para estudar o documento técnico, leia primeiro esta coluna e depois entre na s
 | §7.2 | Hayden–Preskill | Pouca radiação além do mínimo já permite ler o diário. |
 | §7.3–7.4 | Escalas de Hawking | Ordens de grandeza para buracos negros reais e o tempo de Page. |
 | §7.5–7.6 | Petz e 5 qubits (numérico) | Conferência numérica do que foi provado. |
-| §7.7–7.8 | Escala do erro (Haar) | O erro cai como $|R|^{-1/2}$ em embaralhamentos aleatórios. |
+| §7.7–7.8 | Escala do erro (Haar) | O erro cai como $\lvert R\rvert ^{-1/2}$ em embaralhamentos aleatórios. |
 | §7.9 | Petz vs. dual | Petz é bem mais preciso e é um processo físico válido. |
 | §7.10 | $\delta/\varepsilon^2$ | Observação numérica sobre um termo das cotas. |
 | §7.11–7.15 | Passo de emissão | Quão frouxa é a cota de crescimento do erro; um código que a satura. |
 | §7.16–7.18 | Conferências em traço | Confere numericamente as cotas em norma de traço e a hipótese do §6.18. |
-| §7.19–7.21 | Escalas com $|E|$ maior | Estende os testes a ambientes maiores. |
+| §7.19–7.21 | Escalas com $\lvert E\rvert $ maior | Estende os testes a ambientes maiores. |
 | §7.22–7.24 | Hayden–Preskill com Clifford | Compara embaralhamentos aleatórios com os organizados, e a profundidade necessária. |
-| §6.25–6.32 | Códigos de estabilizador em Lean | A recuperação de Petz recupera exatamente $1/|S|$ do diário; é ótima; vale para qualquer circuito $H$, $S$, CNOT. |
+| §6.25–6.32 | Códigos de estabilizador em Lean | A recuperação de Petz recupera exatamente $1/\lvert S\rvert $ do diário; é ótima; vale para qualquer circuito $H$, $S$, CNOT. |
 | §7.53–7.56 | Entrada não uniforme, simetria e cota | Como a fidelidade muda com o estado de entrada; uma cota que vale para qualquer código e qualquer recuperação (prova no papel). |
 | §7.57–7.63 | Simulador leve (circuito local, SYK, evaporação passo a passo, radiação antiga, escala) | Evidência numérica de que Clifford é um caso especial e de que a recuperação rápida depende da radiação antiga. |
 | §7.64 | Fórmula para entrada não uniforme | Fórmula exata (códigos abelianos) e explicação da refutação anterior. |
+| §7.65 | O teorema cego em dados | Gráfico de quão cego é $E$ contra quão bem $R$ recupera e reconstrói (Figura 3 acima). |
 | §10 | Síntese | O que o projeto mostra e o que não mostra, e problemas abertos. |
 | §8 | Ligação entre camadas | Mapa de quem em Python espelha quem em Lean. |
 | §9 | Índice | Tabela de todos os resultados, com nome Lean e arquivo. |
@@ -230,14 +235,14 @@ Para estudar o documento técnico, leia primeiro esta coluna e depois entre na s
 2. Mais ferramentas de norma de traço (decomposição polar, desigualdade de Hölder, caso retangular).
 3. Evaporação em **muitos** passos sem o erro crescer geometricamente.
 4. Estender a isometria parcial a uma unitária (teorema de estrutura de Harlow).
-5. **Subálgebras**: reconstruir só parte do interior.
+5. **Subálgebras**: reconstruir só parte do interior. **Em andamento: roteiro com marcos A0–A4 em `PLANO_DE_PESQUISA.md` §22.3.**
 6. **Dependência de estado**: o interior maior do que $R$ consegue codificar. É o centro do debate entre Papadodimas–Raju e AMPS.
 7. Código de 5 qubits completo: demais subconjuntos $E$ por simetria e descrição por estabilizadores.
 
 ### 6.2 Limites e contraexemplos
 
 8. Quanta radiação é o mínimo necessário e quão grande pode ser o código.
-9. **Complexidade** do decodificador (Harlow–Hayden): o quão difícil é, de fato, recuperar.
+9. **Complexidade** do decodificador (Harlow–Hayden): o quão difícil é, de fato, recuperar. **Roteiro com marcos B0–B2 em `PLANO_DE_PESQUISA.md` §22.4.**
 10. Contraexemplos: $R$ reconstrói só uma parte; Petz falha mas outro método funciona.
 
 ### 6.3 Numérica e empírica
