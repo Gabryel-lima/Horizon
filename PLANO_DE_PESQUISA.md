@@ -541,9 +541,13 @@ Leitura: $R$ reconstrói $\mathcal A$ exatamente quando **tudo o que $E$ enxerga
 
 **Hipótese pré-registrada (rodar depois de B0).** *H66:* no modelo Clifford o custo do decodificador cresce polinomialmente com $n$; no não Clifford (SYK) o decodificador de B1 cresce mais rápido que o de Clifford. *Refutação:* curvas indistinguíveis (ajuste log–log com barra de erro na inclinação) em $n=5$–$9$. Limite: $n\le9$ **não distingue polinomial de exponencial**; dizer isso na conclusão.
 
+*Leitura relacionada (não é marco):* a conjectura "complexidade = volume" (Stanford–Susskind, 2014) liga custo de decodificação ao volume interno do buraco negro; `CONJECTURE`, ver [`docs/anexo_geometria_interior.md`](docs/anexo_geometria_interior.md) §3.3.
+
 ### 22.5 Fora do fio (anotado, não agora)
 
 Ilhas e *replica wormholes* (fica como **dicionário** interpretativo "cego $\leftrightarrow$ dentro da cunha de $R$" só depois de A2), firewalls (AMPS), geometria emergente (`SPECULATION`), hardware (M8).
+
+Geometria do interior (núcleo regular tipo de Sitter, expansão interna, "reciclagem" da informação): proposta registrada em [`docs/anexo_geometria_interior.md`](docs/anexo_geometria_interior.md), com mapa de compatibilidade e critério de entrada (um $V$ obtido da geometria). Fora do fio enquanto não houver esse enunciado.
 
 ### 22.6 Regra anti-deriva
 
