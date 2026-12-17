@@ -173,6 +173,7 @@ Cada entrada traz o termo técnico, a analogia e a ressalva de onde a analogia f
 | "Recuperar é fácil." | O projeto não trata da dificuldade do decodificador. |
 | "Descobrimos algo novo na física." | Os resultados já estavam na literatura; a contribuição é a verificação formal. |
 | "A geometria do espaço-tempo emerge disso." | Sem enunciado preciso (`SPECULATION`). |
+| "Um núcleo regular (tipo de Sitter) dentro do buraco negro preserva a informação." | O teorema só enxerga o código $V$, não a geometria; falta um modelo que leve uma à outra ([`anexo_geometria_interior.md`](anexo_geometria_interior.md)). |
 | "A recuperação aproximada tem a melhor taxa de erro possível." | Cotas melhores (erro $\sim\sqrt\varepsilon$ por canal físico) estão **pendentes**. |
 | "O resultado exato dos códigos de estabilizador vale para buracos negros caóticos." | Não: ele é um caso especial; no regime caótico (Haar, SYK) a cota usada fica frouxa e só há evidência numérica (§7.58, §7.60). |
 | "O modelo mostra como resolver o paradoxo da informação." | Não: o decodificador do modelo conhece o código e usa a radiação antiga; nada se diz sobre a dificuldade de decodificar nem sobre firewalls (§10 de `MATEMATICA.md`). |

@@ -25,6 +25,7 @@ docs/MATEMATICA.md           guia completo da matemática (para estudar)
 docs/NARRATIVA.md          versão sem fórmulas: narrativa, glossário, o que se pode/não se pode dizer
 docs/figuras/                figuras do relatório (make figures)
 docs/auditoria_physlib.md    auditoria do Physlib (M0)
+docs/anexo_geometria_interior.md  proposta fora do fio: geometria do interior × reconstrução (mapa de compatibilidade)
 Horizon/Quantum/             traço parcial, canais, recuperação exata (sem sorry)
 experiments/petz_numerics/   espelho numérico da construção de recuperação; código [[5,1,3]]; H17–H51, H64
 experiments/bh_sim/          simulador leve (§7.57–7.63): circuito local com T, SYK pequeno, evaporação passo a passo, radiação antiga, lei de escala; `bh_run.py`, `bh_scale.py`, `results/`
