@@ -8,19 +8,21 @@ Nota técnica do autor, datada de 2026-12-17: *"Geometria do interior, expansão
 
 ## 2. Mapa de compatibilidade
 
+Os itens da nota, numerados H1–H6 no original, aparecem aqui como **G1–G6** ("G" de geometria) para não colidir com as hipóteses H## do Horizon (por exemplo, as H1–H3 do tempo de Page, `MATEMATICA.md` §7.3–7.4). Nenhum G# entra no registro de hipóteses do projeto.
+
 Legenda da última coluna: **estabelecido** (segue de teoria testada ou da literatura citada), **compatível, não demonstrado**, **conjectural**, **fora do fio** (não responde à pergunta da §22.1 do plano: *quais operadores do interior são reconstruíveis a partir de $R$, sob que condição sobre $E$, com que custo*).
 
 | Item | Ideia | Classificação |
 |---|---|---|
 | §2.1–2.2 | Schwarzschild: $r=0$ em tempo próprio finito | estabelecido; fora do fio |
-| H1 | volume interno cresce | estabelecido; ponte só via Linha B (§3.3), conjectural |
-| H2, H3 | núcleo de Sitter; expansão interna | modelo/hipótese; fora do fio |
-| H4 | matéria vira fonte tipo vácuo | especulação; fora do fio |
-| H5, §5.4 | unitariedade; isometria $V$ | já é a hipótese de partida do Horizon |
-| H6 | *bounce* cosmológico | especulação; fora do fio |
+| G1 | volume interno cresce | estabelecido; ponte só via Linha B (§3.3), conjectural |
+| G2, G3 | núcleo de Sitter; expansão interna | modelo/hipótese; fora do fio |
+| G4 | matéria vira fonte tipo vácuo | especulação; fora do fio |
+| G5, §5.4 | unitariedade; isometria $V$ | já é a hipótese de partida do Horizon |
+| G6 | *bounce* cosmológico | especulação; fora do fio |
 | §7 | buracos negros e energia escura | sem consenso; fora do fio |
 
-Notas: H5 corresponde a $V^\dagger V=\mathbb 1$ (§1 do plano) e a `experiments/hayden_preskill`; nada novo. H2–H4 e H6 são relatividade geral clássica, para a qual o projeto não tem infraestrutura.
+Notas: G5 corresponde a $V^\dagger V=\mathbb 1$ (§1 do plano) e a `experiments/hayden_preskill`; nada novo. G2–G4 e G6 são relatividade geral clássica, para a qual o projeto não tem infraestrutura.
 
 ## 3. Diagnóstico
 
