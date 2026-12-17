@@ -547,7 +547,7 @@ Leitura: $R$ reconstrói $\mathcal A$ exatamente quando **tudo o que $E$ enxerga
 
 Ilhas e *replica wormholes* (fica como **dicionário** interpretativo "cego $\leftrightarrow$ dentro da cunha de $R$" só depois de A2), firewalls (AMPS), geometria emergente (`SPECULATION`), hardware (M8).
 
-Geometria do interior (núcleo regular tipo de Sitter, expansão interna, "reciclagem" da informação): proposta registrada em [`docs/anexo_geometria_interior.md`](docs/anexo_geometria_interior.md), com mapa de compatibilidade e critério de entrada (um $V$ obtido da geometria). Fora do fio enquanto não houver esse enunciado.
+Geometria do interior (núcleo regular tipo de Sitter, expansão interna, "reciclagem" da informação): proposta registrada em [`docs/anexo_geometria_interior.md`](docs/anexo_geometria_interior.md), com mapa de compatibilidade e critério de entrada (um $V$ obtido da geometria). Fora do fio enquanto não houver esse enunciado. O anexo traz também um roteiro de estudo clássico à parte (§5), opcional e sem relação com os marcos A/B.
 
 ### 22.6 Regra anti-deriva
 

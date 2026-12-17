@@ -49,7 +49,28 @@ Só abrir uma linha a partir desta nota quando houver um enunciado `CONJECTURE` 
 
 Sem isso, vale a regra anti-deriva (§22.6 do plano).
 
-## 5. Referências conferidas (2026-12-17)
+## 5. Estudo à parte (opcional, sem prazo)
+
+> **Natureza:** estudo pessoal de relatividade geral clássica. **Não** é linha do Horizon: não gera hipótese H##, nem Lean, nem figura do projeto. Se for feito, o lugar natural é um repositório próprio, para não diluir o Horizon. Ritmo livre; não há ordem de entrega.
+
+Objetivo: obter a **linha de base clássica** que a nota pede (suas Etapas 1, 2 e 4) e que é pré-requisito para qualquer discussão séria de G1–G3. Cada passo termina em algo conferível.
+
+1. **E1, Schwarzschild.** Coordenadas regulares no horizonte (Eddington–Finkelstein); queda radial até $r=0$. *Terminou quando:* o tempo próprio do horizonte a $r=0$ é no máximo $\pi M$ (em $G=c=1$; atingido na queda radial a partir do repouso no horizonte), sempre finito, e o invariante de Kretschmann $48M^2/r^6$ diverge.
+2. **E2, Hayward.** Métrica $f(r)=1-2Mr^2/(r^3+2M\ell^2)$; achar os horizontes e o tensor energia-momento efetivo; testar as condições de energia. *Terminou quando:*
+   - há dois horizontes só se $M\ge 3\sqrt3\,\ell/4$ (de $r^3-2Mr^2+2M\ell^2=0$, cujo mínimo está em $r=4M/3$);
+   - perto de $r=0$, $f\approx 1-r^2/\ell^2$;
+   - com $m(r)$ da §2.4 da nota, $\rho=-p_r=m'/(4\pi r^2)$ (conferir);
+   - sabe dizer **qual** condição de energia é violada e onde.
+3. **E3, volume de Christodoulou–Rovelli.** Reproduzir numericamente o crescimento linear em $v$. *Terminou quando:* o coeficiente assintótico sai $\propto M^2$ (a nota cita $3\sqrt3\,\pi M^2 v$; **conferir no artigo**, não verificado aqui).
+4. **E4, opcional e difícil.** Versão dinâmica (Vaidya generalizada) e reprodução de um resultado dos artigos de Vertogradov. *Terminou quando:* a reprodução é independente. Se não sair, registrar onde travou.
+
+Ferramentas sugeridas: SymPy (tensores, invariantes) e NumPy/SciPy (geodésicas, integrais). O Mathlib não tem, até onde sei, geometria lorentziana utilizável (**não verificado**); portanto sem Lean.
+
+**Ponto de contato com o Horizon.** Se um dia o estudo chegar a um $V$ obtido de uma geometria (critério da §4), ele volta ao fio como `CONJECTURE`. Até lá, os dois ficam em paralelo.
+
+**Pergunta para cada passo (antes de abrir a resposta):** que parte do resultado depende da escolha de coordenadas ou de fatias, e que parte é invariante? É exatamente a confusão que a nota evita ao separar "volume de uma fatia" de "tempo próprio de um observador".
+
+## 6. Referências conferidas (2026-12-17)
 
 Conferidas por busca (arXiv, editoras, INSPIRE); as derivações **não** foram verificadas.
 
