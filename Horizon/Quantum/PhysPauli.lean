@@ -13,9 +13,9 @@ public import Horizon.Quantum.PartialTrace
 
   `Qm g = P_{g.1} ⊗ₖ P_{g.2}`        (`Matrix (R × E) (R × E) ℂ`).
 
-Provado: `Qm_mul` (`Qm g · Qm g' = κ · Qm (g + g')`), `Qm_unitary`, `Qm_comm`
+Provado: `Qm_mul` (`Qm g · Qm g' = κ · Qm (g + g')`), `Qm_unitary_left/right`, `Qm_comm`
 (`Qm g · Qm g' = (-1)^{ω(g,g')} Qm g' · Qm g` com `ω = ω_R + ω_E`, `physForm`), `Qm_zero`
-(`Qm 0 = 𝟙`), `Qm_E` (`Qm (0, q) = 𝟙 ⊗ₖ P_q`) e `physForm` não degenerada em cada fator.
+(`Qm 0 = 𝟙`), `Qm_E` (`Qm (0, q) = 𝟙 ⊗ₖ P_q`).
 
 **O que NÃO está provado aqui:** nada sobre códigos; é a álgebra de Pauli no produto tensorial.
 -/

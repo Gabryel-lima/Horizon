@@ -10,19 +10,19 @@ Semente 2026, N=6. FAIL tipo T = bug; FAIL tipo H = hipótese refutada/N insufic
 | T | approx_recovery_cptp_trace (canal CPTP, c=1/λmax) | PASS | max(erro/cota)=0.229 |
 | T | traceNorm ≤ √n·‖·‖_F (TN4) | PASS | max(‖A‖₁/(√n‖A‖_F))=0.949 |
 | T | Petz em Clifford: 1−F_e = 1−2^(−m) | PASS | 1−F_e(Petz) = 1−2^(−m) em Clifford: 45/45 |
-| T | H15: Petz k=2: 1−F_e = 1−1/|S| | PASS | H15: 1−F_e = 1−1/|S| (k=2): 30/30 |
+| T | H15: Petz k=2: 1−F_e = 1−1/\|S\| | PASS | H15: 1−F_e = 1−1/\|S\| (k=2): 30/30 |
 | T | H17: PTM(Petz∘N) = projeção no comutante de S | PASS | H17: PTM(Petz∘N) = projeção em S⊥: 28/28, erro máx 1.2e-14 |
 | T | tableau simplético = unitária (HP Clifford) | PASS | tableau F₂ = unitária (ε₁∈{0,1}): 20/20 circuitos |
 | H | H18: Λ_bb ≤ F(σ₊,σ₋) (códigos aproximados, k=1) | PASS | H18: máx(Λ_bb−F_a)=2.9e-15 em 144 pares (≤0: cota vale) |
-| H | H20: ‖Λ(|+⟩⟨−|)‖₁ ≤ F(σ₊,σ₋) para toda recuperação (k=1) | PASS | H20: máx(‖Λ(|+⟩⟨−|)‖₁−F)=-3.7e-08, máx(Λ_bb−F)=-3.7e-08 em 960 pares×recuperações |
+| H | H20: ‖Λ(\|+⟩⟨−\|)‖₁ ≤ F(σ₊,σ₋) para toda recuperação (k=1) | PASS | H20: máx(‖Λ(\|+⟩⟨−\|)‖₁−F)=-3.7e-08, máx(Λ_bb−F)=-3.7e-08 em 960 pares×recuperações |
 | H | H21: F_e ≤ (1+Σ_b min_{a⊥b} F_a)/4 (k=1) | PASS | H21: máx(F_e−B)=1.3e-15; folga máx B−F_e: Clifford 5.3e-09, perturbado 0.014, Haar 0.032 |
 | H | H22: folga B−F_e(Petz) estabiliza em n_B (Haar, k=1) | PASS | H22: d=1: folga(3)=0.114, folga(5)=0.125; d=2: folga(3)=0.018, folga(5)=0.023 |
 | H | H23: folga B−F_e(Petz) tem pico em d=1 (Haar, k=1) | PASS | H23: folga por d: d=0: 0.0000, d=1: 0.1177, d=2: 0.0179, d=3: 0.0024 |
 | H | H24: Petz quase ótimo (ótimo−Petz<0,03), B frouxa (Haar, d=1) | PASS | H24: ótimo(LB)−Petz = 0.0006 (máx 0.0008); B−ótimo = 0.105 (6 códigos, d=1) |
-| H | H29: Petz exatamente ótimo se \|E\|=2 (Haar, k=1) | PASS | H29: \|E\|=2: máx|ótimo−Petz|=1.6e-15 (8 códigos); controle \|E\|=4: 1.8e-06 |
-| H | H31/H32: \|E\|=2, k=1 ≡ canal de Pauli; Petz ótimo (3 parâmetros) | PASS | H31: máx|ótimo−Petz|=1.3e-15 (22 p); H32: máx|F_e(Haar)−F_e(V_p)|=2.1e-15, min p=0.17 |
-| H | H34: F_e ótima = max_ω F(J_c, 1/l⊗ω)² (tipo Bény–Oreshkov) | PASS | H34: máx|F_e ótima − max_ω F²|=1.0e-08 (10 códigos, k=1,2) |
-| H | H43: V_p: Λ_b = F_a cosα (Cauchy–Schwarz); folga de B | PASS | H43: máx|Λ_b−F_a cosα|=8.9e-16 (300 p); B−F_e: mín 6.4e-05, média 0.025, máx 0.129; casos especiais 6e-17 |
+| H | H29: Petz exatamente ótimo se \|E\|=2 (Haar, k=1) | PASS | H29: \|E\|=2: máx\|ótimo−Petz\|=1.6e-15 (8 códigos); controle \|E\|=4: 1.8e-06 |
+| H | H31/H32: \|E\|=2, k=1 ≡ canal de Pauli; Petz ótimo (3 parâmetros) | PASS | H31: máx\|ótimo−Petz\|=1.3e-15 (22 p); H32: máx\|F_e(Haar)−F_e(V_p)\|=2.1e-15, min p=0.17 |
+| H | H34: F_e ótima = max_ω F(J_c, 1/l⊗ω)² (tipo Bény–Oreshkov) | PASS | H34: máx\|F_e ótima − max_ω F²\|=1.0e-08 (10 códigos, k=1,2) |
+| H | H43: V_p: Λ_b = F_a cosα (Cauchy–Schwarz); folga de B | PASS | H43: máx\|Λ_b−F_a cosα\|=8.9e-16 (300 p); B−F_e: mín 6.4e-05, média 0.025, máx 0.129; casos especiais 6e-17 |
 | H | ε_HS(Haar) ~ \|R\|^{-1/2} | PASS | inclinação log–log de ε_HS vs \|R\| = -0.455 (esperado ≈ −0,5) |
 | H | δ/ε² < 0,5 (termo linear de DR6) | PASS | max média δ/ε² = 0.279 (esperado < 0,5) |
 | H | H6: ε₁ (traço) ~ \|R\|^{-1/2} | PASS | inclinação de ε₁ (traço, cota inf.) vs \|R\|, \|E\|=4: -0.496 (critério [−0,65, −0,35]) |

@@ -7,13 +7,13 @@ public import Horizon.Quantum.PauliAlgebra
 /-!
 # Expansão em Paulis e caracterização de operadores "Pauli-covariantes"
 
-`THEOREM` (ver `docs/MATEMATICA.md`, seção 6.26).
+`THEOREM` (ver `docs/MATEMATICA.md`, seção 6.25).
 
 * `pauli_adj`: `P_p† = (-1)^{z·x} P_p`;
 * `trace_adj_pauli_mul`: `Tr(P_a† P_b) = 2ᵏ [a = b]`;
 * `pauli_conj_pauli`: `P_c† P_b P_c = (-1)^{ω(b,c)} P_b`;
 * `pauli_eigen_char`: se `X ≠ 0` e `X P_c = (-1)^{χ(c)} P_c X` para todo `c`, então `X = μ P_b`
-  para um único `b` e `χ(c) = ω(b, c)`.
+  para algum `b` e `χ(c) = ω(b, c)` (só a existência de `b` está no enunciado).
 -/
 
 open Matrix

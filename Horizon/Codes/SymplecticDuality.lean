@@ -25,12 +25,12 @@ Provado (sem `sorry`):
 * `card_orthogonal_div`: `|S^⊥| / 4^k = 1/|S|` (em `ℝ`).
 
 Consequência usada em §7.28: se a recuperação de Petz de um código estabilizador agir como a
-**projeção sobre o comutante** de `S` (preserva os Paulis em `S^⊥`, anula os demais — verificado
-numericamente em §7.28, **não** provado), então `F_e = |S^⊥| / 4^k = 1/|S|`.
+**projeção sobre o comutante** de `S` (preserva os Paulis em `S^⊥`, anula os demais — provado
+em `StabilizerFidelity`, seção 6.27), então `F_e = |S^⊥| / 4^k = 1/|S|`.
 
-**O que NÃO está provado aqui:** o fato físico de que `Petz ∘ 𝒩` é essa projeção (H17, numérico), a
-identidade `F_e = (1/4^k) Σ_a Λ_aa` (PTM) e a identificação "subgrupo de Paulis = subespaço,
-comutante = `orthogonal`"; só a aritmética simplética (a identidade de contagem) está formalizada.
+**O que NÃO está provado aqui:** que `Petz ∘ 𝒩` é essa projeção (H17: `StabilizerFidelity`, §6.27), a
+identidade `F_e = (1/4^k) Σ_a Λ_aa` (`PauliBasis`, §6.22) e a identificação "subgrupo de Paulis =
+subespaço" (`StabIso.Ssub`, §6.26); este arquivo só tem a aritmética simplética (a contagem).
 -/
 
 open Module

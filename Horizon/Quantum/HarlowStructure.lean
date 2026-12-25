@@ -18,8 +18,8 @@ Em palavras: `V = (W ⊗ 1_E)(1_l ⊗ |χ⟩)`, com `|χ⟩ = ∑ χ_{ps} |s⟩|
 `W : ℂ^l ⊗ ℂ^e → ℂ^r` é uma **isometria parcial** e `χ` é o estado do ambiente. A recíproca
 (`blind_of_harlowData`) vale sem `V†V = 1`: `Nonempty (HarlowData V) ↔ ∃ ω, IsBlind V ω` (sob isometria).
 
-**O que isto NÃO é:** a forma de Harlow com `U` *unitária* em `ℂ^r`. Estender `W` a uma unitária
-exige um argumento adicional (extensão de isometria entre subespaços) que não foi formalizado.
+**O que isto NÃO é:** a forma de Harlow com `U` *unitária* em `ℂ^r`. Essa forma é **falsa em geral**:
+exige `r ≃ l × r₂`, logo `|l|` divide `|r|` (contraexemplo: inclusão `ℂ² → ℂ³` com `|e| = 1`).
 Para a reconstrução isso é irrelevante: `∑_s W_s O W_s†` já é uma reconstrução de `O`
 (`structure_operator_reconstruction`).
 -/

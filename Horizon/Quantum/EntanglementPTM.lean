@@ -23,8 +23,8 @@ na §7.28). Aqui provamos a identidade para **qualquer** família com a propried
 instanciamos às unidades matriciais (`c = 1`): `matrixUnit_twirl`.
 
 **O que NÃO está provado aqui:** que os Paulis tensoriais satisfazem a propriedade de twirl com
-`c = 2ᵏ` (falta formalizar a base de Pauli em `k` qubits); portanto a identidade
-`F_e = (1/4ᵏ) Σ Λ_aa` da §7.28 **ainda não** está em Lean para Paulis.
+`c = 2ᵏ`. Isso e a identidade `F_e = (1/4ᵏ) Σ Λ_aa` para Paulis estão em `PauliBasis`
+(`pauli_twirl`, `entFid_eq_sum_pauli`, seção 6.22).
 -/
 
 open Matrix

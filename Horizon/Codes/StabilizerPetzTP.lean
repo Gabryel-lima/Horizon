@@ -5,7 +5,7 @@ public import Horizon.Codes.StabilizerOptimal
 @[expose] public section
 
 /-!
-# Completação TP do mapa de Petz e `F_e = 1/|S|` exato (seção 6.31)
+# Completação TP do mapa de Petz e `F_e = 1/|S|` exato (seção 6.32)
 
 `tpPetz`: Kraus de Petz `M_a = s K_a† S` mais `M'_j = |i₀⟩⟨j| (𝟙 − Π)`, `Π = S τ S`; então
 `Σ M†M = Π + (𝟙 − Π) = 𝟙`. Para `StabIso` o canal TP resultante tem `F_e = 1/|S|`.

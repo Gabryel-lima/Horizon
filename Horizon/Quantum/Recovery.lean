@@ -9,7 +9,7 @@ public import Mathlib.Analysis.Matrix.PosDef
 /-!
 # Recuperação exata a partir do complemento cego (marco M3/M4)
 
-`THEOREM` (ver `docs/MATEMATICA.md`, seção 5).
+`THEOREM` (ver `docs/MATEMATICA.md`, seção 6).
 
 Se `V : ℂ^l → ℂ^r ⊗ ℂ^e` é isometria e o complemento é cego (`𝒩ᶜ(ρ) = Tr(ρ) ω`), então
 existe um canal `ℛ(X) = ∑_i M_i X M_i†` (CP, preserva traço) com `ℛ(𝒩(ρ)) = ρ`.
