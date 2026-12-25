@@ -19,7 +19,7 @@ Provado: `pauli_twirl`: `Σ_p (pauli p)† X (pauli p) = 2ᵏ · Tr(X) · 𝟙`,
 `Λ_pp = Tr(P_p† Λ(P_p)) / 2ᵏ`, a identidade usada na §7.28.
 
 **O que NÃO está provado aqui:** que `pauli p` é a imagem lógica dos Paulis de um código concreto
-(o PTM *de Petz∘𝒩* e H17 continuam fora do Lean; ver §7.50, prova no papel).
+(o PTM *de Petz∘𝒩* e H17 estão em `Codes/StabilizerFidelity`, seção 6.27).
 -/
 
 open Matrix

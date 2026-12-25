@@ -23,7 +23,7 @@ Definimos `Gp` (todos os rótulos físicos `g` com `Qm g V ∝ V`) e `Ssub` (os 
 ambos `Submodule (ZMod 2)`.
 
 **O que NÃO está provado aqui:** que os códigos Hayden–Preskill–Clifford são `StabIso`
-(instância feita noutra seção); aqui só a estrutura e que `Gp`, `Ssub` são subespaços.
+(provado em `HPBase`, `HPClifford` e `HPCliffordN`, seções 6.28–6.29); aqui só a estrutura e que `Gp`, `Ssub` são subespaços.
 -/
 
 open Matrix Kronecker

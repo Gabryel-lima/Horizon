@@ -119,7 +119,7 @@ def h_clifford_bimodal(N: int) -> tuple[bool, str]:
 
 def h_depth_plateau(N: int) -> tuple[bool, str]:
     t = rc.hp_depth_table(1, 3, 2, (0, 8, 64), max(N, 30) * 2, 10, SEED + 2)
-    ok = all(v[4] == 1.0 for v in t.values()) and t[8][2] >= 0.85 and 0.65 <= t[64][2] <= 0.95
+    ok = all(v[4] == 1.0 for v in t.values()) and t[8][2] >= 0.9 and 0.7 <= t[64][2] <= 0.9
     return ok, "; ".join(f"depth={k}: f0={v[2]:.2f}, em {{0,1}}={v[4]:.2f}" for k, v in t.items())
 
 
@@ -213,7 +213,7 @@ def t_petz_subgroup_k2(N: int) -> tuple[bool, str]:
 def h_haar_nb_k2(N: int) -> tuple[bool, str]:
     t = rc.hp_haar_nb_table(2, (3, 4), 2, 8, SEED + 11)
     re, ri = t[4][0] / t[3][0], t[4][2] / t[3][2]
-    return 0.5 <= re <= 0.9 and abs(ri - 1) < 0.25, f"H16 (k=2,d=2): ε_HS razão={re:.2f}, (1−F_e) razão={ri:.2f}"
+    return 0.55 <= re <= 0.9 and abs(ri - 1) < 0.25, f"H16 (k=2,d=2): ε_HS razão={re:.2f}, (1−F_e) razão={ri:.2f}"
 
 
 def t_ptm_commutant(N: int) -> tuple[bool, str]:
@@ -360,7 +360,7 @@ def h_optimal_recovery(N: int) -> tuple[bool, str]:
 
 
 def h_petz_optimal_env2(N: int) -> tuple[bool, str]:
-    """H29 (Haar, k=1): |E|=2 ⇒ Petz exatamente ótimo (ótimo−Petz<1e-10); controle |E|=4 ⇒ gap>1e-8."""
+    """H29 (Haar, k=1): |E|=2 ⇒ Petz exatamente ótimo (ótimo−Petz<1e-12); controle |E|=4 ⇒ gap>1e-8."""
     rng = np.random.default_rng(1212)
     worst = 0.0
     for nb in (2, 3):
@@ -371,7 +371,7 @@ def h_petz_optimal_env2(N: int) -> tuple[bool, str]:
     V, r, e = rc.hp_code_isometry(1, 3, 2, rng, "haar")
     pe = rc.entanglement_fidelity(V, r, e, rc.petz_kraus(V, r, e))
     ctrl = rc.optimal_recovery_fe(V, r, e, restarts=1, iters=300, seed=3, m=16) - pe
-    return worst < 1e-10 and ctrl > 1e-8, f"H29: |E|=2: máx|ótimo−Petz|={worst:.1e} (8 códigos); controle |E|=4: {ctrl:.1e}"
+    return worst < 1e-12 and ctrl > 1e-8, f"H29: |E|=2: máx|ótimo−Petz|={worst:.1e} (8 códigos); controle |E|=4: {ctrl:.1e}"
 
 
 def h_pauli_family(N: int) -> tuple[bool, str]:
@@ -464,7 +464,8 @@ def main() -> int:
     fail_h = 0
     for kind, name, fn in CHECKS:
         ok, det = fn(a.N)
-        lines.append(f"| {kind} | {name} | {'PASS' if ok else 'FAIL'} | {det} |".replace("|E|", "\\|E\\|").replace("|R'|", "\\|R'\\|").replace("|R|", "\\|R\\|"))
+        cells = [c.replace("|", "\\|") for c in (kind, name, "PASS" if ok else "FAIL", det)]  # `|` cru quebra a tabela
+        lines.append("| " + " | ".join(cells) + " |")
         if not ok:
             fail_t += kind == "T"
             fail_h += kind == "H"

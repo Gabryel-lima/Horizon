@@ -19,7 +19,7 @@ Deduzidos aqui (não assumidos): `h` comuta com `τ` (de `h 𝒩(𝟙) h† = �
 (`IsPinvSqrt.commute`, por autovetores de `τ`) e `Kₐ` está no suporte de `τ` (`proj_mul_kraus_s`).
 
 **O que NÃO está provado aqui:** que, num código estabilizador, o `h` existe para todo `P ∈ S^⊥`
-(Lema L1 da §7.50); isto é só a álgebra posterior a L1.
+(Lema L1 da §7.50; provado em `Codes/StabilizerCode`, `exists_intertwine`); isto é só a álgebra posterior a L1.
 -/
 
 open Matrix

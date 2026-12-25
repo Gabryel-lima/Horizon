@@ -46,7 +46,7 @@ Ordem de leitura: **§0–§5** (preliminares, traço parcial, canais) → **§6
 | Seção | Pergunta | Resultado em uma linha |
 |---|---|---|
 | 7.1 | curva de Page (Haar) | sobe até $d_R\approx d_B$ e desce; fórmula de Page sobreposta |
-| 7.2 | Hayden–Preskill (Haar, Clifford) | pouco mais de $k$ qubits de radiação decodificam o diário; Clifford: tudo-ou-nada por realização |
+| 7.2 | Hayden–Preskill (Haar, Clifford) | pouco mais de $k$ qubits de radiação decodificam o diário; Clifford: cada Pauli lógico é recuperado ou perdido por inteiro |
 | 7.3–7.4 | escalas de Hawking, tempo de Page | $t_P\approx0{,}57\,t_{\rm evap}$ sob H1–H3 (parâmetro $\eta$ do modelo) |
 | 7.5–7.6 | Petz e $[[5,1,3]]$ | $F_e=1$ onde o complemento é cego |
 | 7.7–7.8 | $\varepsilon_{\rm HS}$ de Haar | $\approx1{,}2\,\lvert R\rvert^{-1/2}$ ($\lvert L\rvert=2$), satura em $\lvert E\rvert$; cresce com $\sqrt{\lvert L\rvert}$ |
@@ -55,16 +55,16 @@ Ordem de leitura: **§0–§5** (preliminares, traço parcial, canais) → **§6
 | 7.11–7.13 | passo de emissão: $\varepsilon'/\varepsilon$, norma em traço nulo, Haar vs. pior caso | Haar: $\varepsilon'/\varepsilon\approx0{,}75\ll\lvert E\rvert$; pior caso numérico $\approx\sqrt{\lvert E\rvert/2}$, fortemente não-unital |
 | 7.14–7.21 | saturação, código saturante, $\varepsilon_1$ (traço), dual em traço, CPTP, $\varepsilon_1$ de Haar, $\delta/\varepsilon^2$, traço nulo $\lvert E\rvert\le9$ | cegueira HS pequena não implica cegueira em traço; $\varepsilon_1\sim\lvert R\rvert^{-1/2}$ em Haar |
 | 7.29–7.48 | **Códigos aproximados e recuperação ótima** (H18–H43): cota $\Lambda_{bb}\le F$ para toda recuperação (papel), $F_e$ ótima como fidelidade com o complementar, Petz ótimo no canal de Pauli, folga de $B$, muitas refutações | **leia a §7.47 primeiro** (tabela de tipos e lista de refutadas); nada aqui é Lean |
-| 7.22–7.27 | **Hayden–Preskill como código**: Haar vs. Clifford, estabilizadores no tableau, decodificação de Petz, $k=2$, síntese | Clifford: $\varepsilon_1\in\{0,1\}$ e $1-F_e=1-1/\lvert S\rvert$ (conjectura); Haar: erro de Petz depende de $d$, **não** de $n_B$; ver a tabela de tipos da §7.27 |
+| 7.22–7.27 | **Hayden–Preskill como código**: Haar vs. Clifford, estabilizadores no tableau, decodificação de Petz, $k=2$, síntese | Clifford: $\varepsilon_1\in\{0,1\}$ e $1-F_e=1-1/\lvert S\rvert$ (teorema em Lean, §6.25–6.32); Haar: erro de Petz depende de $d$, **não** de $n_B$; ver a tabela de tipos da §7.27 |
 
 ## 4. O que **não** está provado (lista honesta)
 
 * **Recuperação CPTP em norma de traço com $O(\sqrt\varepsilon)$** (há um completamento CPTP condicional e fraco do dual, §6.18, que **nem recupera códigos exatos** com $\omega$ não plano; o canal exato continua sendo Petz, §6.8) (Uhlmann/KSW; o que **há** é só a cota do dual CP em traço, §6.17, e a norma de traço dual, §6.16; $\varepsilon$-cego $\Rightarrow$ recuperação $O(\sqrt\varepsilon)$ **não**): o Mathlib não tem norma de traço, fidelidade nem SVD matricial (ver [`auditoria_mathlib_fase2.md`](auditoria_mathlib_fase2.md)).
 * **Recuperador CPTP aproximado com cota**: só há mapa CP (dual); Petz aproximado exige perturbar $\mathcal N(\sigma)^{-1/2}$ (precisa de gap espectral).
 * **$\delta\sim\varepsilon^2$** (termo linear de DR6) é observação em Haar, não teorema.
-* **Constante justa em `approxBlind_step`**: provado só $\lvert E\rvert$; numericamente o pior caso é $\approx\sqrt{\lvert E\rvert/2}$ (§7.12, ajuste a 5 pontos) e o caso Haar $<1$ (§7.11); a cota em vários passos cresce geometricamente.
+* **Constante justa em `approxBlind_step`**: provado $\min(\lvert E\rvert,\sqrt{\lvert R'\rvert})$ (§6.15); numericamente o pior caso é $\approx\sqrt{\lvert E\rvert/2}$ (§7.12, ajuste a 5 pontos) e o caso Haar $<1$ (§7.11); a cota em vários passos cresce geometricamente.
 * **Evaporação em vários passos** (indução geral de `blind_step`/`approxBlind_step`; só 1 e 2 passos estão provados) e instanciação de ET3 para os 5 cortes com casts de tipo.
-* **Estender a isometria parcial $W$ a unitária** (§6.10); todos os $E$ com $\lvert E\rvert\le2$ no $[[5,1,3]]$ por simetria; distância $d=3$ em Lean.
+* **Forma de Harlow com $U$ unitária** (§6.10): falsa em geral, pendente sob $\lvert L\rvert$ divide $\lvert R\rvert$; todos os $E$ com $\lvert E\rvert\le2$ no $[[5,1,3]]$ por simetria; distância $d=3$ em Lean.
 * **P5/P6** (caso de igualdade da DPI, Lieb): ver [`auditoria_physlib.md`](auditoria_physlib.md); entrariam como hipóteses nomeadas, nunca `axiom`.
 * ~~$1-F_e=1-1/\lvert S\rvert$ (Hayden–Preskill com estabilizadores) é conjectura~~ **provado em Lean** (§6.25–§6.32): vale para `StabIso` (qualquer Clifford/circuito $H,S,$CNOT), ótimo entre recuperações TP, **só com entrada $\sigma\propto\mathbb 1$**. Para $\sigma$ genérico: simetria de Pauli e prova da cota $F_e\le B(V)$ **só no papel** (§7.55–§7.56), fórmula para $S$ abeliano e H49 no modelo (§7.64); $S$ não abeliano sem fórmula.
 * **Simulador (§7.57–§7.63):** evidência numérica, $n\le8$ qubits; sem prova; cota justa fora de Clifford **não existe** (o produto das fidelidades aproxima bem, mas não é cota).

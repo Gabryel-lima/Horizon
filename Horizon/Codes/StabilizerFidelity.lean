@@ -19,7 +19,7 @@ com `σ ∝ 𝟙` não depende da escala de `σ`) e `S` a pseudo-inversa da raiz
 * `entFid_petz_stabIso`: `F_e(ℛ ∘ 𝒩) = 1/|S|`, `S = C.Ssub`.
 
 **O que NÃO está provado aqui:** que os códigos de Hayden–Preskill–Clifford são `StabIso`
-(hipótese estrutural de `StabIso`, não deduzida da construção `W ⊗ Bell`).
+(provado em `HPBase`, `HPClifford` e `HPCliffordN`, seções 6.28–6.29).
 -/
 
 open Matrix Kronecker

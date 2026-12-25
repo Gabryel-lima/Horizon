@@ -157,7 +157,7 @@ Cada entrada traz o termo técnico, a analogia e a ressalva de onde a analogia f
 
 | Afirmação | Etiqueta |
 |---|---|
-| Em embaralhamentos aleatórios, o erro cai com a radiação coletada, como $\lvert R\rvert ^{-1/2}$. | `MODEL` |
+| Em embaralhamentos aleatórios, o que o ambiente enxerga do interior (o defeito de cegueira) cai com o tamanho da radiação, como $\lvert R\rvert ^{-1/2}$. Isso **não** é o erro de recuperação, que em Hayden–Preskill depende de quantos qubits foram emitidos (§7.25). | `MODEL` |
 | A curva de Page aparece nos modelos aleatórios. | `MODEL` |
 | Em Hayden–Preskill, "pouco mais de $k$ qubits" de radiação bastam para ler $k$ qubits do diário. | `MODEL` |
 | Sob suposições do modelo, o tempo de Page é cerca de 57% da vida do buraco negro. | `MODEL` |
@@ -211,7 +211,7 @@ Para estudar o documento técnico, leia primeiro esta coluna e depois entre na s
 | §7.2 | Hayden–Preskill | Pouca radiação além do mínimo já permite ler o diário. |
 | §7.3–7.4 | Escalas de Hawking | Ordens de grandeza para buracos negros reais e o tempo de Page. |
 | §7.5–7.6 | Petz e 5 qubits (numérico) | Conferência numérica do que foi provado. |
-| §7.7–7.8 | Escala do erro (Haar) | O erro cai como $\lvert R\rvert ^{-1/2}$ em embaralhamentos aleatórios. |
+| §7.7–7.8 | Escala da cegueira (Haar) | O defeito de cegueira (não o erro de recuperação) cai como $\lvert R\rvert ^{-1/2}$ em embaralhamentos aleatórios. |
 | §7.9 | Petz vs. dual | Petz é bem mais preciso e é um processo físico válido. |
 | §7.10 | $\delta/\varepsilon^2$ | Observação numérica sobre um termo das cotas. |
 | §7.11–7.15 | Passo de emissão | Quão frouxa é a cota de crescimento do erro; um código que a satura. |
@@ -237,7 +237,7 @@ Para estudar o documento técnico, leia primeiro esta coluna e depois entre na s
 1. Recuperação aproximada com **boa taxa** (erro $\sim\sqrt\varepsilon$) por processo físico válido; depende de ferramentas que o Mathlib ainda não tem.
 2. Mais ferramentas de norma de traço (decomposição polar, desigualdade de Hölder, caso retangular).
 3. Evaporação em **muitos** passos sem o erro crescer geometricamente.
-4. Estender a isometria parcial a uma unitária (teorema de estrutura de Harlow).
+4. Forma de Harlow com $U$ unitária: é falsa em geral (exige que a dimensão do interior divida a da radiação); falta provar o caso em que divide.
 5. **Subálgebras**: reconstruir só parte do interior. **Em andamento: A0 e A1 feitos (a ida do teorema e um exemplo em que $R$ reconstrói só parte do interior, `MATEMATICA.md` §6.33); falta a volta. Roteiro em `PLANO_DE_PESQUISA.md` §22.3.**
 6. **Dependência de estado**: o interior maior do que $R$ consegue codificar. É o centro do debate entre Papadodimas–Raju e AMPS.
 7. Código de 5 qubits completo: demais subconjuntos $E$ por simetria e descrição por estabilizadores.
